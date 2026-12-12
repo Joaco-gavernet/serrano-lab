@@ -4,3 +4,6 @@ node_modules/
 .local/
 data/
 *.sqlite*
+
+playwright-report/
+test-results/

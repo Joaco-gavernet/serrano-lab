@@ -7,12 +7,15 @@
   },
   "scripts": {
     "start": "node server.js",
-    "test": "node --test",
+    "test": "node --test test/*.test.js",
     "regressions": "node traces/regressions.js",
     "traces:check": "node traces/publish.js",
-    "traces:verify": "node traces/verify.js"
+    "traces:verify": "node traces/verify.js",
+    "test:browser": "playwright test"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.60.0",
     "raindrop-ai": "3.0.5"
   }
 }
