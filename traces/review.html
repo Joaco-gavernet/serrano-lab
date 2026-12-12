@@ -391,6 +391,29 @@
       .lookup {
         user-select: all;
       }
+      .pair-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+        gap: 12px;
+        margin: 10px 0;
+      }
+      .pair-grid > section {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 14px;
+        min-width: 0;
+      }
+      .pair-grid > section:last-child {
+        background: #f1f5ed;
+      }
+      .pair-grid li {
+        font-size: 13px;
+        font-family: ui-monospace, monospace;
+      }
+      #pair > p,
+      .pair-grid .actions {
+        margin-top: 12px;
+      }
       dd {
         margin: 3px 0 10px;
         user-select: all;
@@ -665,7 +688,7 @@
         ],
         [
           'Test selection',
-          'Eight pairs proposed five tests per session. Compare the four known faults with the inputs each agent chose. The last two pairs used a revised tip.',
+          'Each agent proposed five tests. With a tip, agents found one more fault in three pairs. Five pairs tied. The last two pairs used a revised tip.',
           records.filter((r) => r.origin === 'agent-probe'),
         ],
         [
@@ -690,7 +713,7 @@
         ],
         [
           'Retests',
-          'Compare the same check in the same browser across shop versions. Each link leads to the earlier result for that check.',
+          'Compare the same check in the same browser across shop versions. Open Compare browser runs for both results and the order of API calls.',
           records.filter((r) => r.baselineTurn),
         ],
         [
@@ -803,6 +826,74 @@
         return r.input.replace(/^Serrano( Lab)? · /, '');
       }
       const retests = new Map(records.filter((r) => r.baselineTurn).map((r) => [r.baselineTurn, r.id]));
+      function comparison(left, right) {
+        const browser = right.origin === 'browser-check';
+        const code = right.origin === 'test-replay';
+        const tests = right.origin === 'agent-probe';
+        const panel = node('details');
+        panel.id = 'pair';
+        const score = (r) => r.replay.hiddenPassed + '/' + r.replay.hiddenTotal;
+        const heading = browser
+          ? 'Compare browser runs'
+          : code
+            ? 'Compare code versions · ' + left.status + ' / ' + right.status
+            : 'Compare answers · ' + score(left) + ' and ' + score(right);
+        panel.append(node('summary', heading));
+        if (browser)
+          panel.append(node('p', 'Times include setup. Both runs used ' + right.engine + '.', 'sub'));
+        if (code)
+          panel.append(
+            node('p', 'The same test ran on two copies of the code. This checks the repair.', 'sub'),
+          );
+        if (right.advice && !code) panel.append(node('p', right.advice, 'note'));
+        const grid = node('div', undefined, 'pair-grid');
+        const labels = browser
+          ? ['Earlier run', 'Retest']
+          : code
+            ? ['Injected fault', 'Repair']
+            : ['Task alone', 'With tip'];
+        for (const [i, r] of [left, right].entries()) {
+          const cell = node('section');
+          cell.dataset.turn = r.id;
+          cell.append(node('h3', labels[i]));
+          if (browser) {
+            cell.append(node('strong', r.batch + ' · ' + (r.testedRevision || r.commit).slice(0, 8)));
+            const calls = node('ol');
+            for (const op of r.tools) {
+              calls.append(node('li', op.name === 'playwright' ? op.output : op.input + ' · ' + op.output));
+            }
+            cell.append(calls);
+          } else if (code) {
+            cell.append(status(r), node('p', r.output));
+          } else {
+            cell.append(node('strong', score(r) + (tests ? ' faults found' : ' checks passed')));
+            if (tests) {
+              const inputs = node('ol');
+              for (const input of JSON.parse(r.output)) inputs.append(node('li', JSON.stringify(input)));
+              cell.append(
+                node(
+                  'p',
+                  r.replay.missed.length ? 'Missed ' + r.replay.missed.join(', ') : 'All faults found',
+                  'sub',
+                ),
+                inputs,
+              );
+            } else cell.append(node('div', r.output, 'log'));
+          }
+          const links = node('div', undefined, 'actions');
+          links.append(
+            link('Thought', r.urls.thought),
+            link(r.urls.datasetOnly ? 'Dataset' : 'Raindrop', r.urls.raindrop),
+          );
+          cell.append(links);
+          grid.append(cell);
+        }
+        panel.append(
+          grid,
+          button('Save both turns', () => download([left, right])),
+        );
+        return panel;
+      }
       const jump = (id) => openGroup(groups[1], id);
       function narrow(label, items, id) {
         openGroup([label, label + ' · Select a turn to inspect the result and links.', items], id);
@@ -904,14 +995,23 @@
               ),
             ),
           );
+        let pair;
         if (r.replay) {
           const peer = records.find(
             (t) =>
+              t.origin === r.origin &&
               t.replay?.task === r.replay.task &&
               t.replay?.run === r.replay.run &&
               t.replay?.side !== r.replay.side,
           );
-          if (peer) actions.append(button('Other condition', () => jump(peer.id)));
+          if (peer) {
+            actions.append(button('Other condition', () => jump(peer.id)));
+            pair = r.replay.side === 'with' ? [peer, r] : [r, peer];
+          }
+        } else if (r.baselineTurn) {
+          pair = [byId.get(r.baselineTurn), r];
+        } else if (retests.has(r.id)) {
+          pair = [r, byId.get(retests.get(r.id))];
         }
         for (const [id, label] of [
           [r.relatedTurn, 'Original report'],
@@ -929,6 +1029,7 @@
         if (r.caseId === 'plural-alias')
           actions.append(link('Try the search', 'http://127.0.0.1:4184/?q=granloas+golden+1+kg'));
         detail.append(actions);
+        if (pair) detail.append(comparison(...pair));
         const session = records.filter((t) => t.session === r.session);
         const thread = node('details');
         thread.id = 'thread';

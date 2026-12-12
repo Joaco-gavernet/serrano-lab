@@ -13,6 +13,7 @@
     "traces:check": "node traces/publish.js",
     "traces:verify": "node traces/verify.js",
     "test:browser": "playwright test",
+    "test:review": "node traces/review.js && node test/review-browser.js",
     "traces:browser": "playwright test --browser=all --reporter=list,./traces/browser-reporter.js"
   },
   "devDependencies": {

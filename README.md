@@ -53,10 +53,14 @@ The [verification result](traces/verified.json) covers **1,006 turns in 237 sess
 
 Run `npm run traces:review` with Node 24 or later. Open `reports/serrano-review.html`. The page makes no network requests until you follow a link.
 
-- Select **Follow a fix** for the pricing example. Select **Missed fault** for the testing example. In **Test selection**, use **Other condition** to compare answers.
+- Select **Follow a fix** for the pricing example. Select **Missed fault** for the testing example. Open **Compare code versions** for any of the 11 regression pairs.
+- In **Test selection** or **Sol trials**, open **Compare answers**. The report matches both sides of each task and run. Three of the eight test-design pairs found one more fault with guidance. Five tied. All six coding pairs tied. The revised spelling tip produced two of the three gains, but both agents still missed the original plural fault.
+- Select **Retests** and open **Compare browser runs** to review the same test in the same browser. Compare the assertions and API calls. Use **Save both turns** to export a pair in the displayed order.
 - Select **Dataset only** to see the 32 turns outside Events. Use the displayed row ID to find the turn in Raindrop. Use **All turns** to search by keyword, session or ID.
 - **Save JSONL** exports the filtered turns. The offline build writes `reports/serrano-rsi-01.jsonl` and `reports/serrano-rsi-01-logs.jsonl`. Join each turn's `id` with the log's `turnId`.
 - Run `node traces/dataset.js` to create the original dataset files in `reports/`. The suffixes are `-dataset.jsonl` and `-sessions.jsonl`. The rows are already stored. Run `npm run traces:check` for an offline count. The publisher skips verified turns.
+
+With Playwright and the browsers installed, run `npm run test:review` for Chromium. Append `-- webkit` or `-- firefox` to select another browser. Each run checks 466 pairs, four screen widths, exports and accessibility. These checks run separately from the shop tests.
 
 ### Verify the stored copies
 
