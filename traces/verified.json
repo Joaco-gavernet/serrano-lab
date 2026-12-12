@@ -1,0 +1,9 @@
+{
+  "dataset": "serrano-rsi-01",
+  "turns": 116,
+  "sessions": 30,
+  "calls": 199,
+  "failures": 43,
+  "thoughtEvents": 705,
+  "fingerprint": "7a5459b4f1534d79cbd65b372bacbb6b8b2df1135c4abf1f466fb15b6f99ef57"
+}

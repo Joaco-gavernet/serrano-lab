@@ -1,0 +1,145 @@
+// This runs in the existing Thought service. Use its repositories and link
+// rules so no direct database changes or schema changes are needed.
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { sql } from 'drizzle-orm';
+import { AnalysisService } from './dist/analysis/analysis.service.js';
+import { AnalysisRepository } from './dist/analysis/analysis.repository.js';
+import { InsightsRepository } from './dist/analysis/insights.repository.js';
+import { synthesisSchema } from './dist/analysis/insights.schemas.js';
+import { ViewerService } from './dist/viewer/viewer.service.js';
+import { playback } from './dist/viewer/playback.js';
+
+const { repo, dataset, pulls, installation, checks, comparisons } = sample;
+assert.equal(repo, 'Joaco-gavernet/serrano-lab');
+const db = drizzle(process.env.DATABASE_URL);
+const ar = new AnalysisRepository(db);
+const insights = new InsightsRepository(db);
+const viewer = new ViewerService(db);
+try {
+  const { rows } = await db.execute(sql`
+    select e.data->>'sample_record' as record, e.turn_id as id, e.data->>'sample_sha256' as hash
+    from events e where installation_id=${installation} and type='UserPromptSubmit' order by seq`);
+  assert.deepEqual(
+    rows.map((r) => [r.id, r.hash]),
+    checks,
+  );
+  const records = rows.map((r) => {
+    assert.equal(createHash('sha256').update(r.record).digest('hex'), r.hash);
+    const turn = JSON.parse(r.record);
+    assert.equal(turn.repo, repo);
+    assert.equal(turn.dataset, dataset);
+    return turn;
+  });
+  const source = {
+    defaultBranch: async () => 'main',
+    pulls: async () => pulls,
+    files: async (_, n) => pulls.find((p) => p.number === n).files,
+  };
+  const summary = await new AnalysisService(ar, source).sync({ repo, abandonAfterHours: 24 });
+  console.log('GitHub links', summary);
+  const attempts = await insights.attemptsOf(repo);
+  assert.equal(attempts.length, pulls.length);
+  const existing = await insights.active(repo);
+  for (const a of attempts) {
+    // The deployed digest reads Claude transcripts. Count the canonical
+    // calls for Codex too, only on this branch for multi-feature sessions.
+    const group = records.filter((r) => r.branch === a.branch);
+    const sessions = new Set(group.map((r) => r.session));
+    assert.equal(sessions.size, a.sessionIds.length);
+    const tools = group.flatMap((r) => r.tools);
+    const failed = tools.filter((op) => op.error);
+    const counts = new Map();
+    for (const op of failed) counts.set(op.input, (counts.get(op.input) ?? 0) + 1);
+    const reads = new Set(tools.filter((op) => op.name === 'read_file').map((op) => op.input));
+    const edits = new Set(tools.filter((op) => op.name === 'apply_patch').map((op) => op.input));
+    const models = [...new Set(group.map((r) => r.model))];
+    const metrics = {
+      sessions: sessions.size,
+      prompts: group.length,
+      assistantMessages: group.length,
+      interruptions: group.filter((r) => ['interrupted', 'cancelled'].includes(r.status)).length,
+      toolCalls: tools.length,
+      failedToolCalls: failed.length,
+      failedCommands: [...counts].filter(([, n]) => n > 1).map(([command, count]) => ({ command, count })),
+      filesRead: reads.size,
+      filesEdited: edits.size,
+      filesReadNotEdited: [...reads].filter((f) => !edits.has(f)).length,
+      tokens: { total: null },
+      costUsd: null,
+      tokensBeforeFirstEdit: null,
+      durationMs: group.reduce((sum, r) => sum + r.durationMs, 0),
+      model: models.join(' / '),
+      subagents: new Set(tools.map((t) => t.child).filter(Boolean)).size,
+    };
+    await ar.setMetrics(a.id, metrics);
+    const pair = comparisons.find(([, feature]) => 'codex/' + feature === a.branch);
+    if (!pair) continue;
+    const [task, feature, , advice, reason, when] = pair;
+    const category = { checkout: 'endpoint', catalog: 'ux', orders: 'data' }[feature];
+    if (!existing.some((row) => row.category === category)) {
+      const found = synthesisSchema.parse({
+        insights: [
+          {
+            kind: 'repo',
+            text: advice,
+            appliesWhen: when,
+            evidence: [{ attempt: a.branch, detail: reason }],
+            savings: 'One failed regression check avoided in the ' + task + ' fixture.',
+          },
+        ],
+      });
+      await insights.replaceInsights(repo, category, found.insights, 'synthetic-fixture', dataset);
+    }
+  }
+  const runs = records
+    .filter((r) => r.replay)
+    .map((r) => ({
+      task: r.replay.task,
+      side: r.replay.side,
+      run: 1,
+      prompt: r.input,
+      sessionId: r.session,
+      costUsd: null,
+      turns: 1,
+      durationS: r.durationMs / 1000,
+      checkPassed: r.replay.passed,
+      patchLines: r.replay.passed ? 1 : 0,
+      evaluation: { testsRun: true, files: [r.replay.file] },
+    }));
+  const res = await fetch('http://127.0.0.1:3000/v1/analysis/replays', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + process.env.INGEST_TOKEN },
+    body: JSON.stringify({ repo, experiment: dataset + '-regressions', model: 'gpt-6.2-sol', runs }),
+  });
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).saved, runs.length);
+  const indexed = await viewer.features(repo),
+    linked = indexed.flatMap((a) => a.sessions.map((s) => s.externalId));
+  assert.deepEqual(new Set(linked), new Set(records.map((r) => r.session)));
+  assert.equal(
+    indexed.reduce((sum, a) => sum + a.metrics.toolCalls, 0),
+    records.flatMap((r) => r.tools).length,
+  );
+  const replays = await viewer.replays(repo);
+  assert.equal(replays.length, runs.length);
+  for (const r of replays) {
+    const play = playback(await ar.eventsOf([r.session.id]));
+    assert(play.lines.some((l) => l.kind === 'result' && l.ok === r.checkPassed));
+    assert.equal(
+      play.lines.some((l) => l.kind === 'advice'),
+      r.side === 'with',
+    );
+  }
+  console.log({
+    turnsVerified: records.length,
+    sessions: new Set(linked).size,
+    links: linked.length,
+    insights: (await viewer.insights(repo)).length,
+    replays: replays.length,
+    calls: indexed.map((a) => [a.branch, a.metrics.toolCalls, a.metrics.failedToolCalls]),
+  });
+} finally {
+  await db.$client.end();
+}
