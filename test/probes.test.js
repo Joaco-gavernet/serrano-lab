@@ -52,3 +52,40 @@ test('the published first replies still give the registered fault scores', async
       .every((r) => r.missed.includes('plural')),
   );
 });
+
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { later } from '../traces/probes/evaluate.js';
+import revised from '../traces/probes/followup-results.json' with { type: 'json' };
+import guide from '../traces/probes/revision.json' with { type: 'json' };
+
+test('the experimental shop files match the four Git objects from the registered revision', () => {
+  const directory = new URL('../traces/probes/fixture/', import.meta.url);
+  const entries = readFileSync(new URL('objects.txt', directory), 'utf8').trimEnd().split('\n');
+  assert.equal(entries.length, 4);
+  for (const entry of entries) {
+    const [mode, type, id, name] = entry.split(/\s+/);
+    assert.equal(mode, '100644');
+    assert.equal(type, 'blob');
+    const file = readFileSync(new URL(name, directory));
+    assert.equal(
+      createHash('sha1')
+        .update('blob ' + file.length + '\0')
+        .update(file)
+        .digest('hex'),
+      id,
+    );
+  }
+});
+
+test('the follow-up keeps the primary missed fault separate from the two new examples', async () => {
+  assert.equal(later.length, 4);
+  assert.equal(new Set([...attempts, ...later].map((t) => t.source.id)).size, 16);
+  assert.deepEqual(await evaluate(later), revised);
+  assert(revised.every((r) => r.missed.includes('plural')));
+  assert.deepEqual(
+    revised.map((r) => r.found),
+    [2, 3, 3, 2],
+  );
+  assert(readFileSync(new URL('../docs/SEARCH.md', import.meta.url), 'utf8').includes(guide.text));
+});

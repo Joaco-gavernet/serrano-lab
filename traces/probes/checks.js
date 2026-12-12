@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
-import { products } from '../../lib/products.js';
+import { products } from './fixture/lib/products.js';
+import revision from './revision.json' with { type: 'json' };
 import plan from './plan.json' with { type: 'json' };
 
 const shelf = products.filter((p) => ['G05', 'G10', 'GPO', 'BPO', 'ANP', 'AGU', 'CAJ'].includes(p.sku));
@@ -97,13 +98,14 @@ const suites = {
 };
 export function request({ task, tip, side }) {
   const item = plan.tasks[task];
-  return [item.prompt, ...(side === 'with' ? ['[thought] ' + item[tip].text] : []), plan.instruction].join(
+  const guide = tip === 'revised' ? revision : item[tip];
+  return [item.prompt, ...(side === 'with' ? ['[thought] ' + guide.text] : []), plan.instruction].join(
     '\n\n',
   );
 }
 export async function evaluator(task) {
   const { file, valid, run, faults } = suites[task];
-  const url = new URL('../../public/' + file + '.js', import.meta.url);
+  const url = new URL('./fixture/public/' + file + '.js', import.meta.url);
   const source = readFileSync(url, 'utf8');
   const original = await import(url.href);
   const mutants = [];

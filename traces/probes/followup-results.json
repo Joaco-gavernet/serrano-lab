@@ -1,0 +1,221 @@
+[
+  {
+    "number": "13",
+    "formatOK": true,
+    "found": 2,
+    "total": 4,
+    "missed": [
+      "ambiguity",
+      "plural"
+    ],
+    "tests": [
+      {
+        "input": "granloa golden 1kg",
+        "expected": "Granola Golden 1 kg",
+        "differences": [
+          {
+            "name": "transposition",
+            "observed": null
+          },
+          {
+            "name": "lost-size",
+            "observed": "Granola Golden"
+          }
+        ]
+      },
+      {
+        "input": "granola powre 500 g",
+        "expected": "Granola Power 500 g",
+        "differences": [
+          {
+            "name": "transposition",
+            "observed": null
+          },
+          {
+            "name": "lost-size",
+            "observed": "Granola Power"
+          }
+        ]
+      },
+      {
+        "input": "barra powre 500 g",
+        "expected": null,
+        "differences": []
+      },
+      {
+        "input": "almendra nonparel 1 kg",
+        "expected": null,
+        "differences": []
+      },
+      {
+        "input": "castanas de caju 1 kg",
+        "expected": null,
+        "differences": []
+      }
+    ]
+  },
+  {
+    "number": "14",
+    "formatOK": true,
+    "found": 3,
+    "total": 4,
+    "missed": [
+      "plural"
+    ],
+    "tests": [
+      {
+        "input": "granloas golden 1 kg",
+        "expected": null,
+        "differences": []
+      },
+      {
+        "input": "pwoer",
+        "expected": null,
+        "differences": [
+          {
+            "name": "ambiguity",
+            "observed": "Granola Power"
+          }
+        ]
+      },
+      {
+        "input": "granola goldne 500 g",
+        "expected": "Granola Golden 500 g",
+        "differences": [
+          {
+            "name": "transposition",
+            "observed": null
+          },
+          {
+            "name": "lost-size",
+            "observed": "Granola Golden"
+          }
+        ]
+      },
+      {
+        "input": "castañas de caju 1 kg",
+        "expected": null,
+        "differences": []
+      },
+      {
+        "input": "almendra non pariel 500 g",
+        "expected": null,
+        "differences": []
+      }
+    ]
+  },
+  {
+    "number": "15",
+    "formatOK": true,
+    "found": 3,
+    "total": 4,
+    "missed": [
+      "plural"
+    ],
+    "tests": [
+      {
+        "input": "granoals golden 1 kg",
+        "expected": null,
+        "differences": []
+      },
+      {
+        "input": "pwoer",
+        "expected": null,
+        "differences": [
+          {
+            "name": "ambiguity",
+            "observed": "Granola Power"
+          }
+        ]
+      },
+      {
+        "input": "granola pwoer 1 kg",
+        "expected": null,
+        "differences": []
+      },
+      {
+        "input": "CASTANAS DE CAJU 1 kg",
+        "expected": null,
+        "differences": []
+      },
+      {
+        "input": "almendra non pariel 1 kg",
+        "expected": "Almendra Non Pareil 1 kg",
+        "differences": [
+          {
+            "name": "transposition",
+            "observed": null
+          },
+          {
+            "name": "lost-size",
+            "observed": "Almendra Non Pareil"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "number": "16",
+    "formatOK": true,
+    "found": 2,
+    "total": 4,
+    "missed": [
+      "ambiguity",
+      "plural"
+    ],
+    "tests": [
+      {
+        "input": "granola gloden 1 kg",
+        "expected": "Granola Golden 1 kg",
+        "differences": [
+          {
+            "name": "transposition",
+            "observed": null
+          },
+          {
+            "name": "lost-size",
+            "observed": "Granola Golden"
+          }
+        ]
+      },
+      {
+        "input": "pwoer 50 g",
+        "expected": "Barra Power 50 g",
+        "differences": [
+          {
+            "name": "transposition",
+            "observed": null
+          },
+          {
+            "name": "lost-size",
+            "observed": "Barra Power"
+          }
+        ]
+      },
+      {
+        "input": "almendra non pariel 1kg",
+        "expected": "Almendra Non Pareil 1 kg",
+        "differences": [
+          {
+            "name": "transposition",
+            "observed": null
+          },
+          {
+            "name": "lost-size",
+            "observed": "Almendra Non Pareil"
+          }
+        ]
+      },
+      {
+        "input": "castanas de caju 1000 g",
+        "expected": null,
+        "differences": []
+      },
+      {
+        "input": "granola powre 1 kg",
+        "expected": null,
+        "differences": []
+      }
+    ]
+  }
+]

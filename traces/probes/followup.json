@@ -1,0 +1,37 @@
+{
+  "insight": "4c9547f0-0654-4d5a-80fa-446bf98f3308",
+  "sessions": {
+    "13": {
+      "id": "01a26c13-3718-7323-b9ba-e80003d5455c",
+      "turn": "01a26c13-38b9-7702-960d-0aa77d55e5f3",
+      "startedAt": 1797109528,
+      "durationMs": 2840,
+      "requestHash": "89229e786487f93e99d8333eaac36ab3c99570410f071efdecfe6bbab7c0508a",
+      "answerHash": "6cfaefa554cc3b9aa0eee4472aedd81474164cb1675dcd9569253802166f916c"
+    },
+    "14": {
+      "id": "01a26c13-4d07-7601-9dda-89514846ffb9",
+      "turn": "01a26c13-4d24-7ca1-948f-71f87a43c3c2",
+      "startedAt": 1797109534,
+      "durationMs": 4160,
+      "requestHash": "98f8fe210de40e76978ab993fe263b8e58ed5c85f25f7a94fd0f22117a8d78da",
+      "answerHash": "8251d9eb42e4dfd96f78778e119ff1ba3d827275903209159bf5185b9c4f960d"
+    },
+    "15": {
+      "id": "01a26c13-70c8-78a0-bb10-c45938084bcb",
+      "turn": "01a26c13-70e9-7771-aafd-5a52ff8f134a",
+      "startedAt": 1797109543,
+      "durationMs": 3285,
+      "requestHash": "98f8fe210de40e76978ab993fe263b8e58ed5c85f25f7a94fd0f22117a8d78da",
+      "answerHash": "62f86c607deeb51eceac17bf19c333ec99e3fafd9f660d25802e25d037d3d8ab"
+    },
+    "16": {
+      "id": "01a26c13-83c4-78c2-9bb0-073758638bc0",
+      "turn": "01a26c13-83ea-70b2-a425-e8531dd0f38a",
+      "startedAt": 1797109548,
+      "durationMs": 3315,
+      "requestHash": "89229e786487f93e99d8333eaac36ab3c99570410f071efdecfe6bbab7c0508a",
+      "answerHash": "5f055b96c1d9b6a74c46002ffaac1b04357d6d197e64b676e8ad827cb18e43e6"
+    }
+  }
+}

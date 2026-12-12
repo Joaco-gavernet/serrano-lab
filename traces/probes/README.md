@@ -40,3 +40,18 @@ The [new search guide](../../docs/SEARCH.md) follows from the four missed plural
 ## Follow-up plan
 
 The [revised tip and run order](revision.json) are fixed before the next four sessions. Retrieve the active tip from Thought and confirm its text against the guide before use. The spelling task, five-query limit, model and four faults stay the same. Run two new pairs. The first pair has a random order. The second reverses it. Keep the first response. Record the prior missed plural fault as the primary outcome of this follow-up and total detections as a secondary measure. This is a targeted exercise based on a known error. It cannot measure performance on unseen tasks.
+
+## Targeted follow-up
+
+The [fixed order and search guide](https://github.com/Joaco-gavernet/serrano-lab/commit/19eb4a1603d3f4a520bd5c2f8428ac465d1505fd) preceded these four new sessions. The orchestrator read the text from the active Thought insight and checked it against the registered tip. The [session record](followup.json) contains that insight ID.
+
+| Pair | Task alone | With revised tip | Plural fault caught | Other change |
+| --- | ---: | ---: | --- | --- |
+| 1 | [2](answers/13.json) | [3](answers/14.json) | Neither | Only the guided session detected the ambiguous name |
+| 2 | [2](answers/16.json) | [3](answers/15.json) | Neither | Only the guided session detected the ambiguous name |
+
+Both pairs tied on the primary outcome. No answer exposed the original plural fault. Both guided answers detected one more fault on the secondary measure. The suggestion `pwoer` can mean a bar or a granola. The shop must show no correction.
+
+The guided sessions proposed two new inputs, `granloas golden 1 kg` and `granoals golden 1 kg`. The original and all four changed copies missed the same correction. This is a separate product problem. It earns no credit under the registered rules. An independent check against the intended product is necessary when the original and changed copies share the same error.
+
+Run `node traces/probes/evaluate.js --follow-up` for [the recorded results](followup-results.json). The [test fixture](fixture/objects.txt) pins the four unmodified files from the registered shop revision. Tests compare their Git object IDs before scoring. The live shop can change without altering the original measurements.
