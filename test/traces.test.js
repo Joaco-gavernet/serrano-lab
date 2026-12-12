@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { turns, thoughtEvents, digest } from '../traces/records.js';
-import { features, scenarios, root, project } from '../traces/scenarios.js';
+import { comparisons, features, scenarios, root, project } from '../traces/scenarios.js';
 
 const logs = thoughtEvents();
 test('every published turn has one canonical Thought prompt and the same call results', () => {
@@ -25,15 +25,11 @@ test('every published turn has one canonical Thought prompt and the same call re
       const result = logs.find(
         (e) =>
           e.turnId === r.id &&
-          ((e.payload.payload?.type === 'function_call_output' &&
-            e.payload.payload.call_id === op.callId) ||
+          ((e.payload.payload?.type === 'function_call_output' && e.payload.payload.call_id === op.callId) ||
             e.payload.message?.content?.[0]?.tool_use_id === op.callId),
       );
       assert.equal(result.payload.payload?.output ?? result.payload.message.content[0].content, op.output);
-      assert.equal(
-        result.payload.payload?.is_error ?? result.payload.message.content[0].is_error,
-        op.error,
-      );
+      assert.equal(result.payload.payload?.is_error ?? result.payload.message.content[0].is_error, op.error);
     }
   }
 });
@@ -70,7 +66,7 @@ test('the set includes long, isolated and interleaved work, interruptions and op
     assert(turns.some((t) => t.record.status === status));
 });
 test('each comparison links two sessions, an identical prompt, one failed check and one passing check', () => {
-  for (const task of ['search', 'shipping', 'retry']) {
+  for (const [task] of comparisons) {
     const pair = turns.map((t) => t.record).filter((r) => r.replay?.task === task);
     assert.deepEqual(
       pair.map((r) => r.replay.passed),
@@ -85,16 +81,80 @@ test('each comparison links two sessions, an identical prompt, one failed check 
 
 import verified from '../traces/verified.json' with { type: 'json' };
 test('the published sample still matches the verified trace set', () => {
-  assert.equal(verified.fingerprint, digest(turns.map((t) => t.sha).join('\n')));
-  assert.equal(verified.turns, turns.length);
-  assert.equal(verified.sessions, scenarios.length);
-  assert.equal(verified.thoughtEvents, logs.length);
+  const published = turns.slice(0, verified.turns);
+  assert.equal(verified.fingerprint, digest(published.map((t) => t.sha).join('\n')));
+  assert.equal(verified.turns, published.length);
+  assert.equal(verified.sessions, new Set(published.map((t) => t.record.session)).size);
+  assert.equal(verified.thoughtEvents, thoughtEvents(published).length);
   assert.equal(
     verified.calls,
-    turns.reduce((count, t) => count + t.record.tools.length, 0),
+    published.reduce((count, t) => count + t.record.tools.length, 0),
   );
   assert.equal(
     verified.failures,
-    turns.reduce((count, t) => count + t.record.failed, 0),
+    published.reduce((count, t) => count + t.record.failed, 0),
   );
+});
+
+import browser from '../traces/browser.json' with { type: 'json' };
+test('the original research set stays intact when sessions resume', () => {
+  const original = turns.slice(0, 116);
+  assert.equal(
+    digest(original.map((t) => t.sha).join('\n')),
+    '7a5459b4f1534d79cbd65b372bacbb6b8b2df1135c4abf1f466fb15b6f99ef57',
+  );
+  assert.equal(thoughtEvents(original).length, 705);
+  const sessions = new Map();
+  const ids = new Map();
+  for (const { record: r } of turns) {
+    const previous = sessions.get(r.session);
+    assert.equal(r.ordinal, (previous?.ordinal ?? 0) + 1);
+    if (previous) assert(previous.timestamp < r.timestamp, r.name);
+    if (r.relatedTurn) assert(['unresolved', 'needs_decision'].includes(ids.get(r.relatedTurn)?.status));
+    if (r.batch) {
+      const events = logs.filter((l) => l.turnId === r.id);
+      assert(
+        events.every(
+          (e) => e.payload.case_id === r.caseId && e.payload.phase === r.phase && e.payload.batch === r.batch,
+        ),
+      );
+      assert(r.caseId && r.phase);
+    }
+    ids.set(r.id, r);
+    sessions.set(r.session, r);
+  }
+});
+test('browser actions and expected server errors are attached to the corresponding checks', () => {
+  const actual = turns
+    .map((t) => t.record)
+    .filter((r) => r.batch === 'storefront-02' && r.origin === 'browser-check');
+  assert.equal(actual.length, browser.length);
+  assert.equal(new Set(actual.map((r) => r.evidence)).size, browser.length);
+  assert.equal(
+    actual.reduce((n, r) => n + r.expectedErrors, 0),
+    3,
+  );
+  for (const row of browser) {
+    const r = actual.find((r) => r.evidence === row.title);
+    assert.equal(r.tools[0].input, row.file + ' · ' + row.title);
+    assert.equal(
+      r.tools[0].output,
+      row.status +
+        ' · ' +
+        row.actions +
+        ' actions · ' +
+        row.assertions +
+        ' assertions · ' +
+        row.durationMs +
+        ' ms',
+    );
+    assert.equal(r.tools.length, row.requests.length + 1);
+    for (const [index, request] of row.requests.entries()) {
+      const op = r.tools[index + 1];
+      assert.equal(op.input, 'POST ' + request.route);
+      assert.equal(op.output, request.status + ' ' + request.code + ' · ' + request.duration_ms + ' ms');
+      assert.equal(op.expected, request.status >= 400);
+      assert.equal(op.error, op.expected);
+    }
+  }
 });

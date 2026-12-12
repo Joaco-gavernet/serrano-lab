@@ -74,24 +74,24 @@ try {
       subagents: new Set(tools.map((t) => t.child).filter(Boolean)).size,
     };
     await ar.setMetrics(a.id, metrics);
-    const pair = comparisons.find(([, feature]) => 'codex/' + feature === a.branch);
-    if (!pair) continue;
-    const [task, feature, , advice, reason, when] = pair;
-    const category = { checkout: 'endpoint', catalog: 'ux', orders: 'data' }[feature];
-    if (!existing.some((row) => row.category === category)) {
-      const found = synthesisSchema.parse({
-        insights: [
-          {
-            kind: 'repo',
-            text: advice,
-            appliesWhen: when,
-            evidence: [{ attempt: a.branch, detail: reason }],
-            savings: 'One failed regression check avoided in the ' + task + ' fixture.',
-          },
-        ],
-      });
-      await insights.replaceInsights(repo, category, found.insights, 'synthetic-fixture', dataset);
-    }
+  }
+  const groups = Map.groupBy(
+    comparisons,
+    ([, feature]) => ({ checkout: 'endpoint', catalog: 'ux', orders: 'data' })[feature] ?? 'tests',
+  );
+  for (const [category, group] of groups) {
+    // Replacing a populated category would deactivate its existing guidance.
+    if (existing.some((row) => row.category === category)) continue;
+    const found = synthesisSchema.parse({
+      insights: group.map(([task, feature, , advice, reason, when]) => ({
+        kind: 'repo',
+        text: advice,
+        appliesWhen: when,
+        evidence: [{ attempt: 'codex/' + feature, detail: reason }],
+        savings: 'One failed regression check avoided in the ' + task + ' fixture.',
+      })),
+    });
+    await insights.replaceInsights(repo, category, found.insights, 'synthetic-fixture', dataset);
   }
   const runs = records
     .filter((r) => r.replay)

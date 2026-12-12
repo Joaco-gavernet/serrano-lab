@@ -95,10 +95,7 @@ export const scenarios = [
       'catalog',
       'Find accented products with several words and keep the source order.',
       'I added Spanish search and stock filters. All three tests now pass.',
-      fail(
-        'node --test test/catalog.test.js',
-        'Expected G for CAFÉ granos. Received M, Z, G, A. 3 failed.',
-      ),
+      fail('node --test test/catalog.test.js', 'Expected G for CAFÉ granos. Received M, Z, G, A. 3 failed.'),
       edit('public/catalog.js', 'Normalize marks and require every word.'),
       run('node --test test/catalog.test.js', '3 passed'),
     ),
@@ -135,10 +132,7 @@ export const scenarios = [
       'orders',
       'Keep the receipt and the stock change in the same transaction.',
       'The declined payment no longer consumes two units. Replay also works after reopening SQLite.',
-      fail(
-        'node --test test/orders.test.js',
-        'a declined payment does not reduce stock: expected 3, got 1',
-      ),
+      fail('node --test test/orders.test.js', 'a declined payment does not reduce stock: expected 3, got 1'),
       edit('lib/orders.js', 'Move payment validation and stock debit into one transaction.'),
       run('node --test test/orders.test.js', '4 passed'),
     ),
@@ -879,3 +873,8 @@ scenarios.push(
     ),
   ]),
 );
+
+import { pulls, pairs, shoppingSessions } from './shopper.js';
+Object.assign(features, pulls);
+comparisons.push(...pairs);
+scenarios.push(...shoppingSessions(session, sol, terra, identities));

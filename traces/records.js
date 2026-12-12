@@ -9,6 +9,10 @@ export const installation = {
 };
 export const digest = (text) => createHash('sha256').update(text).digest('hex');
 const iso = (ms) => new Date(ms).toISOString();
+const previousCases = {
+  'two-tabs': dataset + '-open-cart-turn-02',
+  'line-order': dataset + '-open-retry-turn-02',
+};
 const start = Date.parse('2026-12-12T14:00:00Z');
 
 export const turns = scenarios.flatMap((s) =>
@@ -16,22 +20,35 @@ export const turns = scenarios.flatMap((s) =>
     const id = s.actual[n] ?? s.id + '-turn-' + String(n + 1).padStart(2, '0');
     const at = start + (row.minute ?? s.minute) * 60000 + (row.minute == null ? n * 41000 : 0);
     const [pr, commit] = features[row.feature];
+    const gap = s.batch ? 2200 : 3600;
     const tools = row.tools.map((op, i) => ({
       ...op,
       callId: id + '-call-' + (i + 1),
-      start: iso(at + 1200 + i * 3600),
-      durationMs: 500 + (parseInt(digest(id + i).slice(0, 4), 16) % 2600),
+      start: iso(at + 1200 + i * gap),
+      durationMs: s.batch
+        ? 500 + (parseInt(digest(id + i).slice(0, 4), 16) % 1400)
+        : 500 + (parseInt(digest(id + i).slice(0, 4), 16) % 2600),
     }));
     const failed = tools.filter((t) => t.error).length;
     const record = {
       dataset,
       synthetic: true,
-      origin: s.actual[n] ? 'development-summary' : s.replay ? 'test-replay' : 'scenario',
+      origin: row.origin ?? (s.actual[n] ? 'development-summary' : s.replay ? 'test-replay' : 'scenario'),
+      ...(s.batch
+        ? {
+            batch: s.batch,
+            caseId: row.caseId,
+            phase: row.phase,
+            ...(row.evidence ? { evidence: row.evidence } : {}),
+            ...(previousCases[row.caseId] ? { relatedTurn: previousCases[row.caseId] } : {}),
+            expectedErrors: tools.filter((t) => t.error && t.expected).length,
+          }
+        : {}),
       session: s.id,
       name: s.name,
       parent: s.name === 'lead' ? null : root,
       id,
-      ordinal: n + 1,
+      ordinal: (s.offset ?? 0) + n + 1,
       model: s.model,
       effort: s.name === 'lead' ? 'orchestrator' : s.model.includes('terra') ? 'medium' : 'low',
       repo,
@@ -40,7 +57,7 @@ export const turns = scenarios.flatMap((s) =>
       pr,
       commit,
       timestamp: iso(at),
-      durationMs: 3200 + 3600 * tools.length,
+      durationMs: 3200 + gap * tools.length,
       input: row.input,
       output: row.output,
       tools,
@@ -54,6 +71,20 @@ export const turns = scenarios.flatMap((s) =>
   }),
 );
 
+export function tags(r) {
+  return r.batch
+    ? {
+        batch: r.batch,
+        case_id: r.caseId,
+        phase: r.phase,
+        expected_errors: r.expectedErrors,
+        origin: r.origin,
+        ...(r.relatedTurn ? { related_turn_id: r.relatedTurn } : {}),
+        ...(r.evidence ? { browser_test: r.evidence } : {}),
+      }
+    : {};
+}
+
 export function thoughtEvents(rows = turns) {
   const events = [];
   for (const { record: r, json, sha, first, last } of rows) {
@@ -64,6 +95,7 @@ export function thoughtEvents(rows = turns) {
       dataset,
       synthetic: true,
       sample_id: r.id,
+      ...tags(r),
       sample_sha256: sha,
       feature: r.feature,
       model: r.model,
@@ -96,9 +128,8 @@ export function thoughtEvents(rows = turns) {
         },
         child,
       );
-    const line = (time, type, fields) =>
-      emit('transcript', time, { timestamp: iso(time), type, ...fields });
-    if (first) hook('SessionStart', t - 1, { source: 'startup' });
+    const line = (time, type, fields) => emit('transcript', time, { timestamp: iso(time), type, ...fields });
+    if (first) hook('SessionStart', t - 1, { source: r.ordinal === 1 ? 'startup' : 'resume' });
     hook('UserPromptSubmit', t, { prompt: r.input, sample_record: json });
     if (r.replay) {
       line(t + 1, 'user', { message: { content: r.input } });

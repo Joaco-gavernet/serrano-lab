@@ -4,26 +4,32 @@ import { channel } from 'node:diagnostics_channel';
 import assert from 'node:assert/strict';
 
 import { project, dataset } from './scenarios.js';
-import { turns, thoughtEvents, installation, digest } from './records.js';
+import { turns, thoughtEvents, installation, digest, tags } from './records.js';
 
-const rows = turns;
-const logs = thoughtEvents(rows);
+// Nothing in a verified prefix can be sent again, even from a new checkout.
+const verified = JSON.parse(readFileSync('traces/verified.json', 'utf8'));
+assert.equal(verified.dataset, dataset);
+const prefix = turns.slice(0, verified.turns);
+assert.equal(verified.turns, prefix.length);
+assert.equal(
+  verified.fingerprint,
+  digest(prefix.map((t) => t.sha).join('\n')),
+  'A previously published record changed.',
+);
+assert.equal(verified.thoughtEvents, thoughtEvents(prefix).length);
+const rows = turns.slice(verified.turns);
+const logs = thoughtEvents().slice(verified.thoughtEvents);
 const spans = rows.reduce((n, t) => n + t.record.tools.length, 0);
-console.log({ project, dataset, turns: rows.length, spans, thoughtEvents: logs.length });
-if (!process.argv.includes('--send')) process.exit(0);
-// Span IDs are assigned by the SDK. A verified collection is immutable,
-// including when the command runs in a fresh clone with no local receipts.
-if (existsSync('traces/verified.json')) {
-  const verified = JSON.parse(readFileSync('traces/verified.json', 'utf8'));
-  assert.equal(verified.dataset, dataset);
-  assert.equal(
-    verified.fingerprint,
-    digest(rows.map((t) => t.sha).join('\n')),
-    'The published collection changed.',
-  );
-  console.log('Already verified in both projects. No events sent.');
-  process.exit(0);
-}
+assert.equal(new Set(turns.map((t) => t.record.id)).size, turns.length);
+console.log({
+  project,
+  dataset,
+  verified: prefix.length,
+  appending: rows.length,
+  spans,
+  thoughtEvents: logs.length,
+});
+if (!rows.length || !process.argv.includes('--send')) process.exit(0);
 assert(process.env.RAINDROP_WRITE_KEY, 'Set RAINDROP_WRITE_KEY');
 const { default: Raindrop } = await import('raindrop-ai');
 const remote = `let body='';for await(const part of process.stdin) body+=part;
@@ -109,6 +115,7 @@ async function send({ record: r, sha, json }) {
       dataset,
       synthetic: true,
       sample_id: r.id,
+      ...tags(r),
       sample_sha256: sha,
       sample_record: json,
       session_name: r.name,
@@ -134,7 +141,11 @@ async function send({ record: r, sha, json }) {
       startTime: new Date(tool.start),
       durationMs: tool.durationMs,
       error: tool.error ? tool.output : undefined,
-      properties: { call_id: tool.callId, ...(tool.child ? { child_session_id: tool.child } : {}) },
+      properties: {
+        call_id: tool.callId,
+        ...(tool.expected ? { expected_rejection: true } : {}),
+        ...(tool.child ? { child_session_id: tool.child } : {}),
+      },
     });
   await interaction.finish({ output: r.output });
 }

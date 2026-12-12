@@ -2,8 +2,10 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { turns, thoughtEvents, installation, digest } from './records.js';
+import { turns, thoughtEvents, installation, digest, tags } from './records.js';
 import { dataset, project, repo, scenarios } from './scenarios.js';
+
+import { caseIndex } from './case-index.js';
 
 const file = process.argv[2];
 assert(file, 'Supply the JSON export from the Serrano Lab all-events view.');
@@ -52,6 +54,39 @@ for (const { record: r, sha, json } of turns) {
   assert(event, 'Missing event ' + r.id);
   const props = event.properties;
   assert.equal(props.dataset, dataset);
+  // The JSON export flattens custom properties into strings, including integer counters.
+  const exportedTags = {
+    ...tags(r),
+    sample_id: r.id,
+    synthetic: true,
+    feature: r.feature,
+    pr: r.pr,
+    origin: r.origin,
+    session_name: r.name,
+    repo: r.repo,
+    branch: r.branch,
+    effort: r.effort,
+    duration_ms: r.durationMs,
+    failed_tools: r.failed,
+    status: r.status,
+    ...(r.parent ? { parent_session_id: r.parent } : {}),
+  };
+  for (const [key, value] of Object.entries(exportedTags))
+    assert.equal(props[key], String(value), 'Property ' + key + ' on ' + r.id);
+  assert.equal(event.user_id, 'serrano-demo');
+  assert.equal(event.span_name, 'serrano_turn');
+  assert.deepEqual(new Set(event.tool_names), new Set(r.tools.map((op) => op.name)));
+  for (const [i, op] of r.tools.entries()) assert.equal(props['tools.' + i], op.name);
+  const expected = r.tools.filter((op) => op.error);
+  assert.equal(event.errorSpans.length, expected.length);
+  for (const op of expected) {
+    const failed = event.errorSpans.find((span) => span.started_at === op.start);
+    assert(failed, 'Missing error ' + op.callId);
+    assert.equal(failed.status, 'ERROR');
+    assert.equal(failed.span_name, op.name);
+    assert.equal(failed.duration_ms, op.durationMs);
+    assert.equal(failed.output_payload, op.output);
+  }
   assert.equal(props.sample_sha256, sha);
   assert.equal(props.sample_record, json);
   assert.equal(digest(props.sample_record), sha);
@@ -80,14 +115,15 @@ console.log(totals);
 if (process.argv.includes('--report')) {
   const raindrop = 'https://app.raindrop.ai/events?org=6edf683c&project=' + project;
   const criteria = 'http://127.0.0.1:4183/criteria/#/features/' + repo.replace('/', '~') + '~pr-';
-  const table = scenarios.map((s) => {
+  const sessions = new Map(scenarios.map((s) => [s.id, s]));
+  const table = [...sessions.values()].map((s) => {
     const records = turns.map((t) => t.record).filter((t) => t.session === s.id);
     const first = records[0];
     const prs = [...new Set(records.map((r) => r.pr))];
     const features = prs
       .map((n) => '[#' + n + '](' + criteria + n + '/traces/' + links.get(s.id) + ')')
       .join(' ');
-    const label = s.name + ' · ' + first.input.replace(/^Serrano( Lab)? · /, '');
+    const label = s.name + ' · ' + first.input.replace(/^Serrano( Lab)? · /, '').replaceAll('|', ' / ');
     const errors = records.reduce((sum, r) => sum + r.failed, 0);
     return (
       '| [' +
@@ -114,7 +150,12 @@ if (process.argv.includes('--report')) {
       '',
       'Each session name opens Raindrop. A PR number opens the same session in Criteria under that feature. A mixed session can have several links.',
       '',
-      'Verified on 12 December 2026 against the Raindrop export and the Thought database.',
+      'Verified against the Raindrop export and Thought on ' +
+        new Date().toLocaleDateString('en-GB', {
+          timeZone: 'America/Argentina/Buenos_Aires',
+          dateStyle: 'long',
+        }) +
+        '.',
       '',
       '- ' + rd.size + ' unique turns in ' + links.size + ' sessions',
       '- ' + calls + ' tool calls including ' + failures + ' errors and expected rejections',
@@ -126,6 +167,13 @@ if (process.argv.includes('--report')) {
       ...table,
       '',
     ].join('\n'),
+  );
+  writeFileSync(
+    'CASES.md',
+    caseIndex(
+      turns.map((t) => t.record),
+      links,
+    ),
   );
   writeFileSync('traces/verified.json', JSON.stringify(totals, null, 2) + '\n');
 }
