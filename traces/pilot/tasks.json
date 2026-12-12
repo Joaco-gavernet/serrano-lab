@@ -1,0 +1,23 @@
+[
+  {
+    "task": "cart-identity",
+    "source": "line-order",
+    "prompt": "Implement export function sameOrder(a,b) for a wholesale shop. For an idempotent retry return true only when a and b represent the same purchase. Each is a validated JSON object with items, delivery, expectedTotal, payment and optional postalCode and coupon. Items is an array of unique {sku,quantity} lines. Preserve both inputs. No dependencies.",
+    "guidance": "Sort the request lines by SKU for comparison. Keep the original receipt and still reject changes to the order.",
+    "insight": "e40d6060-7130-4510-af73-d0ba4b4417f0"
+  },
+  {
+    "task": "delivery-saving",
+    "source": "net-saving",
+    "prompt": "Implement export function offer(subtotal, coupon, prices) for a wholesale shop. A valid order is delivered for 3500 pesos, free from 50000 pesos after discount. A true coupon gives 10 percent off the goods, rounded down to whole pesos. Prices is a list of positive integer prices for individual additions. Return the cheapest one-pack price that saves money on this order through free delivery, or null. Inputs are valid. No dependencies.",
+    "guidance": "Compare both totals after coupons and shipping. Exclude suggestions with zero or negative savings.",
+    "insight": "16c3f6f8-1d2f-46aa-9b80-4fb5279406b0"
+  },
+  {
+    "task": "name-correction",
+    "source": "typo-search",
+    "prompt": "Implement export function correct(query,names) for a wholesale shop. Query is a misspelt single product word and names is a list of product names. All text is lowercase ASCII, with words separated by single spaces. Suggest the full unique product name for a one-typo match against a word. Return null for an exact word, an ambiguous result or no match. Duplicate names can occur for different sizes. Preserve the inputs. No dependencies.",
+    "guidance": "Accept one adjacent transposition in a product word. Show an explicit choice only for a unique name.",
+    "insight": "5a60a600-3457-4db8-8302-739b58e28027"
+  }
+]
