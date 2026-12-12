@@ -12,16 +12,23 @@ test('demo products have unique SKUs, positive prices, stock counts, and source 
     assert.ok(Number.isInteger(stock) && stock >= 0, `${sku} must have a stock count`);
     const url = new URL(source);
     assert.equal(url.origin, 'https://www.instagram.com', `${sku} must link to Instagram`);
-    assert.match(url.pathname, /^\/(?:serranomayorista\/(?:p|reel)\/[\w-]+|stories\/highlights\/\d+)\/$/, sku);
+    assert.match(
+      url.pathname,
+      /^\/(?:serranomayorista\/(?:p|reel)\/[\w-]+|stories\/highlights\/\d+)\/$/,
+      sku,
+    );
   }
 });
 
 test('search returns both package sizes for Granola Golden', () => {
   const results = selectProducts(products, { query: 'granola golden' });
-  assert.deepEqual(results.map(({ sku, unit }) => ({ sku, unit })), [
-    { sku: 'G05', unit: '500 g' },
-    { sku: 'G10', unit: '1 kg' },
-  ]);
+  assert.deepEqual(
+    results.map(({ sku, unit }) => ({ sku, unit })),
+    [
+      { sku: 'G05', unit: '500 g' },
+      { sku: 'G10', unit: '1 kg' },
+    ],
+  );
 });
 
 test('search finds accented, almond, and raisin products by SKU', () => {
@@ -34,15 +41,20 @@ test('search finds accented, almond, and raisin products by SKU', () => {
   ];
 
   for (const [query, sku] of queries) {
-    assert.deepEqual(selectProducts(products, { query }).map(product => product.sku), [sku], query);
+    assert.deepEqual(
+      selectProducts(products, { query }).map((product) => product.sku),
+      [sku],
+      query,
+    );
   }
 });
 
 test('availability excludes a matching product with zero stock', () => {
   const query = 'almendra con dano';
-  assert.deepEqual(selectProducts(products, { query }).map(({ sku, stock }) => ({ sku, stock })), [
-    { sku: 'ADA', stock: 0 },
-  ]);
+  assert.deepEqual(
+    selectProducts(products, { query }).map(({ sku, stock }) => ({ sku, stock })),
+    [{ sku: 'ADA', stock: 0 }],
+  );
   assert.deepEqual(selectProducts(products, { query, available: true }), []);
 });
 

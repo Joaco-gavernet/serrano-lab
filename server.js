@@ -14,7 +14,25 @@ const files = new Map([
   ['/catalog.js', ['catalog.js', 'text/javascript; charset=utf-8']],
   ['/art.js', ['art.js', 'text/javascript; charset=utf-8']],
 ]);
-const errors = new Set(['INVALID_ORDER', 'INVALID_ITEMS', 'INVALID_DELIVERY', 'INVALID_POSTAL_CODE', 'INVALID_COUPON', 'INVALID_SKU', 'DUPLICATE_SKU', 'UNKNOWN_SKU', 'INVALID_QUANTITY', 'OUT_OF_STOCK', 'INVALID_AMOUNT', 'MINIMUM_SUBTOTAL', 'INVALID_KEY', 'IDEMPOTENCY_CONFLICT', 'PAYMENT_DECLINED', 'PAYMENT_TIMEOUT', 'INVALID_PAYMENT']);
+const errors = new Set([
+  'INVALID_ORDER',
+  'INVALID_ITEMS',
+  'INVALID_DELIVERY',
+  'INVALID_POSTAL_CODE',
+  'INVALID_COUPON',
+  'INVALID_SKU',
+  'DUPLICATE_SKU',
+  'UNKNOWN_SKU',
+  'INVALID_QUANTITY',
+  'OUT_OF_STOCK',
+  'INVALID_AMOUNT',
+  'MINIMUM_SUBTOTAL',
+  'INVALID_KEY',
+  'IDEMPOTENCY_CONFLICT',
+  'PAYMENT_DECLINED',
+  'PAYMENT_TIMEOUT',
+  'INVALID_PAYMENT',
+]);
 const fail = (code, message, status) => Object.assign(new Error(message), { code, status });
 
 async function readJson(req) {
@@ -30,8 +48,11 @@ async function readJson(req) {
     else chunks.push(chunk);
   }
   if (tooLarge) throw fail('BODY_TOO_LARGE', 'El pedido es demasiado grande.', 413);
-  try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); }
-  catch { throw fail('INVALID_JSON', 'El JSON del pedido no es válido.', 400); }
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  } catch {
+    throw fail('INVALID_JSON', 'El JSON del pedido no es válido.', 400);
+  }
 }
 
 export function createShop(filename) {
@@ -40,13 +61,21 @@ export function createShop(filename) {
     const started = performance.now();
     const send = (status, value) => {
       if (req.method === 'POST') {
-        console.log(JSON.stringify({
-          event: 'shop_request', at: new Date().toISOString(), status,
-          route: ['/api/orders', '/api/quote'].includes(req.url) ? req.url : 'other',
-          code: value.code ?? 'OK', duration_ms: Math.round(performance.now() - started),
-        }));
+        console.log(
+          JSON.stringify({
+            event: 'shop_request',
+            at: new Date().toISOString(),
+            status,
+            route: ['/api/orders', '/api/quote'].includes(req.url) ? req.url : 'other',
+            code: value.code ?? 'OK',
+            duration_ms: Math.round(performance.now() - started),
+          }),
+        );
       }
-      res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+      res.writeHead(status, {
+        'content-type': 'application/json; charset=utf-8',
+        'cache-control': 'no-store',
+      });
       res.end(JSON.stringify(value));
     };
     try {
@@ -57,7 +86,8 @@ export function createShop(filename) {
         const body = await readJson(req);
         return send(200, quote(store.catalog(), body));
       }
-      if (req.method === 'POST' && path === '/api/orders') return send(200, store.place(req.headers['idempotency-key'], await readJson(req)));
+      if (req.method === 'POST' && path === '/api/orders')
+        return send(200, store.place(req.headers['idempotency-key'], await readJson(req)));
       if (req.method === 'GET' && files.has(path)) {
         const [name, type] = files.get(path);
         try {
@@ -72,7 +102,12 @@ export function createShop(filename) {
     } catch (cause) {
       if (cause.status) send(cause.status, { code: cause.code, message: cause.message });
       else if (errors.has(cause.code)) {
-        const status = cause.code === 'PAYMENT_TIMEOUT' ? 504 : ['IDEMPOTENCY_CONFLICT', 'OUT_OF_STOCK'].includes(cause.code) ? 409 : 400;
+        const status =
+          cause.code === 'PAYMENT_TIMEOUT'
+            ? 504
+            : ['IDEMPOTENCY_CONFLICT', 'OUT_OF_STOCK'].includes(cause.code)
+              ? 409
+              : 400;
         send(status, { code: cause.code, message: cause.message });
       } else send(500, { code: 'INTERNAL_ERROR', message: 'No se pudo completar la solicitud.' });
     }

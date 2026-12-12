@@ -27,11 +27,17 @@ test('accepts pickup at the minimum subtotal', () => {
 test('floors the coupon discount and preserves item order', () => {
   const order = {
     ...pickup,
-    items: [{ sku: 'B', quantity: 1 }, { sku: 'A', quantity: 1 }],
+    items: [
+      { sku: 'B', quantity: 1 },
+      { sku: 'A', quantity: 1 },
+    ],
     coupon: 'MAYOR10',
   };
   assert.deepEqual(quote(products, order), {
-    items: [{ sku: 'B', quantity: 1, unitPrice: 5_001 }, { sku: 'A', quantity: 1, unitPrice: 5_000 }],
+    items: [
+      { sku: 'B', quantity: 1, unitPrice: 5_001 },
+      { sku: 'A', quantity: 1, unitPrice: 5_000 },
+    ],
     subtotal: 10_001,
     discount: 1_000,
     shipping: 0,
@@ -56,15 +62,43 @@ test('rejects invalid orders with Spanish messages and stable error codes', () =
     [null, 'INVALID_ORDER', 'El pedido no es válido.'],
     [{ ...pickup, items: [] }, 'INVALID_ITEMS', 'Agregá al menos un producto al pedido.'],
     [{ ...pickup, delivery: 'other' }, 'INVALID_DELIVERY', 'Elegí retiro o envío.'],
-    [{ ...pickup, ...shipping, postalCode: undefined }, 'INVALID_POSTAL_CODE', 'Ingresá un código postal de 4 dígitos.'],
-    [{ ...pickup, ...shipping, postalCode: '1234\n' }, 'INVALID_POSTAL_CODE', 'Ingresá un código postal de 4 dígitos.'],
+    [
+      { ...pickup, ...shipping, postalCode: undefined },
+      'INVALID_POSTAL_CODE',
+      'Ingresá un código postal de 4 dígitos.',
+    ],
+    [
+      { ...pickup, ...shipping, postalCode: '1234\n' },
+      'INVALID_POSTAL_CODE',
+      'Ingresá un código postal de 4 dígitos.',
+    ],
     [{ ...pickup, coupon: 'OTHER' }, 'INVALID_COUPON', 'El cupón no es válido.'],
     [{ ...pickup, items: [null] }, 'INVALID_SKU', 'El código de producto no es válido.'],
-    [{ ...pickup, items: [...pickup.items, ...pickup.items] }, 'DUPLICATE_SKU', 'El pedido tiene productos repetidos.'],
-    [{ ...pickup, items: [{ sku: 'UNKNOWN', quantity: 1 }] }, 'UNKNOWN_SKU', 'Uno de los productos no existe.'],
-    [{ ...pickup, items: [{ sku: 'A', quantity: 11 }] }, 'OUT_OF_STOCK', 'No hay suficiente stock para completar el pedido.'],
-    [{ ...pickup, items: [{ sku: 'E', quantity: 1 }] }, 'OUT_OF_STOCK', 'No hay suficiente stock para completar el pedido.'],
-    [{ ...pickup, items: [{ sku: 'F', quantity: 1 }] }, 'MINIMUM_SUBTOTAL', 'La compra mínima es de $10.000.'],
+    [
+      { ...pickup, items: [...pickup.items, ...pickup.items] },
+      'DUPLICATE_SKU',
+      'El pedido tiene productos repetidos.',
+    ],
+    [
+      { ...pickup, items: [{ sku: 'UNKNOWN', quantity: 1 }] },
+      'UNKNOWN_SKU',
+      'Uno de los productos no existe.',
+    ],
+    [
+      { ...pickup, items: [{ sku: 'A', quantity: 11 }] },
+      'OUT_OF_STOCK',
+      'No hay suficiente stock para completar el pedido.',
+    ],
+    [
+      { ...pickup, items: [{ sku: 'E', quantity: 1 }] },
+      'OUT_OF_STOCK',
+      'No hay suficiente stock para completar el pedido.',
+    ],
+    [
+      { ...pickup, items: [{ sku: 'F', quantity: 1 }] },
+      'MINIMUM_SUBTOTAL',
+      'La compra mínima es de $10.000.',
+    ],
   ];
   for (const [order, code, message] of cases) {
     assert.throws(() => quote(products, order), { code, message });
