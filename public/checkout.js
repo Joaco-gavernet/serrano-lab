@@ -1,4 +1,18 @@
-import { $, api, icon, label, pack, pesos, photo, rememberFocus, stepper, toast, openDialog } from './ui.js';
+import {
+  $,
+  downloadCsv,
+  api,
+  icon,
+  label,
+  pack,
+  pesos,
+  photo,
+  rememberFocus,
+  stepper,
+  toast,
+  openDialog,
+} from './ui.js';
+import { row, summary, showReceipt } from './receipt.js';
 import { lines } from './cart-state.js';
 import {
   MINIMUM_SUBTOTAL,
@@ -11,7 +25,6 @@ import {
 const form = $('checkout');
 const cart = $('cart');
 const submit = $('submit');
-const row = (title, amount) => `<div><span>${title}</span><b>${amount}</b></div>`;
 const connection = 'Se perdió la conexión. Volvé a intentar.';
 
 export function createCheckout(basket, catalog, load) {
@@ -90,14 +103,6 @@ export function createCheckout(basket, catalog, load) {
       }
     };
   }
-  function summary({ subtotal, discount, shipping, total }) {
-    return (
-      row('Subtotal', pesos(subtotal)) +
-      (discount ? row('Descuento del 10%', '−' + pesos(discount)) : '') +
-      row(delivery() === 'ship' ? 'Envío' : 'Retiro', shipping ? pesos(shipping) : 'Gratis') +
-      row('Total', pesos(total))
-    );
-  }
   function errorText(message, retry = false) {
     $('error').textContent = message;
     if (retry) {
@@ -157,7 +162,7 @@ export function createCheckout(basket, catalog, load) {
         render();
         return;
       }
-      $('summary').innerHTML = summary(result);
+      $('summary').innerHTML = summary(result, order.delivery);
       quoted = { body: JSON.stringify(order), total: result.total };
       enable('Confirmar pedido · ' + pesos(result.total));
     } catch (err) {
@@ -200,23 +205,19 @@ export function createCheckout(basket, catalog, load) {
     setCoupon(value);
   }
 
-  function receipt(last) {
-    const id = /^[a-f0-9-]{36}$/.test(last.id) ? last.id.slice(0, 8) : '';
-    return `<div class="receipt">
-      ${confirmed ? icon('check') : icon('refresh')}
-      <h3>${confirmed ? 'Pedido confirmado' : 'Tu último pedido'}</h3>
-      <p>Pedido de prueba #${id} · <b>${pesos(last.total)}</b></p>
-      <p class="hint">No se realizó ningún cobro ni envío.</p>
-      <div class="receipt-items">${last.items.map((i) => row(label(product(i.sku)), '× ' + i.quantity)).join('')}</div>
-      <button class="primary full" id="again">${icon('refresh')} Repetir pedido</button>
-      <a href="#tienda" data-catalog class="text">Volver a la tienda</a>
-    </div>`;
-  }
+  $('save-list').onclick = () => {
+    const items = Object.keys(basket.cart).length ? lines(basket.cart) : basket.last.items;
+    downloadCsv(
+      'serrano-pedido.csv',
+      items.map((i) => i.sku + ';' + i.quantity),
+    );
+  };
   function render() {
     if (!cart.open || busy) return;
     const restore = rememberFocus($('lines'));
     const items = lines(basket.cart);
     const empty = !items.length;
+    $('save-list').hidden = !!basket.pending || (empty && !basket.last);
     $('confirmation').replaceChildren();
     $('cart-empty').hidden = true;
     $('fields').disabled = false;
@@ -235,11 +236,9 @@ export function createCheckout(basket, catalog, load) {
     hideForm(empty);
     if (empty) {
       if (basket.last) {
-        $('confirmation').innerHTML = receipt(basket.last);
-        $('again').onclick = async () => {
-          const ok = await basket.change(basket.last.items);
-          if (!ok) errorText('No hay stock para repetir todo el pedido. Elegí los productos en la tienda.');
-        };
+        showReceipt(basket.last, confirmed, product, async (available) => {
+          if (!(await basket.change(available))) errorText('El stock cambió. Revisá el pedido en la tienda.');
+        });
       } else $('cart-empty').hidden = false;
       return;
     }
@@ -327,6 +326,7 @@ export function createCheckout(basket, catalog, load) {
     $('suggest-pack').inert = true;
     $('fields').disabled = true;
     $('close').disabled = true;
+    $('save-list').disabled = true;
     cart.setAttribute('closedby', 'none');
     errorText('');
     enable('Confirmando…');
@@ -352,6 +352,7 @@ export function createCheckout(basket, catalog, load) {
     function finish() {
       busy = false;
       $('close').disabled = false;
+      $('save-list').disabled = false;
       cart.removeAttribute('closedby');
       render();
     }

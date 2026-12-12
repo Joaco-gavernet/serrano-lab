@@ -1,4 +1,4 @@
-import { $, pesos, label, openDialog } from './ui.js';
+import { $, pesos, label, openDialog, downloadCsv } from './ui.js';
 import { parseQuickOrder } from './quick-order.js';
 
 export function quickOrder(products, basket, openCart) {
@@ -28,13 +28,37 @@ export function quickOrder(products, basket, openCart) {
       'SKU;Producto;Presentación;Precio ARS;Unidades disponibles',
       ...products().map((p) => [p.sku, p.name, p.unit, p.price, p.stock].join(';')),
     ];
-    const link = document.createElement('a');
-    link.download = 'serrano-precios-demo.csv';
-    link.href = URL.createObjectURL(
-      new Blob(['\uFEFF' + list.join('\r\n')], { type: 'text/csv;charset=utf-8' }),
-    );
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    downloadCsv('serrano-precios-demo.csv', list);
+  };
+  $('import').onclick = () => $('list-file').click();
+  $('list-file').onchange = async (event) => {
+    const [file] = event.target.files;
+    if (!file) return;
+    event.target.value = '';
+    const alert = $('paste-error');
+    if (!/\.(csv|tsv|txt)$/i.test(file.name)) {
+      alert.textContent = 'Elegí un archivo CSV, TSV o TXT con códigos y cantidades.';
+      return;
+    }
+    if (file.size > 16384) {
+      alert.textContent = 'El archivo es demasiado grande. Elegí uno de hasta 16 KB.';
+      return;
+    }
+    const controls = [$('add-list'), $('import'), $('example'), $('paste')];
+    for (const el of controls) el.disabled = true;
+    try {
+      const text = (await file.text()).trim();
+      if (!text) {
+        alert.textContent = 'El archivo está vacío.';
+        return;
+      }
+      $('paste').value = [$('paste').value.trimEnd(), text].filter(Boolean).join('\n');
+      preview();
+    } catch {
+      alert.textContent = 'No se pudo leer el archivo. Probá con otro o pegá la lista.';
+    } finally {
+      for (const el of controls) el.disabled = false;
+    }
   };
   $('quick-form').onsubmit = async (e) => {
     e.preventDefault();

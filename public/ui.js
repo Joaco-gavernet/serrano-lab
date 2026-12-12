@@ -97,9 +97,7 @@ export function rememberFocus(area) {
   if (!id) return () => {};
   return () => {
     const candidates = Array.from(area.querySelectorAll('button:not([disabled])'));
-    const same = candidates.filter((b) =>
-      [b.dataset.sku, b.dataset.favorite, b.dataset.remove].includes(id),
-    );
+    const same = candidates.filter((b) => [b.dataset.sku, b.dataset.favorite, b.dataset.remove].includes(id));
     const replacement =
       same.find(
         (b) => b.dataset.delta === delta && b.dataset.favorite === favorite && b.dataset.remove === remove,
@@ -109,4 +107,14 @@ export function rememberFocus(area) {
       candidates[0];
     replacement?.focus({ preventScroll: true });
   };
+}
+
+export function downloadCsv(filename, list) {
+  const link = document.createElement('a');
+  link.download = filename;
+  link.href = URL.createObjectURL(
+    new Blob(['\uFEFF' + list.join('\r\n')], { type: 'text/csv;charset=utf-8' }),
+  );
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }

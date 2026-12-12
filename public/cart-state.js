@@ -33,9 +33,29 @@ function validItems(items, products) {
     Array.isArray(items) &&
     items.length > 0 &&
     items.length <= products.length &&
+    new Set(items.map((i) => i?.sku)).size === items.length &&
     items.every(
       (i) => products.some((p) => p.sku === i?.sku) && Number.isSafeInteger(i.quantity) && i.quantity > 0,
     )
+  );
+}
+
+function validReceipt(last, products) {
+  if (typeof last?.id !== 'string' || !/^[a-f0-9-]{36}$/.test(last.id) || !validItems(last.items, products))
+    return false;
+  if (!['pickup', 'ship'].includes(last.delivery)) return false;
+  const amounts = [
+    last.subtotal,
+    last.discount,
+    last.shipping,
+    last.total,
+    ...last.items.map((i) => i.unitPrice),
+  ];
+  if (!amounts.every((n) => Number.isSafeInteger(n) && n >= 0)) return false;
+  return (
+    last.items.reduce((sum, i) => sum + i.quantity * i.unitPrice, 0) === last.subtotal &&
+    last.discount <= last.subtotal &&
+    last.subtotal - last.discount + last.shipping === last.total
   );
 }
 
@@ -65,13 +85,7 @@ export function createBasket(onChange, onWarning) {
     ) {
       purchase.pending = pending;
     }
-    if (
-      typeof last?.id === 'string' &&
-      validItems(last.items, products) &&
-      Number.isSafeInteger(last.total)
-    ) {
-      purchase.last = last;
-    }
+    if (validReceipt(last, products)) purchase.last = last;
   }
   function save(key = purchaseKey) {
     if (local) {

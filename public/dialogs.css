@@ -62,6 +62,7 @@ dialog[open] {
 .line,
 .quick-links,
 .receipt-items > div,
+.receipt-totals > div,
 .delivery label,
 .stock,
 #summary div,
@@ -624,9 +625,11 @@ details[open] summary::after {
   cursor: pointer;
   padding-right: 6px;
 }
+.receipt-totals,
 #summary {
   margin: 14px 0;
 }
+.receipt-totals div,
 #summary div {
   padding: 4px 0;
   font-size: 0.95rem;
@@ -635,6 +638,7 @@ details[open] summary::after {
 #summary b {
   font-weight: 630;
 }
+.receipt-totals div:last-child,
 #summary div:last-child:not(:first-child) {
   border-top: 1px solid var(--border);
   padding-top: 13px;
@@ -661,8 +665,26 @@ details[open] summary::after {
 #error button {
   min-height: 26px;
 }
+#save-list {
+  margin: 0 -2px 0 auto;
+  gap: 6px;
+  font-size: 0.86rem;
+  color: var(--leaf);
+}
+#save-list svg {
+  width: 17px;
+  height: 17px;
+}
+@media (max-width: 360px) {
+  #save-list {
+    min-width: 38px;
+  }
+  #save-list span {
+    display: none;
+  }
+}
 .receipt {
-  padding: 60px 0 30px;
+  padding: 24px 0 24px;
   text-align: center;
 }
 .receipt > svg {
@@ -677,11 +699,20 @@ details[open] summary::after {
   margin: 17px 0 13px;
   font-size: 2rem;
 }
+.receipt-items small {
+  display: block;
+  color: var(--dim);
+  margin-top: 3px;
+}
+.receipt-items small + small {
+  color: var(--error);
+}
 .receipt-items {
-  margin: 30px 0;
+  margin: 16px 0;
 }
 .receipt-items div {
   text-align: left;
+  align-items: baseline;
   padding: 10px 0;
   border-bottom: 1px solid var(--border);
   font-size: 0.95rem;

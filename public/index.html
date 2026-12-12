@@ -292,10 +292,12 @@
         <button data-close class="round" aria-label="Cerrar pedido rápido"></button>
       </div>
       <p>
-        Pegá dos columnas de tu planilla. Usá un código y una cantidad por línea. El pedido se suma a lo que
-        ya tenés.
+        Pegá dos columnas o sumá un archivo CSV, TSV o TXT. Usá un código y una cantidad por línea, sin
+        encabezados. Revisá la lista antes de agregarla.
       </p>
+      <input type="file" id="list-file" accept=".csv,.tsv,.txt" aria-label="Archivo del pedido" hidden />
       <div class="quick-links">
+        <button class="text" id="import">Sumar archivo</button>
         <button class="text" id="example">Usar ejemplo</button
         ><button class="text" id="download">Descargar lista de precios</button>
       </div>
@@ -320,6 +322,9 @@
     <dialog id="cart" class="drawer" aria-labelledby="cart-title">
       <div class="drawer-head">
         <h2 id="cart-title" tabindex="-1">Mi pedido</h2>
+        <button type="button" id="save-list" class="text" aria-label="Guardar lista en CSV" hidden>
+          <svg aria-hidden="true"><use href="/icons.svg#download" /></svg><span>Guardar lista</span>
+        </button>
         <button data-close class="round" id="close" aria-label="Cerrar pedido"></button>
       </div>
       <div class="scroll-area">
