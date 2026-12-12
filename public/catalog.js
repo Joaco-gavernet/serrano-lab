@@ -25,6 +25,42 @@ export function pricePerKg(product) {
   return product.price / kilograms;
 }
 
+function isOneEdit(left, right) {
+  if (left === right || Math.abs(left.length - right.length) > 1) return false;
+  if (left.length > right.length) return isOneEdit(right, left);
+
+  let first = 0;
+  while (first < left.length && left[first] === right[first]) first += 1;
+
+  if (left.length < right.length) return left.slice(first) === right.slice(first + 1);
+  if (left.slice(first + 1) === right.slice(first + 1)) return true;
+  return (
+    left[first] === right[first + 1] &&
+    left[first + 1] === right[first] &&
+    left.slice(first + 2) === right.slice(first + 2)
+  );
+}
+
+export function suggestSearch(products, query) {
+  const words = searchWords(normalizeSearch(query));
+  if (!words.some((word) => word.length >= 4) || words.some((word) => /\p{N}/u.test(word))) {
+    return null;
+  }
+  if (selectProducts(products, { query }).length) return null;
+
+  let suggestion = null;
+  for (const { name } of products) {
+    if (name === suggestion) continue;
+    const terms = searchWords(normalizeSearch(name));
+    const unmatched = words.filter((word) => !terms.includes(word));
+    if (unmatched.length !== 1 || unmatched[0].length < 4) continue;
+    if (!terms.some((term) => term.length >= 4 && isOneEdit(unmatched[0], term))) continue;
+    if (suggestion !== null) return null;
+    suggestion = name;
+  }
+  return suggestion;
+}
+
 export function selectProducts(
   products,
   { query = '', category = '', available = false, sort = 'default' } = {},

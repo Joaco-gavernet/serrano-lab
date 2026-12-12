@@ -143,6 +143,7 @@
           <svg aria-hidden="true"><use href="/icons.svg#search" /></svg>
           <h3 id="empty-title">No encontramos productos</h3>
           <p id="empty-body"></p>
+          <button class="primary" id="suggest-query" hidden></button>
           <button class="outline" id="reset">Ver todos los productos</button>
         </div>
         <noscript>Activá JavaScript para consultar el catálogo y armar un pedido de prueba.</noscript>
@@ -176,8 +177,8 @@
           ></a>
         </div>
         <p>
-          Demo independiente inspirada en Serrano Mayorista. Imágenes ilustrativas. Los precios, el stock,
-          los pagos y las entregas son simulados.
+          Demo independiente inspirada en Serrano Mayorista. Imágenes ilustrativas. Los precios, el stock, los
+          pagos y las entregas son simulados.
         </p>
       </div>
     </footer>
@@ -228,8 +229,8 @@
         <details>
           <summary>¿Cómo aplico un cupón?</summary>
           <p>
-            En Mi pedido, abrí “Tengo un cupón” e ingresá <b translate="no">MAYOR10</b> para descontar el
-            10% del valor de los productos.
+            En Mi pedido, abrí “Tengo un cupón” e ingresá <b translate="no">MAYOR10</b> para descontar el 10%
+            del valor de los productos.
           </p>
         </details>
         <details>
@@ -248,9 +249,7 @@
           <h2 id="filter-title">Filtros</h2>
           <button data-close class="round" aria-label="Cerrar filtros" type="button"></button>
         </div>
-        <label class="stock"
-          ><input type="checkbox" name="available" id="available" /> Solo con stock</label
-        >
+        <label class="stock"><input type="checkbox" name="available" id="available" /> Solo con stock</label>
         <fieldset>
           <legend>Presentación</legend>
           <div class="sizes" id="sizes">
@@ -264,12 +263,7 @@
           <legend>Precio por unidad</legend>
           <div class="minmax">
             <label
-              >Desde<input
-                name="min"
-                inputmode="numeric"
-                autocomplete="off"
-                placeholder="$ 0"
-                maxlength="7"
+              >Desde<input name="min" inputmode="numeric" autocomplete="off" placeholder="$ 0" maxlength="7"
             /></label>
             <label
               >Hasta<input

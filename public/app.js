@@ -1,4 +1,4 @@
-import { selectProducts, pricePerKg } from './catalog.js';
+import { selectProducts, pricePerKg, suggestSearch } from './catalog.js';
 import {
   $,
   api,
@@ -41,8 +41,8 @@ const addButton = (p) =>
     : `<button class="add" data-sku="${p.sku}" data-delta="1" aria-label="${p.stock ? 'Agregar' : 'Sin stock'} ${label(p)}" ${p.stock ? '' : 'disabled'}>${p.stock ? icon('plus') + ' Agregar' : 'Sin stock'}</button>`;
 const categories = () => ['', ...new Set(products.map((p) => p.category))];
 
-function results({ available, size, min, max } = filters) {
-  return selectProducts(products, { category, query: query.value, available, sort: sort.value }).filter(
+function results({ available, size, min, max } = filters, text = query.value) {
+  return selectProducts(products, { category, query: text, available, sort: sort.value }).filter(
     (p) =>
       (!savedOnly || basket.favorites.has(p.sku)) &&
       (!size || size === pack(p)) &&
@@ -149,6 +149,7 @@ function show() {
   grid.innerHTML = list.map(productCard).join('');
   restore();
   $('empty').hidden = !!list.length;
+  if (list.length) return;
   const noSaved = savedOnly && !basket.favorites.size;
   $('empty-title').textContent = noSaved ? 'Todavía no guardaste productos' : 'No encontramos productos';
   $('empty-body').textContent = noSaved
@@ -156,6 +157,32 @@ function show() {
     : query.value.trim()
       ? `Probá con otro nombre o quitá los filtros de “${query.value.trim()}”.`
       : 'Probá con otra categoría o quitá algún filtro.';
+  const action = $('suggest-query');
+  action.hidden = true;
+  if (!query.value.trim() || noSaved) return;
+  const correction = suggestSearch(products, query.value);
+  const inCatalog = selectProducts(products, { query: query.value }).length;
+  if (correction && results(filters, correction).length) {
+    $('empty-body').textContent = 'No hay resultados para “' + query.value.trim() + '”.';
+    action.textContent = '¿Buscabas ' + correction + '?';
+  } else if (inCatalog) {
+    $('empty-body').textContent =
+      inCatalog === 1
+        ? 'Hay un producto que coincide fuera de esta selección.'
+        : 'Hay ' + inCatalog + ' productos que coinciden fuera de esta selección.';
+    action.textContent = 'Ver ' + (inCatalog === 1 ? 'resultado' : 'resultados') + ' sin filtros';
+  } else return;
+  action.hidden = false;
+  action.onclick = () => {
+    if (correction) query.value = correction;
+    else {
+      filters = {};
+      category = '';
+      savedOnly = false;
+    }
+    update(true, true);
+    grid.querySelector('[data-detail]')?.focus({ preventScroll: true });
+  };
 }
 function refreshBasket() {
   const n = count(basket.cart);
@@ -195,6 +222,16 @@ function change(source) {
   }
   if ($('detail').open && detailSku) showDetail(product(detailSku), Number($('amount')?.value) || 1);
 }
+function packSaving(options) {
+  if (options.length !== 2) return '';
+  const half = options.find((o) => pack(o) === '500 g');
+  const kilo = options.find((o) => pack(o) === '1 kg');
+  if (!half || !kilo || half.stock < 2 || !kilo.stock) return '';
+  const difference = 2 * half.price - kilo.price;
+  return difference > 0
+    ? '<p id="pack-saving">Con 1 kg ahorrás <b>' + pesos(difference) + '</b> frente a 2 de 500 g.</p>'
+    : '';
+}
 function showDetail(p, n = 1) {
   const remaining = p.stock - quantity(p);
   const options = products.filter((other) => other.name === p.name);
@@ -215,6 +252,7 @@ function showDetail(p, n = 1) {
       <div class="price">${pesos(p.price)} <span class="unit">${pack(p)} · ${pesos(pricePerKg(p))}/kg</span></div>
       <span class="code">Código ${p.sku} · ${p.stock ? p.stock + ' disponibles' : 'Sin stock'}</span>
       ${options.length > 1 ? `<div class="sizes" aria-label="Presentación">${amounts}</div>` : ''}
+      ${packSaving(options)}
       ${
         remaining > 0
           ? `<form class="detail-bottom" id="detail-add">

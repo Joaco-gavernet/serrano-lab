@@ -343,6 +343,11 @@ details[open] summary::after {
 .detail-copy .sizes {
   margin: 12px 0 24px;
 }
+#pack-saving {
+  margin-top: -10px;
+  font-size: 0.88rem;
+  color: var(--leaf);
+}
 .sizes a {
   color: var(--ink);
   padding: 12px 19px;
