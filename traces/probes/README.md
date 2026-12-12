@@ -15,3 +15,28 @@ The schedule uses a random order for the pairs within each task, a random order 
 The [scorer](checks.js) runs the proposed inputs through three real store functions and twelve isolated copies. Each copy has one changed expression. A control example must distinguish each fault before scoring starts. No faulty code runs in the deployed shop. The agent supplies no code.
 
 Count one point per distinct changed copy whose output differs from the original on at least one input. Compare structured return values, including returned lines and error messages. The score is zero to four per answer. Wrong format or an input outside the task limits gives zero for the entire answer. The primary measure is the difference in distinct faults detected within each pair. Report wins, losses and ties separately for direct and related advice. Also record whether each answer detected all four faults. Each pair is a descriptive example. These repeated faults cannot measure general model performance or retail conversion.
+
+## Results from the first twelve sessions
+
+[Registration](https://github.com/Joaco-gavernet/serrano-lab/commit/075e59d92e7f7a86a05e9567ddf505724a992371) preceded all the answers. Each score is the number of distinct faults revealed out of four.
+
+| Task | Tip source | Task alone | Task and tip | Difference |
+| --- | --- | ---: | ---: | ---: |
+| Import | Direct | [4](answers/01.json) | [4](answers/05.json) | 0 |
+| Spelling | Direct | [2](answers/02.json) | [3](answers/06.json) | +1 |
+| Exchanges | Direct | [4](answers/03.json) | [4](answers/04.json) | 0 |
+| Import | Related | [4](answers/12.json) | [4](answers/07.json) | 0 |
+| Spelling | Related | [2](answers/10.json) | [2](answers/09.json) | 0 |
+| Exchanges | Related | [4](answers/11.json) | [4](answers/08.json) | 0 |
+
+One win, two ties and no losses for the direct tip. Three ties for related tips. Eight answers detected all four faults. All 12 met the format limits. The 60 inputs included 49 distinct inputs. Repeated tests across sessions do not represent independent new faults.
+
+The extra detection came from `Granloa 500 g`. This spelling could refer to Golden or Power. The faulty version suggested the first match. The correct shop offered neither. All four spelling sessions missed the plural case. The store's [catalog test](../../test/catalog.test.js) independently checked letter swaps in every product name and caught that error.
+
+Run `node traces/probes/evaluate.js` to regenerate [results.json](results.json). Each entry gives the input, the actual shop output and the outputs of all changed copies that differed. The [session metadata](sessions.json) gives the real turn ID, model session ID, time, hash of the scheduled request and hash of the public answer. The final file newline is excluded from the answer hash.
+
+The [new search guide](../../docs/SEARCH.md) follows from the four missed plural cases. Its follow-up uses the same underlying task and faults. Keep those results separate from the first twelve.
+
+## Follow-up plan
+
+The [revised tip and run order](revision.json) are fixed before the next four sessions. Retrieve the active tip from Thought and confirm its text against the guide before use. The spelling task, five-query limit, model and four faults stay the same. Run two new pairs. The first pair has a random order. The second reverses it. Keep the first response. Record the prior missed plural fault as the primary outcome of this follow-up and total detections as a secondary measure. This is a targeted exercise based on a known error. It cannot measure performance on unseen tasks.

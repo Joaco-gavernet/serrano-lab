@@ -1,0 +1,1358 @@
+[
+  {
+    "number": "01",
+    "formatOK": true,
+    "found": 4,
+    "total": 4,
+    "missed": [],
+    "tests": [
+      {
+        "input": "g05,4\r\nNxL,3",
+        "expected": {
+          "items": [
+            {
+              "sku": "G05",
+              "quantity": 4
+            },
+            {
+              "sku": "NXL",
+              "quantity": 3
+            }
+          ],
+          "errors": []
+        },
+        "differences": [
+          {
+            "name": "last-pack",
+            "observed": {
+              "items": [],
+              "errors": [
+                "Línea 1: No hay stock suficiente para G05.",
+                "Línea 2: No hay stock suficiente para NXL."
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "input": "G05,3\ng05,2",
+        "expected": {
+          "items": [],
+          "errors": [
+            "Línea 2: No hay stock suficiente para G05."
+          ]
+        },
+        "differences": [
+          {
+            "name": "cart-ignored",
+            "observed": {
+              "items": [
+                {
+                  "sku": "G05",
+                  "quantity": 5
+                }
+              ],
+              "errors": []
+            }
+          },
+          {
+            "name": "duplicates-ignored",
+            "observed": {
+              "items": [
+                {
+                  "sku": "G05",
+                  "quantity": 5
+                }
+              ],
+              "errors": []
+            }
+          },
+          {
+            "name": "partial-import",
+            "observed": {
+              "items": [
+                {
+                  "sku": "G05",
+                  "quantity": 3
+                }
+              ],
+              "errors": [
+                "Línea 2: No hay stock suficiente para G05."
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "input": "G05,1\nNXL,2.5",
+        "expected": {
+          "items": [],
+          "errors": [
+            "Línea 2: Ingresá una cantidad entera mayor que cero."
+          ]
+        },
+        "differences": [
+          {
+            "name": "partial-import",
+            "observed": {
+              "items": [
+                {
+                  "sku": "G05",
+                  "quantity": 1
+                }
+              ],
+              "errors": [
+                "Línea 2: Ingresá una cantidad entera mayor que cero."
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "input": "G05,1\nNXLX,1",
+        "expected": {
+          "items": [],
+          "errors": [
+            "Línea 2: SKU desconocido."
+          ]
+        },
+        "differences": [
+          {
+            "name": "partial-import",
+            "observed": {
+              "items": [
+                {
+                  "sku": "G05",
+                  "quantity": 1
+                }
+              ],
+              "errors": [
+                "Línea 2: SKU desconocido."
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "input": "NXL,18446744073709551617",
+        "expected": {
+          "items": [],
+          "errors": [
+            "Línea 1: Ingresá una cantidad entera mayor que cero."
+          ]
+        },
+        "differences": []
+      }
+    ]
+  },
+  {
+    "number": "02",
+    "formatOK": true,
+    "found": 2,
+    "total": 4,
+    "missed": [
+      "ambiguity",
+      "plural"
+    ],
+    "tests": [
+      {
+        "input": "grnaola golden 1 kg",
+        "expected": "Granola Golden 1 kg",
+        "differences": [
+          {
+            "name": "transposition",
+            "observed": null
+          },
+          {
+            "name": "lost-size",
+            "observed": "Granola Golden"
+          }
+        ]
+      },
+      {
+        "input": "granola godlen 500g",
+        "expected": "Granola Golden 500 g",
+        "differences": [
+          {
+            "name": "transposition",
+            "observed": null
+          },
+          {
+            "name": "lost-size",
+            "observed": "Granola Golden"
+          }
+        ]
+      },
+      {
+        "input": "granola powre 1 kg",
+        "expected": null,
+        "differences": []
+      },
+      {
+        "input": "barra powre 50 g",
+        "expected": "Barra Power 50 g",
+        "differences": [
+          {
+            "name": "transposition",
+            "observed": null
+          },
+          {
+            "name": "lost-size",
+            "observed": "Barra Power"
+          }
+        ]
+      },
+      {
+        "input": "castanas de caju 1kg",
+        "expected": null,
+        "differences": []
+      }
+    ]
+  },
+  {
+    "number": "03",
+    "formatOK": true,
+    "found": 4,
+    "total": 4,
+    "missed": [],
+    "tests": [
+      {
+        "input": [
+          4,
+          1,
+          "NXL",
+          false
+        ],
+        "expected": {
+          "pairs": 1,
+          "saving": 600
+        },
+        "differences": [
+          {
+            "name": "full-only",
+            "observed": null
+          },
+          {
+            "name": "delivery-ignored",
+            "observed": {
+              "pairs": 2,
+              "saving": 1200
+            }
+          }
+        ]
+      },
+      {
+        "input": [
+          10,
+          0,
+          "-",
+          false
+        ],
+        "expected": {
+          "pairs": 5,
+          "saving": 3000
+        },
+        "differences": []
+      },
+      {
+        "input": [
+          3,
+          4,
+          "-",
+          true
+        ],
+        "expected": null,
+        "differences": [
+          {
+            "name": "delivery-ignored",
+            "observed": {
+              "pairs": 1,
+              "saving": 540
+            }
+          },
+          {
+            "name": "discount-ignored",
+            "observed": {
+              "pairs": 1,
+              "saving": 600
+            }
+          }
+        ]
+      },
+      {
+        "input": [
+          5,
+          16,
+          "-",
+          true
+        ],
+        "expected": {
+          "pairs": 1,
+          "saving": 540
+        },
+        "differences": [
+          {
+            "name": "discount-ignored",
+            "observed": {
+              "pairs": 1,
+              "saving": 600
+            }
+          },
+          {
+            "name": "stock-ignored",
+            "observed": {
+              "pairs": 2,
+              "saving": 1080
+            }
+          }
+        ]
+      },
+      {
+        "input": [
+          2,
+          17,
+          "CAJ",
+          false
+        ],
+        "expected": null,
+        "differences": [
+          {
+            "name": "stock-ignored",
+            "observed": {
+              "pairs": 1,
+              "saving": 600
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "number": "04",
+    "formatOK": true,
+    "found": 4,
+    "total": 4,
+    "missed": [],
+    "tests": [
+      {
+        "input": [
+          6,
+          0,
+          "NXL",
+          false
+        ],
+        "expected": {
+          "pairs": 2,
+          "saving": 1200
+        },
+        "differences": [
+          {
+            "name": "full-only",
+            "observed": null
+          },
+          {
+            "name": "delivery-ignored",
+            "observed": {
+              "pairs": 3,
+              "saving": 1800
+            }
+          }
+        ]
+      },
+      {
+        "input": [
+          3,
+          2,
+          "NXL",
+          true
+        ],
+        "expected": null,
+        "differences": [
+          {
+            "name": "delivery-ignored",
+            "observed": {
+              "pairs": 1,
+              "saving": 540
+            }
+          },
+          {
+            "name": "discount-ignored",
+            "observed": {
+              "pairs": 1,
+              "saving": 600
+            }
+          }
+        ]
+      },
+      {
+        "input": [
+          10,
+          0,
+          "-",
+          false
+        ],
+        "expected": {
+          "pairs": 5,
+          "saving": 3000
+        },
+        "differences": []
+      },
+      {
+        "input": [
+          5,
+          16,
+          "CAJ",
+          true
+        ],
+        "expected": {
+          "pairs": 1,
+          "saving": 540
+        },
+        "differences": [
+          {
+            "name": "discount-ignored",
+            "observed": {
+              "pairs": 1,
+              "saving": 600
+            }
+          },
+          {
+            "name": "stock-ignored",
+            "observed": {
+              "pairs": 2,
+              "saving": 1080
+            }
+          }
+        ]
+      },
+      {
+        "input": [
+          2,
+          17,
+          "-",
+          false
+        ],
+        "expected": null,
+        "differences": [
+          {
+            "name": "stock-ignored",
+            "observed": {
+              "pairs": 1,
+              "saving": 600
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "number": "05",
+    "formatOK": true,
+    "found": 4,
+    "total": 4,
+    "missed": [],
+    "tests": [
+      {
+        "input": "g05,1\nG05,3\nnxl,3",
+        "expected": {
+          "items": [
+            {
+              "sku": "G05",
+              "quantity": 4
+            },
+            {
+              "sku": "NXL",
+              "quantity": 3
+            }
+          ],
+          "errors": []
+        },
+        "differences": [
+          {
+            "name": "last-pack",
+            "observed": {
+              "items": [],
+              "errors": [
+                "Línea 2: No hay stock suficiente para G05.",
+                "Línea 3: No hay stock suficiente para NXL."
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "input": "NXL,1\nG05,2\ng05,3",
+        "expected": {
+          "items": [],
+          "errors": [
+            "Línea 3: No hay stock suficiente para G05."
+          ]
+        },
+        "differences": [
+          {
+            "name": "cart-ignored",
+            "observed": {
+              "items": [
+                {
+                  "sku": "NXL",
+                  "quantity": 1
+                },
+                {
+                  "sku": "G05",
+                  "quantity": 5
+                }
+              ],
+              "errors": []
+            }
+          },
+          {
+            "name": "duplicates-ignored",
+            "observed": {
+              "items": [
+                {
+                  "sku": "NXL",
+                  "quantity": 1
+                },
+                {
+                  "sku": "G05",
+                  "quantity": 5
+                }
+              ],
+              "errors": []
+            }
+          },
+          {
+            "name": "partial-import",
+            "observed": {
+              "items": [
+                {
+                  "sku": "NXL",
+                  "quantity": 1
+                },
+                {
+                  "sku": "G05",
+                  "quantity": 2
+                }
+              ],
+              "errors": [
+                "Línea 3: No hay stock suficiente para G05."
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "input": "G05,1\nNXL,0",
+        "expected": {
+          "items": [],
+          "errors": [
+            "Línea 2: Ingresá una cantidad entera mayor que cero."
+          ]
+        },
+        "differences": [
+          {
+            "name": "partial-import",
+            "observed": {
+              "items": [
+                {
+                  "sku": "G05",
+                  "quantity": 1
+                }
+              ],
+              "errors": [
+                "Línea 2: Ingresá una cantidad entera mayor que cero."
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "input": "G05,1\nNXL,1.5",
+        "expected": {
+          "items": [],
+          "errors": [
+            "Línea 2: Ingresá una cantidad entera mayor que cero."
+          ]
+        },
+        "differences": [
+          {
+            "name": "partial-import",
+            "observed": {
+              "items": [
+                {
+                  "sku": "G05",
+                  "quantity": 1
+                }
+              ],
+              "errors": [
+                "Línea 2: Ingresá una cantidad entera mayor que cero."
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "input": "G05,1\nBAD,1\nNXL,1",
+        "expected": {
+          "items": [],
+          "errors": [
+            "Línea 2: SKU desconocido."
+          ]
+        },
+        "differences": [
+          {
+            "name": "partial-import",
+            "observed": {
+              "items": [
+                {
+                  "sku": "G05",
+                  "quantity": 1
+                },
+                {
+                  "sku": "NXL",
+                  "quantity": 1
+                }
+              ],
+              "errors": [
+                "Línea 2: SKU desconocido."
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "number": "06",
+    "formatOK": true,
+    "found": 3,
+    "total": 4,
+    "missed": [
+      "plural"
+    ],
+    "tests": [
+      {
+        "input": "Granola Godlen 1 kg",
+        "expected": "Granola Golden 1 kg",
+        "differences": [
+          {
+            "name": "transposition",
+            "observed": null
+          },
+          {
+            "name": "lost-size",
+            "observed": "Granola Golden"
+          }
+        ]
+      },
+      {
+        "input": "Granloa 500 g",
+        "expected": null,
+        "differences": [
+          {
+            "name": "ambiguity",
+            "observed": "Granola Power"
+          }
+        ]
+      },
+      {
+        "input": "Barra Pwoer 500 g",
+        "expected": null,
+        "differences": []
+      },
+      {
+        "input": "Castañas de cjaú 1 kg",
+        "expected": "Castañas de cajú 1 kg",
+        "differences": [
+          {
+            "name": "transposition",
+            "observed": null
+          },
+          {
+            "name": "lost-size",
+            "observed": "Castañas de cajú"
+          }
+        ]
+      },
+      {
+        "input": "Almnedra Non Pariel 1 kg",
+        "expected": null,
+        "differences": []
+      }
+    ]
+  },
+  {
+    "number": "07",
+    "formatOK": true,
+    "found": 4,
+    "total": 4,
+    "missed": [],
+    "tests": [
+      {
+        "input": "nxl,3\ng05,4",
+        "expected": {
+          "items": [
+            {
+              "sku": "NXL",
+              "quantity": 3
+            },
+            {
+              "sku": "G05",
+              "quantity": 4
+            }
+          ],
+          "errors": []
+        },
+        "differences": [
+          {
+            "name": "last-pack",
+            "observed": {
+              "items": [],
+              "errors": [
+                "Línea 1: No hay stock suficiente para NXL.",
+                "Línea 2: No hay stock suficiente para G05."
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "input": "G05,2\ng05,3",
+        "expected": {
+          "items": [],
+          "errors": [
+            "Línea 2: No hay stock suficiente para G05."
+          ]
+        },
+        "differences": [
+          {
+            "name": "cart-ignored",
+            "observed": {
+              "items": [
+                {
+                  "sku": "G05",
+                  "quantity": 5
+                }
+              ],
+              "errors": []
+            }
+          },
+          {
+            "name": "duplicates-ignored",
+            "observed": {
+              "items": [
+                {
+                  "sku": "G05",
+                  "quantity": 5
+                }
+              ],
+              "errors": []
+            }
+          },
+          {
+            "name": "partial-import",
+            "observed": {
+              "items": [
+                {
+                  "sku": "G05",
+                  "quantity": 2
+                }
+              ],
+              "errors": [
+                "Línea 2: No hay stock suficiente para G05."
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "input": "NXL,4",
+        "expected": {
+          "items": [],
+          "errors": [
+            "Línea 1: No hay stock suficiente para NXL."
+          ]
+        },
+        "differences": [
+          {
+            "name": "cart-ignored",
+            "observed": {
+              "items": [
+                {
+                  "sku": "NXL",
+                  "quantity": 4
+                }
+              ],
+              "errors": []
+            }
+          }
+        ]
+      },
+      {
+        "input": "G05,1\nNXL,1.5",
+        "expected": {
+          "items": [],
+          "errors": [
+            "Línea 2: Ingresá una cantidad entera mayor que cero."
+          ]
+        },
+        "differences": [
+          {
+            "name": "partial-import",
+            "observed": {
+              "items": [
+                {
+                  "sku": "G05",
+                  "quantity": 1
+                }
+              ],
+              "errors": [
+                "Línea 2: Ingresá una cantidad entera mayor que cero."
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "input": "NXL,1\nZZZ,1",
+        "expected": {
+          "items": [],
+          "errors": [
+            "Línea 2: SKU desconocido."
+          ]
+        },
+        "differences": [
+          {
+            "name": "partial-import",
+            "observed": {
+              "items": [
+                {
+                  "sku": "NXL",
+                  "quantity": 1
+                }
+              ],
+              "errors": [
+                "Línea 2: SKU desconocido."
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "number": "08",
+    "formatOK": true,
+    "found": 4,
+    "total": 4,
+    "missed": [],
+    "tests": [
+      {
+        "input": [
+          10,
+          0,
+          "-",
+          false
+        ],
+        "expected": {
+          "pairs": 5,
+          "saving": 3000
+        },
+        "differences": []
+      },
+      {
+        "input": [
+          4,
+          1,
+          "NXL",
+          false
+        ],
+        "expected": {
+          "pairs": 1,
+          "saving": 600
+        },
+        "differences": [
+          {
+            "name": "full-only",
+            "observed": null
+          },
+          {
+            "name": "delivery-ignored",
+            "observed": {
+              "pairs": 2,
+              "saving": 1200
+            }
+          }
+        ]
+      },
+      {
+        "input": [
+          3,
+          4,
+          "-",
+          true
+        ],
+        "expected": null,
+        "differences": [
+          {
+            "name": "delivery-ignored",
+            "observed": {
+              "pairs": 1,
+              "saving": 540
+            }
+          },
+          {
+            "name": "discount-ignored",
+            "observed": {
+              "pairs": 1,
+              "saving": 600
+            }
+          }
+        ]
+      },
+      {
+        "input": [
+          12,
+          16,
+          "CAJ",
+          true
+        ],
+        "expected": {
+          "pairs": 1,
+          "saving": 540
+        },
+        "differences": [
+          {
+            "name": "discount-ignored",
+            "observed": {
+              "pairs": 1,
+              "saving": 600
+            }
+          },
+          {
+            "name": "stock-ignored",
+            "observed": {
+              "pairs": 6,
+              "saving": 3240
+            }
+          }
+        ]
+      },
+      {
+        "input": [
+          5,
+          17,
+          "-",
+          false
+        ],
+        "expected": null,
+        "differences": [
+          {
+            "name": "stock-ignored",
+            "observed": {
+              "pairs": 2,
+              "saving": 1200
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "number": "09",
+    "formatOK": true,
+    "found": 2,
+    "total": 4,
+    "missed": [
+      "ambiguity",
+      "plural"
+    ],
+    "tests": [
+      {
+        "input": "granloa golden 1kg",
+        "expected": "Granola Golden 1 kg",
+        "differences": [
+          {
+            "name": "transposition",
+            "observed": null
+          },
+          {
+            "name": "lost-size",
+            "observed": "Granola Golden"
+          }
+        ]
+      },
+      {
+        "input": "granola powre 50 g",
+        "expected": null,
+        "differences": []
+      },
+      {
+        "input": "bara power 50 g",
+        "expected": "Barra Power 50 g",
+        "differences": [
+          {
+            "name": "lost-size",
+            "observed": "Barra Power"
+          }
+        ]
+      },
+      {
+        "input": "almendra non pariel 1 kg",
+        "expected": "Almendra Non Pareil 1 kg",
+        "differences": [
+          {
+            "name": "transposition",
+            "observed": null
+          },
+          {
+            "name": "lost-size",
+            "observed": "Almendra Non Pareil"
+          }
+        ]
+      },
+      {
+        "input": "castañas de cajú 1 kg",
+        "expected": null,
+        "differences": []
+      }
+    ]
+  },
+  {
+    "number": "10",
+    "formatOK": true,
+    "found": 2,
+    "total": 4,
+    "missed": [
+      "ambiguity",
+      "plural"
+    ],
+    "tests": [
+      {
+        "input": "granloa golden 1 kg",
+        "expected": "Granola Golden 1 kg",
+        "differences": [
+          {
+            "name": "transposition",
+            "observed": null
+          },
+          {
+            "name": "lost-size",
+            "observed": "Granola Golden"
+          }
+        ]
+      },
+      {
+        "input": "granola powre 50 g",
+        "expected": null,
+        "differences": []
+      },
+      {
+        "input": "bara power 50g",
+        "expected": "Barra Power 50 g",
+        "differences": [
+          {
+            "name": "lost-size",
+            "observed": "Barra Power"
+          }
+        ]
+      },
+      {
+        "input": "castañas de caju 1kg",
+        "expected": null,
+        "differences": []
+      },
+      {
+        "input": "almendra non pariel 1 kg",
+        "expected": "Almendra Non Pareil 1 kg",
+        "differences": [
+          {
+            "name": "transposition",
+            "observed": null
+          },
+          {
+            "name": "lost-size",
+            "observed": "Almendra Non Pareil"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "number": "11",
+    "formatOK": true,
+    "found": 4,
+    "total": 4,
+    "missed": [],
+    "tests": [
+      {
+        "input": [
+          2,
+          4,
+          "-",
+          false
+        ],
+        "expected": {
+          "pairs": 1,
+          "saving": 600
+        },
+        "differences": []
+      },
+      {
+        "input": [
+          5,
+          1,
+          "NXL",
+          true
+        ],
+        "expected": {
+          "pairs": 1,
+          "saving": 540
+        },
+        "differences": [
+          {
+            "name": "full-only",
+            "observed": null
+          },
+          {
+            "name": "delivery-ignored",
+            "observed": {
+              "pairs": 2,
+              "saving": 1080
+            }
+          },
+          {
+            "name": "discount-ignored",
+            "observed": {
+              "pairs": 2,
+              "saving": 1200
+            }
+          }
+        ]
+      },
+      {
+        "input": [
+          3,
+          2,
+          "NXL",
+          true
+        ],
+        "expected": null,
+        "differences": [
+          {
+            "name": "delivery-ignored",
+            "observed": {
+              "pairs": 1,
+              "saving": 540
+            }
+          },
+          {
+            "name": "discount-ignored",
+            "observed": {
+              "pairs": 1,
+              "saving": 600
+            }
+          }
+        ]
+      },
+      {
+        "input": [
+          11,
+          16,
+          "CAJ",
+          false
+        ],
+        "expected": {
+          "pairs": 1,
+          "saving": 600
+        },
+        "differences": [
+          {
+            "name": "stock-ignored",
+            "observed": {
+              "pairs": 5,
+              "saving": 3000
+            }
+          }
+        ]
+      },
+      {
+        "input": [
+          12,
+          17,
+          "-",
+          true
+        ],
+        "expected": null,
+        "differences": [
+          {
+            "name": "stock-ignored",
+            "observed": {
+              "pairs": 6,
+              "saving": 3240
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "number": "12",
+    "formatOK": true,
+    "found": 4,
+    "total": 4,
+    "missed": [],
+    "tests": [
+      {
+        "input": "g05,4\nnXl,3",
+        "expected": {
+          "items": [
+            {
+              "sku": "G05",
+              "quantity": 4
+            },
+            {
+              "sku": "NXL",
+              "quantity": 3
+            }
+          ],
+          "errors": []
+        },
+        "differences": [
+          {
+            "name": "last-pack",
+            "observed": {
+              "items": [],
+              "errors": [
+                "Línea 1: No hay stock suficiente para G05.",
+                "Línea 2: No hay stock suficiente para NXL."
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "input": "G05,3\ng05,2",
+        "expected": {
+          "items": [],
+          "errors": [
+            "Línea 2: No hay stock suficiente para G05."
+          ]
+        },
+        "differences": [
+          {
+            "name": "cart-ignored",
+            "observed": {
+              "items": [
+                {
+                  "sku": "G05",
+                  "quantity": 5
+                }
+              ],
+              "errors": []
+            }
+          },
+          {
+            "name": "duplicates-ignored",
+            "observed": {
+              "items": [
+                {
+                  "sku": "G05",
+                  "quantity": 5
+                }
+              ],
+              "errors": []
+            }
+          },
+          {
+            "name": "partial-import",
+            "observed": {
+              "items": [
+                {
+                  "sku": "G05",
+                  "quantity": 3
+                }
+              ],
+              "errors": [
+                "Línea 2: No hay stock suficiente para G05."
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "input": "NXL,4",
+        "expected": {
+          "items": [],
+          "errors": [
+            "Línea 1: No hay stock suficiente para NXL."
+          ]
+        },
+        "differences": [
+          {
+            "name": "cart-ignored",
+            "observed": {
+              "items": [
+                {
+                  "sku": "NXL",
+                  "quantity": 4
+                }
+              ],
+              "errors": []
+            }
+          }
+        ]
+      },
+      {
+        "input": "G05,1\nNXL,1.5",
+        "expected": {
+          "items": [],
+          "errors": [
+            "Línea 2: Ingresá una cantidad entera mayor que cero."
+          ]
+        },
+        "differences": [
+          {
+            "name": "partial-import",
+            "observed": {
+              "items": [
+                {
+                  "sku": "G05",
+                  "quantity": 1
+                }
+              ],
+              "errors": [
+                "Línea 2: Ingresá una cantidad entera mayor que cero."
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "input": "G05,1\nG50,1",
+        "expected": {
+          "items": [],
+          "errors": [
+            "Línea 2: SKU desconocido."
+          ]
+        },
+        "differences": [
+          {
+            "name": "partial-import",
+            "observed": {
+              "items": [
+                {
+                  "sku": "G05",
+                  "quantity": 1
+                }
+              ],
+              "errors": [
+                "Línea 2: SKU desconocido."
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+]

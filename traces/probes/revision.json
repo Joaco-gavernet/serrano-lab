@@ -1,0 +1,41 @@
+{
+  "text": "Test adjacent letter swaps inside a plural word that search converts to singular. Include a requested pack and a spelling shared by two products. Expect no suggestion for an ambiguous name.",
+  "appliesWhen": "Writing test examples for Spanish spelling corrections and pack sizes.",
+  "evidence": [
+    {
+      "attempt": "codex/weight-correction",
+      "detail": "Six transpositions inside the plural castañas failed the catalog test before the correction."
+    },
+    {
+      "attempt": "codex/test-inputs",
+      "detail": "All four first-pass spelling sessions missed the plural fault."
+    }
+  ],
+  "savings": "One missed spelling case in the four-response sample. No cost or revenue estimate.",
+  "schedule": [
+    {
+      "side": "without",
+      "task": "spelling",
+      "tip": "revised",
+      "wave": 1
+    },
+    {
+      "side": "with",
+      "task": "spelling",
+      "tip": "revised",
+      "wave": 1
+    },
+    {
+      "side": "with",
+      "task": "spelling",
+      "tip": "revised",
+      "wave": 2
+    },
+    {
+      "side": "without",
+      "task": "spelling",
+      "tip": "revised",
+      "wave": 2
+    }
+  ]
+}

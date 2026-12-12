@@ -32,3 +32,23 @@ test('each planned pair changes only the guidance line', () => {
     );
   }
 });
+
+import { attempts, evaluate } from '../traces/probes/evaluate.js';
+import scores from '../traces/probes/results.json' with { type: 'json' };
+test('the published first replies still give the registered fault scores', async () => {
+  assert.equal(attempts.length, 12);
+  assert.equal(new Set(attempts.map((a) => a.source.id)).size, 12);
+  assert.equal(new Set(attempts.map((a) => a.source.turn)).size, 12);
+  assert.deepEqual(await evaluate(), scores);
+  assert.equal(scores.filter((r) => r.formatOK).length, 12);
+  assert.equal(new Set(scores.flatMap((r) => r.tests.map((t) => JSON.stringify(t.input)))).size, 49);
+  assert.deepEqual(
+    scores.map((r) => r.found),
+    [4, 2, 4, 4, 4, 3, 4, 4, 2, 2, 4, 4],
+  );
+  assert(
+    scores
+      .filter((r) => attempts[Number(r.number) - 1].task === 'spelling')
+      .every((r) => r.missed.includes('plural')),
+  );
+});
