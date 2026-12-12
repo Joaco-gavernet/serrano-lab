@@ -1,19 +1,32 @@
 import http from 'node:http';
-import { readFile, mkdir } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { readFile, mkdir, stat } from 'node:fs/promises';
+import { dirname, join, extname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { readdirSync } from 'node:fs';
 import { products } from './lib/products.js';
 import { quote } from './lib/checkout.js';
 import { openStore } from './lib/orders.js';
 
 const root = dirname(fileURLToPath(import.meta.url));
-const files = new Map([
-  ['/', ['index.html', 'text/html; charset=utf-8']],
-  ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
-  ['/style.css', ['style.css', 'text/css; charset=utf-8']],
-  ['/catalog.js', ['catalog.js', 'text/javascript; charset=utf-8']],
-  ['/art.js', ['art.js', 'text/javascript; charset=utf-8']],
+// Build the public list from the shipped files. Never resolve a request
+// path on disk. Only the store's static formats are served.
+const publicRoot = join(root, 'public');
+const formats = new Map([
+  ['.js', 'text/javascript; charset=utf-8'],
+  ['.css', 'text/css; charset=utf-8'],
+  ['.svg', 'image/svg+xml'],
+  ['.webp', 'image/webp'],
+  ['.woff2', 'font/woff2'],
+  ['.html', 'text/html; charset=utf-8'],
 ]);
+const files = new Map();
+for (const name of readdirSync(publicRoot, { recursive: true })) {
+  const type = formats.get(extname(name));
+  if (!type) continue;
+  const filename = join(publicRoot, name);
+  const key = name === 'index.html' ? '/' : '/' + name.replaceAll('\\', '/');
+  files.set(key, { filename, type });
+}
 const errors = new Set([
   'INVALID_ORDER',
   'INVALID_ITEMS',
@@ -89,10 +102,28 @@ export function createShop(filename) {
       if (req.method === 'POST' && path === '/api/orders')
         return send(200, store.place(req.headers['idempotency-key'], await readJson(req)));
       if (req.method === 'GET' && files.has(path)) {
-        const [name, type] = files.get(path);
+        const { filename, type } = files.get(path);
         try {
-          const data = await readFile(join(root, 'public', name));
-          res.writeHead(200, { 'content-type': type, 'x-content-type-options': 'nosniff' });
+          const { size, mtimeMs } = await stat(filename);
+          const tag = 'W/"' + size + '-' + Math.trunc(mtimeMs) + '"';
+          res.setHeader('etag', tag);
+          res.setHeader(
+            'cache-control',
+            type === 'image/webp' || type === 'font/woff2' ? 'public, max-age=86400' : 'no-cache',
+          );
+          if (req.headers['if-none-match'] === tag) {
+            res.writeHead(304);
+            return res.end();
+          }
+          const data = await readFile(filename);
+          res.writeHead(200, {
+            'content-type': type,
+            'content-length': data.length,
+            'x-content-type-options': 'nosniff',
+            'referrer-policy': 'no-referrer',
+            'content-security-policy':
+              "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'",
+          });
           return res.end(data);
         } catch (cause) {
           if (cause.code !== 'ENOENT') throw cause;

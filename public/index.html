@@ -2,125 +2,404 @@
 <html lang="es-AR">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Serrano · Almacén mayorista</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#fffdf8" />
+    <meta
+      name="description"
+      content="Armá tu pedido mayorista de frutos secos, mixes, granolas y desecados en La Plata. Tienda de demostración con pagos y entregas simulados."
+    />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Serrano Mayorista · Frutos secos, mixes y granolas</title>
+    <link rel="icon" type="image/svg+xml" href="/mark.svg" />
+    <link
+      rel="preload"
+      href="/fonts/dm-sans-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/fraunces-latin-standard-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/fraunces-latin-standard-italic.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/dialogs.css" />
     <script type="module" src="/app.js"></script>
   </head>
   <body>
-    <header>
-      <div class="wrap">
-        <a class="logo" href="/"
-          ><svg width="34" height="38" viewBox="0 0 34 38" aria-hidden="true">
-            <path
-              d="M18 36C-5 34-2 7 20 2c-1 12-13 14-4 21C21 13 27 17 31 7c5 15 1 26-13 29Z"
-              fill="currentColor"
-            />
-            <path
-              d="M13 35Q3 25 9 15M19 36Q17 28 25 21"
-              stroke="#faf8ef"
-              stroke-width="2"
-              fill="none"
-            /></svg
-          >Serrano</a
-        >
-        <span class="location">La Plata · Buenos Aires</span>
-        <button class="primary" id="basket">
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.7"
-            aria-hidden="true"
-          >
-            <path d="M3 7h18l-2 14H5zM8 9V6a4 4 0 0 1 8 0v3" /></svg
-          >Mi pedido <b id="count">0</b>
+    <a class="skip" href="#tienda">Saltar a los productos</a>
+    <div class="notice">
+      <button data-help="delivery">
+        <svg aria-hidden="true"><use href="/icons.svg#truck" /></svg>
+        <span>Envío gratis desde <b>$50.000</b></span>
+        <span>Compra mínima <b>$10.000</b></span>
+      </button>
+    </div>
+    <header class="top">
+      <div class="wrap top-row">
+        <button class="round mobile-menu" data-open="menu" aria-label="Abrir menú">
+          <svg aria-hidden="true"><use href="/icons.svg#menu" /></svg>
         </button>
+        <a class="logo" href="/" translate="no">
+          <img width="42" height="42" src="/mark.svg" alt="" />
+          <span>Serrano<small>Mayorista</small></span>
+        </a>
+        <nav class="links" aria-label="Navegación principal">
+          <a href="#tienda" data-catalog>Productos</a>
+          <button data-open="quick">Pedido rápido</button>
+          <button data-help="steps">Cómo comprar</button>
+        </nav>
+        <form role="search" class="search" id="search">
+          <svg aria-hidden="true"><use href="/icons.svg#search" /></svg>
+          <input
+            type="search"
+            id="query"
+            name="q"
+            maxlength="80"
+            aria-label="Buscar productos"
+            placeholder="Buscar productos…"
+            autocomplete="off"
+            enterkeyhint="search"
+            spellcheck="false"
+          />
+          <button type="button" class="round" id="clear-search" hidden aria-label="Borrar búsqueda">
+            <svg aria-hidden="true"><use href="/icons.svg#close" /></svg>
+          </button>
+        </form>
+        <div class="actions">
+          <button class="round" id="favorites" aria-label="Ver favoritos" aria-pressed="false">
+            <svg aria-hidden="true"><use href="/icons.svg#heart" /></svg
+            ><span id="favorite-count" aria-hidden="true" hidden></span>
+          </button>
+          <button class="primary" id="basket" data-open="cart">
+            <svg aria-hidden="true"><use href="/icons.svg#bag" /></svg
+            ><span class="basket-title">Mi pedido</span> <b id="count">0</b>
+            <span class="sr-only" id="quantity-label">unidades</span>
+          </button>
+        </div>
       </div>
     </header>
-    <main class="wrap">
-      <div class="intro">
-        <div>
-          <span class="tag">VENTA MAYORISTA · DEMO</span>
-          <h1>Catálogo</h1>
+    <main>
+      <section class="hero" aria-labelledby="headline">
+        <picture>
+          <source media="(max-width: 640px)" srcset="/photos/mayorista-mobile.webp" />
+          <img
+            alt=""
+            fetchpriority="high"
+            width="2172"
+            height="724"
+            srcset="/photos/mayorista-1440.webp 1440w, /photos/mayorista.webp 2172w"
+            sizes="100vw"
+            src="/photos/mayorista.webp"
+          />
+        </picture>
+        <div class="wrap hero-content">
+          <p class="kicker">La Plata, Buenos Aires</p>
+          <h1 id="headline">Frutos secos<br /><em>al por mayor.</em></h1>
+          <p class="subhead">Mixes, granolas y frutos seleccionados para tu negocio.</p>
+          <a class="primary shop-now" href="#tienda" data-catalog
+            >Ver productos <svg aria-hidden="true"><use href="/icons.svg#arrow" /></svg
+          ></a>
+        </div>
+      </section>
+      <section class="wrap catalog" id="tienda" aria-labelledby="title" tabindex="-1">
+        <div class="section-head">
+          <h2 id="title">Nuestros productos</h2>
+          <div class="tools">
+            <button class="filter" id="filter" aria-label="Filtros" data-open="filters">
+              <svg aria-hidden="true"><use href="/icons.svg#filter" /></svg>Filtros<span
+                id="filter-count"
+                aria-hidden="true"
+                hidden
+              ></span>
+            </button>
+            <label class="sort"
+              ><svg aria-hidden="true"><use href="/icons.svg#sort" /></svg>
+              <select id="sort" name="sort" aria-label="Ordenar productos">
+                <option value="default">Destacados</option>
+                <option value="price-asc">Menor precio</option>
+                <option value="price-desc">Mayor precio</option>
+                <option value="per-kg">Menor precio por kg</option>
+                <option value="name">Nombre A–Z</option></select
+              ><svg aria-hidden="true"><use href="/icons.svg#down" /></svg>
+            </label>
+          </div>
+        </div>
+        <nav id="categories" aria-label="Categorías"></nav>
+        <div id="active-filters"></div>
+        <p id="status" role="status">Cargando productos…</p>
+        <div id="grid" aria-live="off"></div>
+        <div id="empty" class="empty" hidden>
+          <svg aria-hidden="true"><use href="/icons.svg#search" /></svg>
+          <h3 id="empty-title">No encontramos productos</h3>
+          <p id="empty-body"></p>
+          <button class="outline" id="reset">Ver todos los productos</button>
+        </div>
+        <noscript>Activá JavaScript para consultar el catálogo y armar un pedido de prueba.</noscript>
+      </section>
+      <section class="wrap help-band" aria-label="Información mayorista">
+        <button data-help="steps">
+          <svg aria-hidden="true"><use href="/icons.svg#package" /></svg
+          ><span><b>Compra mayorista</b>Combiná productos desde $10.000</span>
+        </button>
+        <button data-help="delivery">
+          <svg aria-hidden="true"><use href="/icons.svg#truck" /></svg
+          ><span><b>Envío a domicilio</b>Gratis desde $50.000 con descuentos</span>
+        </button>
+        <button data-help="pickup">
+          <svg aria-hidden="true"><use href="/icons.svg#shop" /></svg
+          ><span><b>Retiro en La Plata</b>Sin costo de entrega</span>
+        </button>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <div class="footer-links">
+          <a class="logo" href="/" translate="no"
+            ><img width="38" height="38" src="/mark.svg" alt="" />Serrano</a
+          >
+          <button data-open="quick">Pedido rápido</button>
+          <button data-help="steps">Cómo comprar</button>
+          <button data-help="delivery">Envíos y retiros</button>
+          <a href="https://www.instagram.com/serranomayorista/" target="_blank" rel="noreferrer"
+            >Instagram <svg aria-hidden="true"><use href="/icons.svg#external" /></svg
+          ></a>
         </div>
         <p>
-          Compra mínima de <strong>$10.000</strong><br />Envío gratis desde $50.000 con descuentos
-          aplicados.
+          Demo independiente inspirada en Serrano Mayorista. Imágenes ilustrativas. Los precios, el stock,
+          los pagos y las entregas son simulados.
         </p>
       </div>
-      <div class="tools">
-        <label class="search"
-          ><svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            aria-hidden="true"
-          >
-            <circle cx="10" cy="10" r="7" />
-            <path d="m16 16 6 6" /></svg
-          ><input id="query" type="search" placeholder="Buscá un producto" aria-label="Buscar productos"
-        /></label>
-        <label class="stock"><input type="checkbox" id="available" /> Solo con stock</label>
-        <select id="sort" aria-label="Ordenar productos">
-          <option value="default">Destacados</option>
-          <option value="price-asc">Menor precio</option>
-          <option value="price-desc">Mayor precio</option>
-          <option value="name">Nombre A–Z</option>
-        </select>
-      </div>
-      <nav id="categories" aria-label="Categorías"></nav>
-      <p id="status" role="status">Cargando productos…</p>
-      <div id="grid"></div>
-    </main>
-    <footer class="wrap">
-      Tienda de prueba independiente. Los precios, el stock, los pagos y los envíos son simulados.
-      <a href="https://www.instagram.com/serranomayorista/" target="_blank" rel="noreferrer"
-        >Ver catálogo en Instagram ↗</a
-      >
     </footer>
-    <dialog id="cart" aria-labelledby="cart-title">
+    <button id="floating-cart" data-open="cart" class="primary" hidden>
+      <svg aria-hidden="true"><use href="/icons.svg#bag" /></svg><span></span><b></b
+      ><svg aria-hidden="true"><use href="/icons.svg#arrow" /></svg>
+    </button>
+    <div id="toast" popover="manual" role="status"><span></span><button hidden></button></div>
+
+    <dialog id="menu" class="drawer" aria-labelledby="menu-title">
       <div class="drawer-head">
-        <h2 id="cart-title">Mi pedido</h2>
-        <button aria-label="Cerrar pedido" id="close">×</button>
+        <h2 id="menu-title">Menú</h2>
+        <button data-close class="round" aria-label="Cerrar menú"></button>
       </div>
-      <p id="confirmation" role="status"></p>
-      <div id="lines"></div>
-      <form id="checkout">
-        <fieldset id="fields">
-          <label
-            >Entrega<select id="delivery">
-              <option value="pickup">Retiro en La Plata</option>
-              <option value="ship">Envío a domicilio</option>
-            </select></label
-          >
-          <label id="postal-field" hidden
-            >Código postal<input
-              id="postal"
-              inputmode="numeric"
-              maxlength="4"
-              pattern="[0-9]{4}"
-              placeholder="1900"
-          /></label>
-          <label>Cupón de prueba<input id="coupon" placeholder="MAYOR10" maxlength="18" /></label>
-          <label
-            >Pago simulado<select id="payment">
-              <option value="approved">Aprobado</option>
-              <option value="declined">Rechazado</option>
-              <option value="timeout">Tiempo agotado</option>
-            </select></label
-          >
+      <nav class="menu-list" aria-label="Menú del sitio">
+        <a href="#tienda" data-catalog>Productos</a>
+        <button data-open="quick">Pedido rápido</button>
+        <button data-help="steps">Cómo comprar</button>
+        <button data-help="delivery">Envíos y retiros</button>
+        <button data-open="cart">Mi pedido</button>
+      </nav>
+    </dialog>
+    <dialog id="help" class="modal" aria-labelledby="help-title">
+      <div class="drawer-head">
+        <h2 id="help-title">Cómo comprar</h2>
+        <button data-close class="round" aria-label="Cerrar información"></button>
+      </div>
+      <div class="faqs">
+        <details data-topic="steps">
+          <summary>¿Cómo armo mi pedido?</summary>
+          <p>
+            Combiná productos hasta llegar a $10.000 antes de descuentos. Podés cambiar las cantidades desde
+            Mi pedido. Para cargar una lista de códigos y cantidades, usá
+            <button class="text" data-open="quick">Pedido rápido</button>.
+          </p>
+        </details>
+        <details data-topic="delivery">
+          <summary>¿Cuánto cuesta el envío?</summary>
+          <p>
+            Ingresá un código postal de 4 dígitos. El envío simulado cuesta $3.500 y es gratis desde $50.000
+            después de aplicar descuentos. No hace falta que ingreses una dirección real.
+          </p>
+        </details>
+        <details data-topic="pickup">
+          <summary>¿Puedo retirar en La Plata?</summary>
+          <p>Sí. Elegí Retiro en La Plata al confirmar el pedido de prueba. El retiro no tiene costo.</p>
+        </details>
+        <details>
+          <summary>¿Cómo aplico un cupón?</summary>
+          <p>
+            En Mi pedido, abrí “Tengo un cupón” e ingresá <b translate="no">MAYOR10</b> para descontar el
+            10% del valor de los productos.
+          </p>
+        </details>
+        <details>
+          <summary>¿Se cobra el pedido?</summary>
+          <p>
+            Esta tienda es una demostración. Podés probar distintos resultados de pago. No hacemos cobros,
+            reservas ni envíos reales.
+          </p>
+        </details>
+      </div>
+      <a href="#tienda" class="primary full" data-catalog>Ver productos</a>
+    </dialog>
+    <dialog id="filters" class="modal" aria-labelledby="filter-title">
+      <form id="filter-form">
+        <div class="drawer-head">
+          <h2 id="filter-title">Filtros</h2>
+          <button data-close class="round" aria-label="Cerrar filtros" type="button"></button>
+        </div>
+        <label class="stock"
+          ><input type="checkbox" name="available" id="available" /> Solo con stock</label
+        >
+        <fieldset>
+          <legend>Presentación</legend>
+          <div class="sizes" id="sizes">
+            <label><input name="size" type="radio" value="" checked />Todas</label>
+            <label><input name="size" type="radio" value="1 kg" />1 kg</label>
+            <label><input name="size" type="radio" value="500 g" />500 g</label>
+            <label><input name="size" type="radio" value="50 g" />50 g</label>
+          </div>
         </fieldset>
-        <div id="summary"></div>
-        <p role="alert" id="error"></p>
-        <button type="submit" class="primary" id="submit" disabled>Confirmar pedido de prueba</button>
-        <p class="hint">No se realizará ningún cobro ni envío.</p>
+        <fieldset>
+          <legend>Precio por unidad</legend>
+          <div class="minmax">
+            <label
+              >Desde<input
+                name="min"
+                inputmode="numeric"
+                autocomplete="off"
+                placeholder="$ 0"
+                maxlength="7"
+            /></label>
+            <label
+              >Hasta<input
+                name="max"
+                inputmode="numeric"
+                autocomplete="off"
+                placeholder="Sin límite"
+                maxlength="7"
+            /></label>
+          </div>
+        </fieldset>
+        <p id="filter-error" role="alert"></p>
+        <div class="foot-actions">
+          <button class="text" type="reset">Limpiar filtros</button
+          ><button type="submit" class="primary" id="apply-filters">Ver productos</button>
+        </div>
       </form>
+    </dialog>
+    <dialog id="detail" class="modal" aria-labelledby="detail-title">
+      <button data-close class="round cover-close" aria-label="Cerrar producto"></button>
+      <div id="profile"></div>
+    </dialog>
+    <dialog id="quick" class="modal" aria-labelledby="quick-title">
+      <div class="drawer-head">
+        <h2 id="quick-title">Pedido rápido</h2>
+        <button data-close class="round" aria-label="Cerrar pedido rápido"></button>
+      </div>
+      <p>
+        Pegá dos columnas de tu planilla. Usá un código y una cantidad por línea. El pedido se suma a lo que
+        ya tenés.
+      </p>
+      <div class="quick-links">
+        <button class="text" id="example">Usar ejemplo</button
+        ><button class="text" id="download">Descargar lista de precios</button>
+      </div>
+      <form id="quick-form">
+        <label
+          >Códigos y cantidades<textarea
+            id="paste"
+            name="items"
+            rows="5"
+            placeholder="ANP 2&#10;CAJ 1"
+            spellcheck="false"
+            autocomplete="off"
+            aria-describedby="paste-error"
+          ></textarea>
+        </label>
+        <p id="paste-error" role="alert"></p>
+        <div id="preview" role="status"></div>
+        <button type="submit" class="primary full" id="add-list">Agregar al pedido</button>
+      </form>
+    </dialog>
+
+    <dialog id="cart" class="drawer" aria-labelledby="cart-title">
+      <div class="drawer-head">
+        <h2 id="cart-title" tabindex="-1">Mi pedido</h2>
+        <button data-close class="round" id="close" aria-label="Cerrar pedido"></button>
+      </div>
+      <div class="scroll-area">
+        <div id="order-note" role="status"></div>
+        <div id="confirmation"></div>
+        <div id="cart-empty" class="empty" hidden>
+          <svg aria-hidden="true"><use href="/icons.svg#bag" /></svg>
+          <h3>Tu pedido está vacío</h3>
+          <p>Combiná los productos que quieras para llegar al mínimo de $10.000.</p>
+          <a class="primary" href="#tienda" data-catalog>Explorar productos</a>
+          <button class="text" data-open="quick">Cargar una lista</button>
+        </div>
+        <div id="progress"></div>
+        <div id="lines"></div>
+        <form id="checkout" novalidate>
+          <fieldset id="fields">
+            <legend>Entrega</legend>
+            <div id="delivery" class="delivery">
+              <label
+                ><input type="radio" name="delivery" value="pickup" checked /><svg aria-hidden="true">
+                  <use href="/icons.svg#shop" /></svg
+                ><span>Retiro en La Plata<small>Sin costo</small></span></label
+              >
+              <label
+                ><input type="radio" name="delivery" value="ship" /><svg aria-hidden="true">
+                  <use href="/icons.svg#truck" /></svg
+                ><span>Envío a domicilio<small id="delivery-fee">$3.500</small></span></label
+              >
+            </div>
+            <label id="postal-field" hidden
+              >Código postal<input
+                id="postal"
+                name="postal"
+                inputmode="numeric"
+                autocomplete="postal-code"
+                pattern="[0-9]{4}"
+                placeholder="Por ejemplo, 1900"
+                aria-describedby="postal-error" /><span id="postal-error" role="alert"></span
+            ></label>
+            <details id="offer">
+              <summary>
+                <svg aria-hidden="true"><use href="/icons.svg#ticket" /></svg
+                ><span id="offer-label">Tengo un cupón</span>
+              </summary>
+              <div class="coupon-row">
+                <input
+                  aria-label="Cupón de descuento"
+                  name="coupon"
+                  id="coupon"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="MAYOR10"
+                  maxlength="18"
+                  aria-describedby="coupon-error"
+                /><button id="apply-coupon" type="button" class="outline">Aplicar</button>
+              </div>
+              <p id="coupon-error" role="alert"></p>
+            </details>
+            <label class="payment"
+              >Pago simulado<select id="payment" name="payment">
+                <option value="approved">Aprobado</option>
+                <option value="declined">Rechazado</option>
+                <option value="timeout">Tiempo agotado</option>
+              </select></label
+            >
+          </fieldset>
+          <div id="summary"></div>
+        </form>
+      </div>
+      <div class="cart-bottom">
+        <div id="error" role="alert"></div>
+        <button type="submit" form="checkout" class="primary full" id="submit">Confirmar pedido</button>
+        <p class="hint">Pedido de prueba. No se realizan cobros ni envíos.</p>
+      </div>
     </dialog>
   </body>
 </html>

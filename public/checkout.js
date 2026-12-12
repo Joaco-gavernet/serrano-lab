@@ -1,0 +1,322 @@
+import {
+  $,
+  api,
+  icon,
+  label,
+  pack,
+  pesos,
+  photo,
+  rememberFocus,
+  stepper,
+  toast,
+  openDialog,
+} from './ui.js';
+import { lines } from './cart-state.js';
+import { MINIMUM_SUBTOTAL, SHIPPING_COST, FREE_SHIPPING_SUBTOTAL, discountFor } from './terms.js';
+
+const form = $('checkout');
+const cart = $('cart');
+const submit = $('submit');
+const row = (title, amount) => `<div><span>${title}</span><b>${amount}</b></div>`;
+const connection = 'Se perdió la conexión. Volvé a intentar.';
+
+export function createCheckout(basket, product, load) {
+  let revision = 0;
+  let quoted;
+  let busy = false;
+  let coupon = '';
+  let confirmed = false;
+  const delivery = () => form.elements.delivery.value;
+  const body = () => ({
+    items: lines(basket.cart),
+    delivery: delivery(),
+    ...(delivery() === 'ship' ? { postalCode: $('postal').value.trim() } : {}),
+    ...(coupon ? { coupon } : {}),
+    payment: $('payment').value,
+  });
+  const totalOf = (items) => items.reduce((sum, i) => sum + product(i.sku).price * i.quantity, 0);
+  const enable = (text, disabled = false) => {
+    submit.textContent = text;
+    submit.disabled = disabled || busy;
+    submit.setAttribute('aria-busy', String(busy));
+  };
+  const hideForm = (hidden) => {
+    form.hidden = hidden;
+    $('lines').hidden = hidden;
+    $('progress').hidden = hidden;
+    submit.hidden = hidden;
+    submit.nextElementSibling.hidden = hidden;
+  };
+  function progress(subtotal, discount) {
+    const under = subtotal < MINIMUM_SUBTOTAL;
+    const target = under ? MINIMUM_SUBTOTAL : FREE_SHIPPING_SUBTOTAL;
+    const paid = under ? subtotal : subtotal - discount;
+    const missing = target - paid;
+    const text = under
+      ? `Te faltan <b>${pesos(missing)}</b> para la compra mínima`
+      : missing > 0
+        ? `Te faltan <b>${pesos(missing)}</b> para el envío gratis`
+        : '<b>¡Tenés envío gratis!</b>';
+    $('progress').innerHTML =
+      `<div>${icon(under ? 'bag' : missing > 0 ? 'truck' : 'check')}<span>${text}</span></div>
+      <progress aria-label="${under ? 'Compra mínima' : 'Envío gratis'}" value="${Math.min(paid, target)}" max="${target}"></progress>`;
+    $('delivery-fee').textContent =
+      subtotal - discount >= FREE_SHIPPING_SUBTOTAL ? 'Gratis' : pesos(SHIPPING_COST);
+  }
+  function summary({ subtotal, discount, shipping, total }) {
+    return (
+      row('Subtotal', pesos(subtotal)) +
+      (discount ? row('Descuento del 10%', '−' + pesos(discount)) : '') +
+      row(delivery() === 'ship' ? 'Envío' : 'Retiro', shipping ? pesos(shipping) : 'Gratis') +
+      row('Total', pesos(total))
+    );
+  }
+  function errorText(message, retry = false) {
+    $('error').textContent = message;
+    if (retry) {
+      const button = document.createElement('button');
+      button.className = 'text';
+      button.textContent = 'Reintentar';
+      button.onclick = () => refreshQuote();
+      $('error').append(' ', button);
+    }
+  }
+  function validatePostal() {
+    const invalid = delivery() === 'ship' && !/^\d{4}$/.test($('postal').value.trim());
+    $('postal-error').textContent = invalid ? 'Ingresá un código postal de 4 dígitos.' : '';
+    $('postal').setAttribute('aria-invalid', String(invalid));
+    return !invalid;
+  }
+  async function refreshQuote() {
+    const current = ++revision;
+    quoted = null;
+    if (busy || !cart.open || basket.pending) return;
+    const order = body();
+    const ship = order.delivery === 'ship';
+    $('postal-field').hidden = !ship;
+    $('postal').disabled = !ship;
+    $('postal-error').textContent = '';
+    $('postal').removeAttribute('aria-invalid');
+    errorText('');
+    if (!order.items.length) return;
+    const subtotal = totalOf(order.items);
+    const discount = discountFor(subtotal, coupon);
+    progress(subtotal, discount);
+    $('summary').innerHTML =
+      row('Subtotal', pesos(subtotal)) + (discount ? row('Descuento del 10%', '−' + pesos(discount)) : '');
+    if (subtotal < MINIMUM_SUBTOTAL) {
+      enable('Seguir comprando');
+      return;
+    }
+    if (ship && !/^\d{4}$/.test(order.postalCode)) {
+      if (order.postalCode.length >= 4) validatePostal();
+      enable('Ingresar código postal');
+      return;
+    }
+    enable('Calculando total…', true);
+    try {
+      const result = await api('quote', order);
+      if (current !== revision) return;
+      $('summary').innerHTML = summary(result);
+      quoted = { body: JSON.stringify(order), total: result.total };
+      enable('Confirmar pedido · ' + pesos(result.total));
+    } catch (err) {
+      if (current !== revision) return;
+      if (err.code === 'OUT_OF_STOCK') {
+        const changed = await load();
+        if (changed) {
+          $('order-note').textContent = 'El stock cambió. Ajustamos las cantidades de tu pedido.';
+          return;
+        }
+      }
+      errorText(typeof err.code === 'string' ? err.message : connection, true);
+      enable('Confirmar pedido', true);
+    }
+  }
+  function setCoupon(value) {
+    coupon = value;
+    $('coupon').value = value;
+    $('coupon').readOnly = Boolean(value);
+    $('coupon-error').textContent = '';
+    $('coupon').removeAttribute('aria-invalid');
+    $('apply-coupon').textContent = value ? 'Quitar' : 'Aplicar';
+    $('offer-label').textContent = value ? 'MAYOR10 · 10% de descuento' : 'Tengo un cupón';
+    if (value) $('offer').open = false;
+    refreshQuote();
+  }
+  function applyCoupon() {
+    if (coupon) {
+      setCoupon('');
+      $('coupon').focus();
+      return;
+    }
+    const value = $('coupon').value.toUpperCase().trim();
+    if (value !== 'MAYOR10') {
+      $('coupon-error').textContent = 'Cupón inválido. Probá con MAYOR10.';
+      $('coupon').setAttribute('aria-invalid', 'true');
+      $('coupon').focus();
+      return;
+    }
+    setCoupon(value);
+  }
+
+  function receipt(last) {
+    const id = /^[a-f0-9-]{36}$/.test(last.id) ? last.id.slice(0, 8) : '';
+    return `<div class="receipt">
+      ${confirmed ? icon('check') : icon('refresh')}
+      <h3>${confirmed ? 'Pedido confirmado' : 'Tu último pedido'}</h3>
+      <p>Pedido de prueba #${id} · <b>${pesos(last.total)}</b></p>
+      <p class="hint">No se realizó ningún cobro ni envío.</p>
+      <div class="receipt-items">${last.items.map((i) => row(label(product(i.sku)), '× ' + i.quantity)).join('')}</div>
+      <button class="primary full" id="again">${icon('refresh')} Repetir pedido</button>
+      <a href="#tienda" data-catalog class="text">Volver a la tienda</a>
+    </div>`;
+  }
+  function render() {
+    if (!cart.open || busy) return;
+    const restore = rememberFocus($('lines'));
+    const items = lines(basket.cart);
+    const empty = !items.length;
+    $('confirmation').replaceChildren();
+    $('cart-empty').hidden = true;
+    $('fields').disabled = false;
+    $('lines').inert = false;
+    ++revision;
+    errorText('');
+    if (basket.pending) {
+      hideForm(true);
+      submit.hidden = submit.nextElementSibling.hidden = false;
+      $('confirmation').innerHTML =
+        `<div class="receipt">${icon('refresh')}<h3>Falta confirmar el resultado</h3><p>Se interrumpió la conexión. Reintentá con el mismo pedido de ${pesos(basket.pending.total)} para recuperar el comprobante sin duplicarlo.</p></div>`;
+      enable('Recuperar comprobante');
+      return;
+    }
+    hideForm(empty);
+    if (empty) {
+      if (basket.last) {
+        $('confirmation').innerHTML = receipt(basket.last);
+        $('again').onclick = async () => {
+          const ok = await basket.change(basket.last.items);
+          if (!ok) errorText('No hay stock para repetir todo el pedido. Elegí los productos en la tienda.');
+        };
+      } else $('cart-empty').hidden = false;
+      return;
+    }
+    confirmed = false;
+    $('lines').innerHTML = items
+      .map(({ sku, quantity }) => {
+        const p = product(sku);
+        return `<div class="line">
+        ${photo(p)}
+        <div><b>${p.name}</b><p class="unit">${pack(p)} · ${pesos(p.price)} c/u</p>${stepper(p, quantity)}</div>
+        <div><button data-remove="${sku}" class="round" aria-label="Eliminar ${label(p)}">${icon('trash')}</button>
+        <strong>${pesos(p.price * quantity)}</strong></div>
+      </div>`;
+      })
+      .join('');
+    refreshQuote();
+    restore();
+  }
+  function open() {
+    openDialog('cart');
+    render();
+  }
+  $('lines').onclick = async (e) => {
+    const sku = e.target.closest('[data-remove]')?.dataset.remove;
+    if (!sku || busy) return;
+    const n = basket.cart[sku];
+    if (await basket.change([{ sku, quantity: -n }]))
+      toast('Eliminaste ' + product(sku).name, 'Deshacer', () => basket.change([{ sku, quantity: n }]));
+  };
+  $('postal').onblur = validatePostal;
+  $('postal').oninput = refreshQuote;
+  $('delivery').onchange = () => {
+    refreshQuote();
+    if (delivery() === 'ship') $('postal').focus();
+  };
+  $('payment').onchange = refreshQuote;
+  $('apply-coupon').onclick = applyCoupon;
+  $('coupon').onkeydown = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      applyCoupon();
+    }
+  };
+  $('coupon').oninput = () => {
+    $('coupon-error').textContent = '';
+    $('coupon').removeAttribute('aria-invalid');
+  };
+  cart.addEventListener('cancel', (e) => {
+    if (busy) e.preventDefault();
+  });
+  cart.addEventListener('close', () => {
+    ++revision;
+    $('order-note').textContent = '';
+    confirmed = false;
+  });
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    if (busy) return;
+    const order = body();
+    if (!basket.pending) {
+      if (!order.items.length) return;
+      if (totalOf(order.items) < MINIMUM_SUBTOTAL) {
+        cart.close();
+        $('tienda').scrollIntoView();
+        $('tienda').focus({ preventScroll: true });
+        return;
+      }
+      if (!validatePostal()) {
+        $('postal').focus();
+        return;
+      }
+      if (!coupon && $('coupon').value.trim()) {
+        $('offer').open = true;
+        applyCoupon();
+        return;
+      }
+      if (quoted?.body !== JSON.stringify(order)) {
+        await refreshQuote();
+        return;
+      }
+    }
+    busy = true;
+    ++revision;
+    $('lines').inert = true;
+    $('fields').disabled = true;
+    $('close').disabled = true;
+    cart.setAttribute('closedby', 'none');
+    errorText('');
+    enable('Confirmando…');
+    try {
+      await basket.submit(order, quoted?.total, (data, key) => api('orders', data, key));
+      confirmed = true;
+      form.reset();
+      $('offer').open = false;
+      $('order-note').textContent = '';
+      setCoupon('');
+      await load();
+      finish();
+      if (!cart.open) open();
+      $('cart-title').focus();
+      cart.querySelector('.scroll-area').scrollTop = 0;
+    } catch (err) {
+      if (err.code === 'OUT_OF_STOCK') await load();
+      finish();
+      if (!basket.pending) errorText(typeof err.code === 'string' ? err.message : connection);
+    }
+    function finish() {
+      busy = false;
+      $('close').disabled = false;
+      cart.removeAttribute('closedby');
+      render();
+    }
+  };
+  return {
+    open,
+    render,
+    get busy() {
+      return busy;
+    },
+  };
+}
