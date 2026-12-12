@@ -98,9 +98,33 @@ export function caseIndex(rows, links) {
     '| --- | --- | --- | --- | --- |',
   );
   for (const [task, , , , failure] of comparisons) {
-    const [before, after] = rows.filter((r) => r.replay?.task === task);
+    const [before, after] = rows.filter((r) => r.origin === 'test-replay' && r.replay.task === task);
     output.push(
       '| ' + task + ' | ' + failure + ' | ' + both(before) + ' | ' + both(after) + ' | ' + pr(after) + ' |',
+    );
+  }
+  output.push(
+    '',
+    '## Paired Sol sessions',
+    '',
+    'These are first answers to new tasks. The [registered checks and run order](traces/pilot/README.md) were saved before the first request. The orchestrator read each tip from Thought. The agent in the second condition received that tip. All six pairs tied. Test counts include repeats. The sample did not measure an improvement.',
+    '',
+    '| Case and pair | Original failure | Task alone | Task with guidance | Outcome |',
+    '| --- | --- | --- | --- | --- |',
+  );
+  const trials = rows.filter((r) => r.origin === 'agent-trial');
+  for (const [key, pair] of Map.groupBy(trials, (r) => r.replay.task + ' · ' + r.replay.run)) {
+    const show = (side) => {
+      const r = pair.find((t) => t.replay.side === side);
+      return (
+        both(r) + ' · [' + r.replay.hiddenPassed + '/' + r.replay.hiddenTotal + '](' + r.replay.file + ')'
+      );
+    };
+    const original = rows.find(
+      (r) => r.origin === 'test-replay' && r.replay.side === 'without' && r.replay.task === pair[0].caseId,
+    );
+    output.push(
+      '| ' + key + ' | ' + both(original) + ' | ' + show('without') + ' | ' + show('with') + ' | Tie |',
     );
   }
   output.push(

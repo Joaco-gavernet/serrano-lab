@@ -101,28 +101,40 @@ try {
     });
     await insights.replaceInsights(repo, category, found.insights, 'synthetic-fixture', dataset);
   }
-  const runs = records
-    .filter((r) => r.replay)
-    .map((r) => ({
+  const replayRows = records.filter((r) => r.replay);
+  const guidance = await viewer.insights(repo);
+  assert.equal(guidance.length, comparisons.length);
+  for (const r of replayRows.filter((r) => r.replay.insight)) {
+    assert.equal(guidance.find((i) => i.id === r.replay.insight)?.text, r.advice);
+  }
+  for (const [experiment, rows] of Map.groupBy(replayRows, (r) => r.replay.experiment ?? 'regressions')) {
+    const runs = rows.map((r) => ({
       task: r.replay.task,
       side: r.replay.side,
-      run: 1,
+      run: r.replay.run ?? 1,
       prompt: r.input,
       sessionId: r.session,
       costUsd: null,
       turns: 1,
-      durationS: r.durationMs / 1000,
+      durationS: (r.replay.agentMs ?? r.durationMs) / 1000,
       checkPassed: r.replay.passed,
-      patchLines: r.replay.passed ? 1 : 0,
-      evaluation: { testsRun: true, files: [r.replay.file] },
+      patchLines: r.origin === 'agent-trial' ? r.output.split('\n').length : Number(r.replay.passed),
+      evaluation: {
+        testsRun: true,
+        files: [r.replay.file],
+        ...(r.origin === 'agent-trial'
+          ? { hiddenPassed: r.replay.hiddenPassed, hiddenTotal: r.replay.hiddenTotal }
+          : {}),
+      },
     }));
-  const res = await fetch('http://127.0.0.1:3000/v1/analysis/replays', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + process.env.INGEST_TOKEN },
-    body: JSON.stringify({ repo, experiment: dataset + '-regressions', model: 'gpt-6.2-sol', runs }),
-  });
-  assert.equal(res.status, 200);
-  assert.equal((await res.json()).saved, runs.length);
+    const res = await fetch('http://127.0.0.1:3000/v1/analysis/replays', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + process.env.INGEST_TOKEN },
+      body: JSON.stringify({ repo, experiment: dataset + '-' + experiment, model: 'gpt-6.2-sol', runs }),
+    });
+    assert.equal(res.status, 200);
+    assert.equal((await res.json()).saved, runs.length);
+  }
   const indexed = await viewer.features(repo),
     linked = indexed.flatMap((a) => a.sessions.map((s) => s.externalId));
   assert.deepEqual(new Set(linked), new Set(records.map((r) => r.session)));
@@ -131,8 +143,15 @@ try {
     records.flatMap((r) => r.tools).length,
   );
   const replays = await viewer.replays(repo);
-  assert.equal(replays.length, runs.length);
+  assert.equal(replays.length, replayRows.length);
   for (const r of replays) {
+    const stored = replayRows.find((t) => t.session === r.session.externalId);
+    assert.equal(r.experiment, dataset + '-' + (stored.replay.experiment ?? 'regressions'));
+    assert.equal(r.run, stored.replay.run ?? 1);
+    assert.equal(r.side, stored.replay.side);
+    assert.equal(r.prompt, stored.input);
+    assert.equal(r.evaluation.hiddenPassed, stored.replay.hiddenPassed);
+    assert.equal(r.evaluation.hiddenTotal, stored.replay.hiddenTotal);
     const play = playback(await ar.eventsOf([r.session.id]));
     assert(play.lines.some((l) => l.kind === 'result' && l.ok === r.checkPassed));
     assert.equal(
@@ -140,8 +159,6 @@ try {
       r.side === 'with',
     );
   }
-  const guidance = await viewer.insights(repo);
-  assert.equal(guidance.length, comparisons.length);
   console.log({
     turnsVerified: records.length,
     sessions: new Set(linked).size,

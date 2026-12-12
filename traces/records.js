@@ -78,6 +78,18 @@ export function tags(r) {
   return r.batch
     ? {
         batch: r.batch,
+        ...(r.origin === 'agent-trial'
+          ? {
+              experiment: r.replay.experiment,
+              trial_task: r.replay.task,
+              trial_run: r.replay.run,
+              trial_side: r.replay.side,
+              hidden_passed: r.replay.hiddenPassed,
+              hidden_total: r.replay.hiddenTotal,
+              agent_ms: r.replay.agentMs,
+              ...(r.advice ? { insight: r.replay.insight, guidance: r.advice } : {}),
+            }
+          : {}),
         case_id: r.caseId,
         phase: r.phase,
         expected_errors: r.expectedErrors,

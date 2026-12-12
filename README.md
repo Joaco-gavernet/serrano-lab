@@ -26,9 +26,9 @@ In Thought, select `Joaco-gavernet/serrano-lab`. In Raindrop, select the separat
 
 ## Verified sample
 
-The [verification result](traces/verified.json) covers **408 turns in 106 sessions**, 959 tool calls and 3,001 Thought events. The 95 tool errors include 15 expected API rejections from measured browser checks. The 143 session links cover 19 merged pull requests. The [case index](CASES.md) separates verified failures, changes and checks.
+The [verification result](traces/verified.json) covers **425 turns in 118 sessions**, 996 tool calls and 3,177 Thought events. The 95 tool errors include 15 expected API rejections from measured browser checks. The 156 session links cover 20 merged pull requests. The [case index](CASES.md) separates verified failures, changes and checks.
 
-- The main GPT-6.3 Astra session coordinated two GPT-6.2 Sol low agents and one GPT-6.1 Terra medium agent. Fifteen turns summarize work in those four sessions. They retain the real session IDs. A second summary for the same source turn uses a separate ID with a link to the source. The remaining turns include 162 scripted scenarios, 209 browser checks and 22 test replays. The schedule and span timing are synthetic. The browser evidence includes measured times.
+- The main GPT-6.3 Astra session coordinated two GPT-6.2 Sol low agents and one GPT-6.1 Terra medium agent. Twenty turns summarize work in those four sessions. They retain the real session IDs. A second summary for the same source turn uses a separate ID with a link to the source. The remaining turns include 162 scripted scenarios, 209 browser checks, 22 regression replays and 12 first answers from fresh Sol low sessions. The schedule and span timing are synthetic. The browser evidence includes measured times.
 - The [initial scenarios](traces/scenarios.js), [shopper cases](traces/shopper.js) and [checkout and browser cases](traces/iterations.js) use actual branch commits. [Records](traces/records.js) produces one canonical JSON record per turn. No private transcripts, customer data, credentials, token estimates or billing data are included.
 - `serrano-rsi-01` is the dataset. The Raindrop event ID matches the Thought turn ID. The Raindrop conversation ID matches the Thought external session ID. Both store `sample_record` and `sample_sha256`. These match byte for byte. The Raindrop export projects the separate `event_timestamp_ms` and `trace_started_at_ms` fields to whole seconds. For the 84 turns with a fractional second, read `sample_record.timestamp` for the exact time. Later cases also expose `batch`, `case_id`, `phase`, `origin`, and `expected_errors`. `related_turn_id` points to a finding from a previous release.
 - In `checkout-03`, filter by `failure_scope`. Use `product` for a development problem, `test` for an incorrect test, `environment` for a stopped runner, `expected` for an intentional rejection, and `injected` for a known fault in a separate copy. Use `browser_engine` to compare the same case across engines.
@@ -36,11 +36,17 @@ The [verification result](traces/verified.json) covers **408 turns in 106 sessio
 - To verify the live copy, export all matching traces as JSON from the Raindrop **All events** view. Include 12 December 2026. Run `npm run traces:verify -- /path/to/export.json` with the `server-83` SSH profile. The verifier compares all Thought rows and the exported records, including hashes, tools, error spans and Git references. Add `--report` to regenerate the indexes after validation.
 - The VPS GitHub connection could not read the private repository. [The indexer](traces/criteria.js) reads PR metadata with local `gh` and passes it to the Thought analysis service over SSH. It counts only the calls for each branch in mixed sessions. The GitHub credential stays local.
 
+## Guidance pilot
+
+The [pilot](traces/pilot/README.md) compares six pairs of real Sol low sessions. The orchestrator retrieved three active tips from the Thought server. For each pair the two sessions received the same task. One also received the relevant tip. The [case index](CASES.md#paired-sol-sessions) links each original failure, both new answers and their results. All 12 answers passed all 12 checks on their tasks. The six pairs tied. There was no measured advantage in this small sample.
+
+Use the experiment `serrano-rsi-01-sol-pilot` in Thought, or filter by `batch=sol-04` and `origin=agent-trial` in Raindrop. The pilot uses its own experiment so that deliberate regression failures stay separate. The scheduled dispatch and evaluator logs are synthetic. `agent_ms` records the measured duration of each first answer. The paired sessions use the real turn and session IDs. The [public answers](traces/pilot/answers) contain only the requested code.
+
 ## Reproduce and evaluate
 
 Run `npm run regressions` with Node 24 or later. The script creates a copy with a single fault and runs the same targeted test on the faulty and corrected versions. It uses temporary files and leaves the running service intact. See the [commands and expected results](traces/evidence.json). The eleven pairs cover discount thresholds, accents, repeated orders, line order, unit prices, import limits, cart identity, price changes, typo recovery, net savings and free delivery receipts.
 
-The replay viewer reads Claude-format transcripts. These synthetic test sessions appear under Claude Code with Sol low in their model metadata. No Claude model ran. The pairs compare code versions. They provide no evidence of model improvement or a change in sales.
+The replay viewer reads Claude-format transcripts. These synthetic test sessions appear under Claude Code with Sol low in their model metadata. No Claude model ran. The eleven regression pairs compare code versions. They provide no evidence of model improvement or a change in sales.
 
 ## Shop
 

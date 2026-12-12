@@ -883,3 +883,7 @@ import { pulls as updates, pairs as latestPairs, iterationSessions } from './ite
 Object.assign(features, updates);
 comparisons.push(...latestPairs);
 scenarios.push(...iterationSessions(session, sol, terra, identities));
+
+import { pilotFeature, pilotSessions } from './pilot/sessions.js';
+Object.assign(features, pilotFeature);
+scenarios.push(...pilotSessions(session, sol));

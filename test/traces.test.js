@@ -39,7 +39,8 @@ test('only the main session uses Astra and each delegated session has one start 
     else assert(['gpt-6.2-sol:low', 'gpt-6.1-terra:medium'].includes(r.model + ':' + r.effort));
   }
   const children = logs.filter((e) => e.payload.hook_event_name === 'SubagentStart');
-  assert.equal(children.length, 3);
+  assert.equal(children.length, 15);
+  assert.equal(new Set(children.map((e) => e.subagentId)).size, children.length);
   for (const e of children) {
     assert(scenarios.some((s) => s.id === e.subagentId));
     assert.equal(
@@ -67,7 +68,9 @@ test('the set includes long, isolated and interleaved work, interruptions and op
 });
 test('each comparison links two sessions, an identical prompt, one failed check and one passing check', () => {
   for (const [task] of comparisons) {
-    const pair = turns.map((t) => t.record).filter((r) => r.replay?.task === task);
+    const pair = turns
+      .map((t) => t.record)
+      .filter((r) => r.origin === 'test-replay' && r.replay.task === task);
     assert.deepEqual(
       pair.map((r) => r.replay.passed),
       [false, true],
@@ -211,3 +214,32 @@ for (const [batch, fixtures, errorCount] of [
       }
     }
   });
+
+test('the three-engine release remains identical when pilot sessions are added', () => {
+  const published = turns.slice(0, 408);
+  assert.equal(
+    digest(published.map((t) => t.sha).join('\n')),
+    '1f3637cdcf98e679ac30df89b5dae9ecaca07c624634c5359394fb5c6fc60ed6',
+  );
+  assert.equal(thoughtEvents(published).length, 3001);
+});
+test('Sol trials keep the public answer and the same task on both sides of each pair', () => {
+  const trials = turns.filter((t) => t.record.origin === 'agent-trial').map((t) => t.record);
+  assert.equal(trials.length, 12);
+  for (const pair of Map.groupBy(trials, (r) => r.replay.task + '-' + r.replay.run).values()) {
+    const a = pair.find((r) => r.replay.side === 'with'),
+      b = pair.find((r) => r.replay.side === 'without');
+    assert.equal(a.input, b.input);
+    assert(a.advice && a.replay.insight && !b.advice && !b.replay.insight);
+    for (const r of pair) {
+      assert.equal(digest(r.output), r.replay.answerHash);
+      const prompt = logs.find((l) => l.turnId === r.id && l.payload.hook_event_name === 'UserPromptSubmit');
+      assert.equal(prompt.payload.trial_side, r.replay.side);
+      assert.equal(prompt.payload.hidden_passed, r.replay.hiddenPassed);
+      assert.equal(prompt.payload.hidden_total, r.replay.hiddenTotal);
+      assert.equal(prompt.payload.guidance, r.advice);
+      assert.equal(prompt.payload.model, 'gpt-6.2-sol');
+      assert.equal(r.replay.passed, r.replay.hiddenPassed === r.replay.hiddenTotal);
+    }
+  }
+});
