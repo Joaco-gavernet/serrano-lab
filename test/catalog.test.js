@@ -1,0 +1,29 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { selectProducts } from '../public/catalog.js'
+
+const products = [
+  { sku: 'M', name: 'Molino manual', price: 42, stock: 2, category: 'Café' },
+  { sku: 'Z', name: 'Zumo de limón', price: 8, stock: 0, category: 'Bebidas' },
+  { sku: 'G', name: 'Granos tostados', price: 14, stock: 5, category: 'Café' },
+  { sku: 'A', name: 'Ácido cítrico', price: 8, stock: 1, category: 'Ingredientes' },
+]
+
+test('matches all search words across product name and category without accents', () => {
+  assert.deepEqual(selectProducts(products, { query: '  CAFÉ   granos  ' }), [products[2]])
+  assert.deepEqual(selectProducts(products, { query: 'limon' }), [products[1]])
+  assert.deepEqual(selectProducts(products, { query: 'granos manual' }), [])
+})
+
+test('combines category and availability filters', () => {
+  assert.deepEqual(selectProducts(products, { category: 'Café', available: true }), [products[0], products[2]])
+  assert.deepEqual(selectProducts(products, { category: 'café' }), [])
+  assert.deepEqual(selectProducts(products, { available: true }), [products[0], products[2], products[3]])
+})
+
+test('sorts filtered products and keeps the original product order intact', () => {
+  assert.deepEqual(selectProducts(products, { sort: 'price-asc' }), [products[1], products[3], products[2], products[0]])
+  assert.deepEqual(selectProducts(products, { sort: 'price-desc' }), [products[0], products[2], products[1], products[3]])
+  assert.deepEqual(selectProducts(products, { sort: 'name', available: true }), [products[3], products[2], products[0]])
+  assert.deepEqual(selectProducts(products).map(({ sku }) => sku), ['M', 'Z', 'G', 'A'])
+})
