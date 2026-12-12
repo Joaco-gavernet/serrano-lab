@@ -291,7 +291,10 @@
         <h2 id="quick-title">Pedido rápido</h2>
         <button data-close class="round" aria-label="Cerrar pedido rápido"></button>
       </div>
-      <p>
+      <p id="shared-info" hidden>
+        Revisá los precios y el stock de hoy. Editá las cantidades o agregá la lista a tu pedido.
+      </p>
+      <p id="quick-info">
         Pegá dos columnas o sumá un archivo CSV, TSV o TXT. Usá un código y una cantidad por línea, sin
         encabezados. Revisá la lista antes de agregarla.
       </p>
@@ -324,6 +327,16 @@
         <h2 id="cart-title" tabindex="-1">Mi pedido</h2>
         <button type="button" id="save-list" class="text" aria-label="Guardar lista en CSV" hidden>
           <svg aria-hidden="true"><use href="/icons.svg#download" /></svg><span>Guardar lista</span>
+        </button>
+        <button
+          type="button"
+          id="share-list"
+          class="round"
+          aria-label="Compartir lista"
+          title="Compartir lista"
+          hidden
+        >
+          <svg aria-hidden="true"><use href="/icons.svg#share" /></svg>
         </button>
         <button data-close class="round" id="close" aria-label="Cerrar pedido"></button>
       </div>
@@ -424,6 +437,21 @@
         <p id="quantity-error" role="alert"></p>
         <button id="quantity-save" type="submit" class="primary full">Actualizar</button>
       </form>
+    </dialog>
+    <dialog id="share" class="modal" aria-labelledby="share-title">
+      <div class="drawer-head">
+        <h2 id="share-title">Compartir lista</h2>
+        <button class="round" type="button" data-close aria-label="Cerrar enlace"></button>
+      </div>
+      <p>
+        El enlace solo incluye productos y cantidades. Quien lo abra podrá revisar los precios y el stock
+        antes de agregar la lista a su pedido.
+      </p>
+      <label>Enlace de la lista<input id="list-url" readonly /></label>
+      <button type="button" id="copy-list" class="primary full">
+        <svg aria-hidden="true"><use href="/icons.svg#copy" /></svg>Copiar enlace
+      </button>
+      <p id="copy-status" role="status"></p>
     </dialog>
   </body>
 </html>

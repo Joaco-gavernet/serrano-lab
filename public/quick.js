@@ -1,5 +1,5 @@
 import { $, pesos, label, openDialog, downloadCsv } from './ui.js';
-import { parseQuickOrder } from './quick-order.js';
+import { parseQuickOrder, readFragment } from './quick-order.js';
 
 export function quickOrder(products, basket, openCart) {
   function preview() {
@@ -78,13 +78,25 @@ export function quickOrder(products, basket, openCart) {
       $('add-list').disabled = false;
     }
   };
-  return () => {
+  return (hash) => {
+    const shared = hash ? readFragment(hash, products().length) : null;
+    const draft = $('paste').value.trim();
+    const conflict = shared && draft && draft !== shared;
+    const received = !!shared && !conflict;
+    $('quick-title').textContent = received ? 'Lista compartida' : 'Pedido rápido';
+    $('quick-info').hidden = received;
+    $('shared-info').hidden = !received;
+    if (received) $('paste').value = shared;
     if ($('paste').value) preview();
     else {
       $('paste-error').textContent = '';
       $('preview').replaceChildren();
       $('paste').removeAttribute('aria-invalid');
     }
+    if (hash && !shared) $('paste-error').textContent = 'El enlace no es válido. Pedí una lista nueva.';
+    if (conflict)
+      $('paste-error').textContent =
+        'Tenés un borrador sin agregar. Terminá tu lista y volvé a abrir el enlace.';
     openDialog('quick');
   };
 }

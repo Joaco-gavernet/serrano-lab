@@ -711,17 +711,50 @@ details[open] summary::after {
 #error button {
   min-height: 26px;
 }
+#share label,
+#copy-list {
+  margin-top: 20px;
+}
+#share p {
+  color: var(--dim);
+  line-height: 1.5;
+}
+#copy-status:not(:empty) {
+  margin: 13px 0 0;
+  text-align: center;
+  color: var(--leaf);
+  font-weight: 600;
+}
+#share-list svg {
+  width: 19px;
+  height: 19px;
+}
+#share-list {
+  margin-left: -6px;
+}
+#share .drawer-head h2,
+#quick .drawer-head h2 {
+  font-size: clamp(1.5rem, 6.5vw, 2rem);
+}
 #save-list {
   margin: 0 -2px 0 auto;
   gap: 6px;
   font-size: 0.86rem;
   color: var(--leaf);
 }
+@media (max-width: 360px) {
+  #cart .drawer-head {
+    gap: 4px;
+  }
+  #cart .drawer-head h2 {
+    font-size: 1.6rem;
+  }
+}
 #save-list svg {
   width: 17px;
   height: 17px;
 }
-@media (max-width: 360px) {
+@media (max-width: 450px) {
   #save-list {
     min-width: 38px;
   }

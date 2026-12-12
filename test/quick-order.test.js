@@ -85,3 +85,34 @@ test('rejects empty pastes and enforces character and line limits', () => {
     errors: [],
   });
 });
+
+import { listFragment, readFragment } from '../public/quick-order.js';
+import { products as catalog } from '../lib/products.js';
+test('the full order fits in one link that preserves only products and unit counts', () => {
+  const items = catalog
+    .filter((p) => p.stock)
+    .map((p) => ({ sku: p.sku, quantity: p.stock, unitPrice: p.price }));
+  const fragment = listFragment(items);
+  assert(fragment.length < 512);
+  const text = readFragment(fragment, catalog.length);
+  const received = parseQuickOrder(text, catalog);
+  assert.deepEqual(received.errors, []);
+  assert.deepEqual(
+    received.items,
+    items.map(({ sku, quantity }) => ({ sku, quantity })),
+  );
+});
+test('a malformed list cannot introduce zero, repeats, decimals or extra fields', () => {
+  for (const bad of [
+    '',
+    '#lista=',
+    '#lista=G05:0',
+    '#lista=G05:1.5',
+    '#lista=G05:2,G05:1',
+    '#lista=G10:1&coupon=MAYOR10',
+    '#lista=BPO:1%0ACA J:1',
+    '#lista=G10:1,' + 'a'.repeat(600),
+    '#lista=G05:1,BPO:2,ANP:2,CAJ:3',
+  ])
+    assert.equal(readFragment(bad, 3), null, bad);
+});

@@ -13,6 +13,7 @@ import {
   openDialog,
 } from './ui.js';
 import { row, summary, showReceipt } from './receipt.js';
+import { shareList } from './share.js';
 import { showOffer } from './offers.js';
 import { lines } from './cart-state.js';
 import { MINIMUM_SUBTOTAL, SHIPPING_COST, FREE_SHIPPING_SUBTOTAL, discountFor } from './terms.js';
@@ -169,8 +170,10 @@ export function createCheckout(basket, catalog, load) {
     setCoupon(value);
   }
 
+  const reusableItems = () => (Object.keys(basket.cart).length ? lines(basket.cart) : basket.last.items);
+  $('share-list').onclick = () => shareList(reusableItems());
   $('save-list').onclick = () => {
-    const items = Object.keys(basket.cart).length ? lines(basket.cart) : basket.last.items;
+    const items = reusableItems();
     downloadCsv(
       'serrano-pedido.csv',
       items.map((i) => i.sku + ';' + i.quantity),
@@ -182,7 +185,7 @@ export function createCheckout(basket, catalog, load) {
     const items = lines(basket.cart);
     const empty = !items.length;
     $('session-warning').hidden = basket.persistent;
-    $('save-list').hidden = !!basket.pending || (empty && !basket.last);
+    $('share-list').hidden = $('save-list').hidden = !!basket.pending || (empty && !basket.last);
     $('confirmation').replaceChildren();
     $('cart-empty').hidden = true;
     $('fields').disabled = false;
@@ -328,7 +331,7 @@ export function createCheckout(basket, catalog, load) {
     $('offers').inert = true;
     $('fields').disabled = true;
     $('close').disabled = true;
-    $('save-list').disabled = true;
+    $('share-list').disabled = $('save-list').disabled = true;
     cart.setAttribute('closedby', 'none');
     errorText('');
     enable('Confirmando…');
@@ -361,7 +364,7 @@ export function createCheckout(basket, catalog, load) {
     function finish() {
       busy = false;
       $('close').disabled = false;
-      $('save-list').disabled = false;
+      $('share-list').disabled = $('save-list').disabled = false;
       cart.removeAttribute('closedby');
       render();
     }

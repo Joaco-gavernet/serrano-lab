@@ -54,3 +54,21 @@ export function parseQuickOrder(text, products, cart = {}) {
   if (!additions.size) return { items: [], errors: ['Pegá al menos una línea con SKU y cantidad.'] };
   return { items: Array.from(additions, ([sku, quantity]) => ({ sku, quantity })), errors };
 }
+
+// A shared list is a selection of packs, never a checkout request.
+export function listFragment(items) {
+  return '#lista=' + items.map(({ sku, quantity }) => sku + ':' + quantity).join(',');
+}
+export function readFragment(hash, limit) {
+  if (!hash.startsWith('#lista=') || hash.length > 512) return null;
+  const rows = hash.slice(7).split(',');
+  const codes = new Set();
+  if (rows.length > limit) return null;
+  for (const row of rows) {
+    if (!/^[A-Z0-9]{3}:[1-9]\d{0,2}$/.test(row)) return null;
+    const sku = row.slice(0, 3);
+    if (codes.has(sku)) return null;
+    codes.add(sku);
+  }
+  return rows.map((r) => r.replace(':', ' ')).join('\n');
+}

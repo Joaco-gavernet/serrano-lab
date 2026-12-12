@@ -77,6 +77,15 @@ function readLocation() {
   if (/^\d{1,7}$/.test(params.get('hasta'))) filters.max = Number(params.get('hasta'));
   if (filters.min > filters.max) delete filters.max;
   show();
+  if (location.hash.startsWith('#lista=')) {
+    const hash = location.hash;
+    history.replaceState({}, '', urlFor());
+    if (basket.pending) {
+      checkout.open();
+      $('order-note').textContent = 'Recuperá el comprobante antes de volver a abrir la lista.';
+    } else openQuick(hash);
+    return;
+  }
   const p = product(params.get('producto'));
   if (p) showDetail(p);
   else if ($('detail').open) $('detail').close();
