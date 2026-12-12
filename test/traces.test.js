@@ -39,7 +39,7 @@ test('only the main session uses Astra and each delegated session has one start 
     else assert(['gpt-6.2-sol:low', 'gpt-6.1-terra:medium'].includes(r.model + ':' + r.effort));
   }
   const children = logs.filter((e) => e.payload.hook_event_name === 'SubagentStart');
-  assert.equal(children.length, 27);
+  assert.equal(children.length, 31);
   assert.equal(new Set(children.map((e) => e.subagentId)).size, children.length);
   for (const e of children) {
     assert(scenarios.some((s) => s.id === e.subagentId));
@@ -100,6 +100,7 @@ test('the published sample still matches the verified trace set', () => {
 });
 
 import browser from '../traces/browser.json' with { type: 'json' };
+import focus from '../traces/focus.json' with { type: 'json' };
 import corrections from '../traces/corrections.json' with { type: 'json' };
 import wholesale from '../traces/wholesale.json' with { type: 'json' };
 import engines from '../traces/engines.json' with { type: 'json' };
@@ -182,6 +183,7 @@ for (const [batch, fixtures, errorCount] of [
   ['checkout-03', engines, 12],
   ['wholesale-05', wholesale, 12],
   ['spelling-06', corrections, 12],
+  ['followup-07', focus, 0],
 ])
   test(batch + ' browser actions and expected server errors are attached to the corresponding checks', () => {
     const actual = turns
@@ -258,18 +260,21 @@ test('the paired pilot keeps its verified records and turns when the shop change
 test('repeat checks refer to the same test and browser on the earlier build', () => {
   const rows = turns.map((t) => t.record);
   const retests = rows.filter((r) => r.baselineTurn);
-  assert.equal(retests.length, 177 + 216);
-  assert.equal(new Set(retests.map((r) => r.baselineTurn)).size, 177 + 216);
+  assert.equal(retests.length, 177 + 216 + 21);
+  assert.equal(new Set(retests.map((r) => r.baselineTurn)).size, 177 + 216 + 21);
+  const releases = {
+    'wholesale-05': ['checkout-03', 'list-links'],
+    'spelling-06': ['wholesale-05', 'weight-correction'],
+    'followup-07': ['spelling-06', 'plural-search'],
+  };
   for (const r of retests) {
+    const [previous, revision] = releases[r.batch];
     const before = rows.find((t) => t.id === r.baselineTurn);
-    assert.equal(before.batch, r.batch === 'wholesale-05' ? 'checkout-03' : 'wholesale-05');
+    assert.equal(before.batch, previous);
     assert.equal(before.evidence, r.evidence);
     assert.equal(before.engine, r.engine);
     assert.equal(before.caseId, r.caseId);
-    assert.equal(
-      r.testedRevision,
-      features[r.batch === 'wholesale-05' ? 'list-links' : 'weight-correction'][1],
-    );
+    assert.equal(r.testedRevision, features[revision][1]);
   }
   const applied = rows.find((r) => r.insight);
   assert(applied);
@@ -292,7 +297,7 @@ test('the wholesale release is immutable after the search improvement', () => {
 test('each new test selection has its paired task, measured score and source, with guidance only on the chosen side', () => {
   const probes = turns.map((t) => t.record).filter((r) => r.origin === 'agent-probe');
   const pairs = Map.groupBy(probes, (r) => r.replay.task + ' ' + r.replay.run);
-  assert.equal(pairs.size, 6);
+  assert.equal(pairs.size, 8);
   for (const pair of pairs.values()) {
     assert.equal(pair.length, 2);
     assert.equal(pair[0].input, pair[1].input);
@@ -324,4 +329,30 @@ test('the first 924 turns keep the original inputs and scores after the guided t
     '81c319b86f62e5cbb85dd8d267faba5ae8a5a94fab804bf5aa3be4c40076a852',
   );
   assert.equal(thoughtEvents(prefix).length, 7273);
+});
+
+test('the guided plural searches lead from the original replies to the fix in three browsers', () => {
+  const rows = turns.map((t) => t.record);
+  const findings = rows.filter((r) => r.caseId === 'plural-alias' && r.sourceTurn);
+  assert.equal(findings.length, 2);
+  for (const finding of findings) {
+    const source = rows.find((t) => t.id === finding.sourceTurn);
+    assert.equal(source.replay.topic, 'revised');
+    assert.equal(source.replay.side, 'with');
+    assert(source.replay.missed.includes('plural'));
+    assert.equal(source.testedRevision, finding.testedRevision);
+    assert.equal(finding.failureScope, 'product');
+    assert(finding.input.includes(JSON.parse(source.output)[0]));
+    assert(logs.filter((e) => e.turnId === finding.id).every((e) => e.payload.source_turn_id === source.id));
+  }
+  const results = rows.filter((r) => r.caseId === 'plural-alias' && r.engine && r.batch === 'followup-07');
+  assert.deepEqual(
+    results.map((r) => r.engine),
+    ['chromium', 'webkit', 'firefox'],
+  );
+  for (const r of results) {
+    assert.equal(r.testedRevision, features['plural-search'][1]);
+    assert.equal(r.failed, 0);
+    assert.equal(r.tools[1].output.startsWith('200'), true);
+  }
 });

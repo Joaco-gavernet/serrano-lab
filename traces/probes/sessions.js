@@ -25,7 +25,11 @@ export function probeSession(session, sol, example) {
     'evaluate',
     plan.tasks[task].prompt + '\n\n' + plan.instruction,
     reply,
-    cmd('node traces/probes/evaluate.js · ' + file, result + '\n' + summary, !passed),
+    cmd(
+      'node traces/probes/evaluate.js' + (tip === 'revised' ? ' --follow-up' : '') + ' · ' + file,
+      result + '\n' + summary,
+      !passed,
+    ),
   );
   if (!passed) row.failureScope = 'coverage';
   if (side === 'with') row.advice = guide.text;

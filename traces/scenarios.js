@@ -896,3 +896,7 @@ import { spellingFeatures, correctionSessions } from './corrections.js';
 import { probeFeature, probeSessions } from './probes/sessions.js';
 Object.assign(features, spellingFeatures, probeFeature);
 scenarios.push(...correctionSessions(session, sol, scenarios), ...probeSessions(session, sol));
+
+import { followupFeatures, followupSessions } from './followup.js';
+Object.assign(features, followupFeatures);
+scenarios.push(...followupSessions(session, sol, scenarios));
