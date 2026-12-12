@@ -60,7 +60,8 @@ export function createBasket(onChange, onWarning) {
       typeof pending?.key === 'string' &&
       validItems(pending.body?.items, products) &&
       ['pickup', 'ship'].includes(pending.body.delivery) &&
-      Number.isSafeInteger(pending.total)
+      Number.isSafeInteger(pending.body.expectedTotal) &&
+      pending.body.expectedTotal >= 0
     ) {
       purchase.pending = pending;
     }
@@ -142,7 +143,7 @@ export function createBasket(onChange, onWarning) {
         return true;
       });
     },
-    submit(body, total, send) {
+    submit(body, send) {
       const prior = purchase.pending?.key;
       return locked(async () => {
         if (
@@ -155,7 +156,7 @@ export function createBasket(onChange, onWarning) {
           });
         }
         if (!prior) {
-          purchase.pending = { body, total, key: crypto.randomUUID() };
+          purchase.pending = { body, key: crypto.randomUUID() };
           save();
         }
         const request = purchase.pending;

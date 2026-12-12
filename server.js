@@ -38,6 +38,8 @@ const errors = new Set([
   'UNKNOWN_SKU',
   'INVALID_QUANTITY',
   'OUT_OF_STOCK',
+  'INVALID_EXPECTED_TOTAL',
+  'PRICE_CHANGED',
   'INVALID_AMOUNT',
   'MINIMUM_SUBTOTAL',
   'INVALID_KEY',
@@ -136,7 +138,7 @@ export function createShop(filename) {
         const status =
           cause.code === 'PAYMENT_TIMEOUT'
             ? 504
-            : ['IDEMPOTENCY_CONFLICT', 'OUT_OF_STOCK'].includes(cause.code)
+            : ['IDEMPOTENCY_CONFLICT', 'OUT_OF_STOCK', 'PRICE_CHANGED'].includes(cause.code)
               ? 409
               : 400;
         send(status, { code: cause.code, message: cause.message });

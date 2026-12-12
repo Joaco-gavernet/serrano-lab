@@ -1,16 +1,4 @@
-import {
-  $,
-  api,
-  icon,
-  label,
-  pack,
-  pesos,
-  photo,
-  rememberFocus,
-  stepper,
-  toast,
-  openDialog,
-} from './ui.js';
+import { $, api, icon, label, pack, pesos, photo, rememberFocus, stepper, toast, openDialog } from './ui.js';
 import { lines } from './cart-state.js';
 import { MINIMUM_SUBTOTAL, SHIPPING_COST, FREE_SHIPPING_SUBTOTAL, discountFor } from './terms.js';
 
@@ -117,6 +105,18 @@ export function createCheckout(basket, product, load) {
     try {
       const result = await api('quote', order);
       if (current !== revision) return;
+      if (result.items.some((item) => item.unitPrice !== product(item.sku).price)) {
+        await load();
+        if (current !== revision) return;
+        if (result.items.some((item) => item.unitPrice !== product(item.sku).price)) {
+          errorText('No pudimos verificar los precios. Volvé a calcular el pedido.', true);
+          enable('Confirmar pedido', true);
+          return;
+        }
+        $('order-note').textContent = 'Actualizamos los precios. Revisá el total antes de confirmar.';
+        render();
+        return;
+      }
       $('summary').innerHTML = summary(result);
       quoted = { body: JSON.stringify(order), total: result.total };
       enable('Confirmar pedido · ' + pesos(result.total));
@@ -187,7 +187,7 @@ export function createCheckout(basket, product, load) {
       hideForm(true);
       submit.hidden = submit.nextElementSibling.hidden = false;
       $('confirmation').innerHTML =
-        `<div class="receipt">${icon('refresh')}<h3>Falta confirmar el resultado</h3><p>Se interrumpió la conexión. Reintentá con el mismo pedido de ${pesos(basket.pending.total)} para recuperar el comprobante sin duplicarlo.</p></div>`;
+        `<div class="receipt">${icon('refresh')}<h3>Falta confirmar el resultado</h3><p>Se interrumpió la conexión. Reintentá con el mismo pedido de ${pesos(basket.pending.body.expectedTotal)} para recuperar el comprobante sin duplicarlo.</p></div>`;
       enable('Recuperar comprobante');
       return;
     }
@@ -289,7 +289,9 @@ export function createCheckout(basket, product, load) {
     errorText('');
     enable('Confirmando…');
     try {
-      await basket.submit(order, quoted?.total, (data, key) => api('orders', data, key));
+      await basket.submit({ ...order, expectedTotal: quoted?.total }, (data, key) =>
+        api('orders', data, key),
+      );
       confirmed = true;
       form.reset();
       $('offer').open = false;
@@ -301,7 +303,7 @@ export function createCheckout(basket, product, load) {
       $('cart-title').focus();
       cart.querySelector('.scroll-area').scrollTop = 0;
     } catch (err) {
-      if (err.code === 'OUT_OF_STOCK') await load();
+      if (err.code === 'OUT_OF_STOCK' || err.code === 'PRICE_CHANGED') await load();
       finish();
       if (!basket.pending) errorText(typeof err.code === 'string' ? err.message : connection);
     }

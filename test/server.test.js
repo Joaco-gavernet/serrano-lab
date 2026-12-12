@@ -21,7 +21,7 @@ const post = (base, path, body, key) =>
     headers: { 'content-type': 'application/json', ...(key ? { 'idempotency-key': key } : {}) },
     body: JSON.stringify(body),
   });
-const order = { items: [{ sku: 'ANP', quantity: 1 }], delivery: 'pickup' };
+const order = { items: [{ sku: 'ANP', quantity: 1 }], delivery: 'pickup', expectedTotal: 21500 };
 
 test('catalog response supports real search and availability narrowing', async () =>
   withServer(async (base) => {
@@ -66,10 +66,7 @@ test('quotes, replays orders, and reports payment timeouts without stock loss', 
     assert.equal(timeout.status, 504);
     assert.equal((await timeout.json()).code, 'PAYMENT_TIMEOUT');
     const afterTimeout = await (await fetch(base + '/api/products')).json();
-    assert.equal(
-      afterTimeout.find((p) => p.sku === 'ANP').stock,
-      before.find((p) => p.sku === 'ANP').stock,
-    );
+    assert.equal(afterTimeout.find((p) => p.sku === 'ANP').stock, before.find((p) => p.sku === 'ANP').stock);
     const first = await post(base, '/api/orders', order, 'first');
     assert.equal(first.status, 200);
     const receipt = await first.json();
@@ -78,4 +75,21 @@ test('quotes, replays orders, and reports payment timeouts without stock loss', 
     const after = await (await fetch(base + '/api/products')).json();
     assert.equal(after.find((p) => p.sku === 'ANP').stock, before.find((p) => p.sku === 'ANP').stock - 1);
     assert.equal((await post(base, '/api/orders', { ...order, payment: 'declined' }, 'first')).status, 409);
+  }));
+
+test('stale price returns 409 without reducing stock and quote remains independent', async () =>
+  withServer(async (base) => {
+    const before = await (await fetch(base + '/api/products')).json();
+    const stale = await post(base, '/api/orders', { ...order, expectedTotal: 1 }, 'stale');
+    assert.equal(stale.status, 409);
+    const failure = await stale.json();
+    assert.equal(failure.code, 'PRICE_CHANGED');
+    assert.match(failure.message, /revis/i);
+    const after = await (await fetch(base + '/api/products')).json();
+    assert.equal(after.find((p) => p.sku === 'ANP').stock, before.find((p) => p.sku === 'ANP').stock);
+    const { expectedTotal, ...quoteRequest } = order;
+    assert.equal((await post(base, '/api/quote', quoteRequest)).status, 200);
+    const missing = await post(base, '/api/orders', quoteRequest, 'missing');
+    assert.equal(missing.status, 400);
+    assert.equal((await missing.json()).code, 'INVALID_EXPECTED_TOTAL');
   }));

@@ -167,7 +167,7 @@ function refreshBasket() {
   floating.hidden = !n && !basket.pending;
   floating.querySelector('span').textContent = basket.pending ? 'Revisar pedido' : `Ver pedido (${n})`;
   floating.querySelector('b').textContent = pesos(
-    basket.pending?.total ??
+    basket.pending?.body.expectedTotal ??
       lines(basket.cart).reduce((sum, i) => sum + i.quantity * product(i.sku).price, 0),
   );
 }
@@ -236,9 +236,7 @@ function showDetail(p, n = 1) {
       const units = amount.valueAsNumber;
       $('less').disabled = units <= 1;
       $('more').disabled = units >= remaining;
-      $('detail-buy').textContent = amount.validity.valid
-        ? 'Agregar · ' + pesos(units * p.price)
-        : 'Agregar';
+      $('detail-buy').textContent = amount.validity.valid ? 'Agregar · ' + pesos(units * p.price) : 'Agregar';
     }
     $('less').onclick = () => {
       amount.stepDown();
@@ -299,8 +297,7 @@ function formFilters() {
     if (!/^\d{1,7}$/.test(value)) return { error: 'Ingresá precios en pesos sin decimales.', field };
     next[field.name] = Number(value);
   }
-  if (next.max < next.min)
-    return { error: 'El precio máximo debe ser mayor o igual al mínimo.', field: max };
+  if (next.max < next.min) return { error: 'El precio máximo debe ser mayor o igual al mínimo.', field: max };
   return { next };
 }
 function previewFilters() {
@@ -390,12 +387,7 @@ document.addEventListener('click', async (e) => {
     if (await basket.change([{ sku: p.sku, quantity: delta }])) {
       if (delta === -1 && !quantity(p))
         toast('Eliminaste ' + p.name, 'Deshacer', () => basket.change([{ sku: p.sku, quantity: 1 }]));
-      else if (
-        !$('cart').open &&
-        quantity(p) === 1 &&
-        delta > 0 &&
-        !matchMedia('(max-width:740px)').matches
-      )
+      else if (!$('cart').open && quantity(p) === 1 && delta > 0 && !matchMedia('(max-width:740px)').matches)
         toast('Agregaste ' + p.name, 'Ver pedido', checkout.open);
     }
   }
