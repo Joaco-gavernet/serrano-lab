@@ -6,11 +6,13 @@ A Spanish wholesale storefront with simulated purchases and reproducible develop
 
 ## Follow a failure through a fix
 
-Start with the first row of the [case index](CASES.md). Two tabs overwrite a cart. Follow the initial report, a failed fix, [the change](https://github.com/Joaco-gavernet/serrano-lab/pull/10), then the browser check. The second row tracks a retry that puts the same order lines in a different sequence.
+Start with [a pack exchange](CASES.md#applying-earlier-guidance). A pricing rule from a delivery failure applies to a new feature. Follow a failed test, the repair, two independent agent runs, a later change and a browser receipt.
+
+Then open [the two reopened findings](CASES.md#reopened-findings). Two tabs overwrite a cart. Follow the initial report, a failed fix, [the change](https://github.com/Joaco-gavernet/serrano-lab/pull/10), then the browser check. The second row tracks a retry that puts the same order lines in a different sequence.
 
 | Investigation | Sessions | What to look for |
 | --- | --- | --- |
-| Parallel work | `lead`, `search`, `pricing`, `storage` | Follow three agent starts. All four sessions resume later. |
+| Parallel work | `lead`, `search`, `pricing`, `storage` | Follow three [agent starts](CASES.md#agent-handoffs). All four sessions resume later. |
 | One long feature | `long-checkout` | Follow 33 turns from pickup to shipping thresholds, a summary and regression tests. |
 | Context switches | `mixed-am`, `mixed-pm`, `two-sizes` | One session touches several features. Several sessions change the same feature. |
 | Misleading results | `bad-advice`, `flaky-signal` | A faster cache returns a stale price. A port conflict looks like a price error. |
@@ -20,21 +22,36 @@ Start with the first row of the [case index](CASES.md). Two tabs overwrite a car
 | Net savings | `wholesale-review`, `chromium-savings` | Include the delivery fee and coupon. Reject a suggestion that would leave the bill unchanged. |
 | Reorders | `receipt-review`, `firefox-receipts` | Preserve the original receipt when a price changes or the last pack sells out. |
 | Browser setup | `runner-review`, `feedback-review` | Compare a real layout error, a pointer conflict, a stopped worker and an expected rejection. |
+| Partial exchanges | `pricing`, `exchange-review`, `bulk-firefox-exchange` | A full exchange loses free delivery. Four smaller packs can still be exchanged at a saving. |
+| Wholesale quantities | `storage`, `bulk-webkit-quantity` | Compare a direct edit, two tabs saving the same line and an invalid value on a small phone. |
+| Shared lists | `bulk-chromium-sharing` | Review changed prices and unavailable items before accepting a list. Recover an earlier order before opening a link. |
+| Regression checks | `wholesale-checks` in the feature filter | Compare 177 pairs of runs by browser and test title. |
 | Other outcomes | `cancelled-retry`, `without-edit`, `bilingual-handoff`, `replay-review` | Compare a cancellation, a finding that needs no edit, a language change and an open evaluation question. |
 
 In Thought, select `Joaco-gavernet/serrano-lab`. In Raindrop, select the separate **Serrano Lab** project. Filter for 12 December 2026. Use the [session index](TRACES.md) to match each conversation to the correct feature. A session can have more than one link. Count unique session IDs for the project total.
 
 ## Verified sample
 
-The [verification result](traces/verified.json) covers **425 turns in 118 sessions**, 996 tool calls and 3,177 Thought events. The 95 tool errors include 15 expected API rejections from measured browser checks. The 156 session links cover 20 merged pull requests. The [case index](CASES.md) separates verified failures, changes and checks.
+The [verification result](traces/verified.json) covers **671 turns in 158 sessions**, 1,698 tool calls and 5,161 Thought events. The 116 tool errors include 27 expected API rejections from measured browser checks. The 208 session links cover 25 merged pull requests. The [case index](CASES.md) separates verified failures, changes and checks.
 
-- The main GPT-6.3 Astra session coordinated two GPT-6.2 Sol low agents and one GPT-6.1 Terra medium agent. Twenty turns summarize work in those four sessions. They retain the real session IDs. A second summary for the same source turn uses a separate ID with a link to the source. The remaining turns include 162 scripted scenarios, 209 browser checks, 22 regression replays and 12 first answers from fresh Sol low sessions. The schedule and span timing are synthetic. The browser evidence includes measured times.
-- The [initial scenarios](traces/scenarios.js), [shopper cases](traces/shopper.js) and [checkout and browser cases](traces/iterations.js) use actual branch commits. [Records](traces/records.js) produces one canonical JSON record per turn. No private transcripts, customer data, credentials, token estimates or billing data are included.
+- The main GPT-6.3 Astra session coordinated two GPT-6.2 Sol low agents and one GPT-6.1 Terra medium agent. Twenty-four turns summarize work in those four sessions. They retain the real session IDs. A second summary for the same source turn uses a separate ID with a link to the source. The remaining turns include 184 scripted scenarios, 425 browser checks, four price comparisons, 22 regression replays and 12 first answers from fresh Sol low sessions. The schedule and span timing are synthetic. The browser evidence includes measured times.
+- The [initial scenarios](traces/scenarios.js), [shopper cases](traces/shopper.js), [checkout and browser cases](traces/iterations.js) and [wholesale cases](traces/wholesale.js) use actual branch commits. [Records](traces/records.js) produces one canonical JSON record per turn. No private transcripts, customer data, credentials, token estimates or billing data are included.
 - `serrano-rsi-01` is the dataset. The Raindrop event ID matches the Thought turn ID. The Raindrop conversation ID matches the Thought external session ID. Both store `sample_record` and `sample_sha256`. These match byte for byte. The Raindrop export projects the separate `event_timestamp_ms` and `trace_started_at_ms` fields to whole seconds. For the 84 turns with a fractional second, read `sample_record.timestamp` for the exact time. Later cases also expose `batch`, `case_id`, `phase`, `origin`, and `expected_errors`. `related_turn_id` points to a finding from a previous release.
-- In `checkout-03`, filter by `failure_scope`. Use `product` for a development problem, `test` for an incorrect test, `environment` for a stopped runner, `expected` for an intentional rejection, and `injected` for a known fault in a separate copy. Use `browser_engine` to compare the same case across engines.
+- In `checkout-03` and `wholesale-05`, filter by `failure_scope`. Use `product` for a development problem, `test` for an incorrect test, `environment` for a stopped runner, `expected` for an intentional rejection, and `injected` for a known fault in a separate copy. Use `browser_engine` to compare the same case across engines. For the latest release, `tested_revision` identifies the shop build. Each `baseline_turn_id` points to the earlier run in that browser.
+- Each of the 157 other sessions has the main session ID in `parent_session_id` on the events in both systems. The native parent columns in Thought stay empty under the append-only ingest policy. The [agent index](CASES.md#agent-handoffs) and the report use the 15 matched start and stop calls for actual spawns. Other sessions are synthetic scenarios.
 - Run `npm run traces:check` for an offline count. A verified prefix is immutable. The publisher checks each response and skips previously acknowledged records.
-- To verify the live copy, export all matching traces as JSON from the Raindrop **All events** view. Include 12 December 2026. Run `npm run traces:verify -- /path/to/export.json` with the `server-83` SSH profile. The verifier compares all Thought rows and the exported records, including hashes, tools, error spans and Git references. Add `--report` to regenerate the indexes after validation.
+- To verify the live copy, export all matching traces as JSON from the Raindrop **All events** view. Include 12 December 2026. Run `npm run traces:verify -- /path/to/export.json` with the `server-83` SSH profile. The verifier compares all Thought rows and the exported records, including hashes, tools, error spans and Git references. Add `--report` to regenerate the indexes and the offline report at `reports/serrano-review.html` after validation. Open that file in a browser. Use **Follow a fix** for the pricing example. Use **All turns** to search the whole dataset by keyword, session or ID. Each result links to Raindrop, Thought and GitHub. The report makes no network requests until you follow a link.
 - The VPS GitHub connection could not read the private repository. [The indexer](traces/criteria.js) reads PR metadata with local `gh` and passes it to the Thought analysis service over SSH. It counts only the calls for each branch in mixed sessions. The GitHub credential stays local.
+
+## Release history
+
+| Batch | Added turns | Purpose |
+| --- | ---: | --- |
+| Initial release | 116 | Parallel work, a 33-turn checkout, mixed features and interrupted sessions |
+| `storefront-02` | 65 | Reopened issues, order recovery and the first browser results |
+| `checkout-03` | 227 | Delivery costs, price changes, receipts and three browser engines |
+| `sol-04` | 17 | Paired first answers and their dispatch records |
+| `wholesale-05` | 246 | Quantity edits, weight searches, pack exchanges, shared lists and repeat tests |
 
 ## Guidance pilot
 
@@ -56,9 +73,13 @@ Search by product, code, category or weight. Compare unit prices, save favorites
 
 For a second path, add one PIS and one G10. Select delivery to 1900. The total is $52,400. Accept the optional Barra Power for $1,450 to reach free delivery. The new total is $50,350. The buyer saves $2,050 after the cost of the extra pack.
 
+[Preview six half-kilo packs of Golden and one pack of walnuts](http://127.0.0.1:4184/#lista=G05:6,NXL:1) with an empty cart. Accept the list and select delivery to 1900 without a coupon. Exchange four of the six half-kilo packs for two 1 kg packs. The total goes from $51,500 to $50,300. Exchanging all six would restore the delivery fee. Undo the change to see the original quantities. Links carry only product codes and quantities. The buyer must approve the list.
+
+Run `node traces/pack-checks.js` to compare package exchanges with the server pricing function. The [95,418 calculations](traces/pack-checks.json) cover 14,784 carts. A partial exchange gave the best price in 26 cases. The shop withheld an exchange in five cases with no saving.
+
 - `npm start` runs the shop with Node and SQLite. The database is in `data/orders.sqlite`.
-- `npm test` runs the offline tests. Run `npm ci`, `npx playwright install chromium firefox webkit` and `npm run test:browser -- --browser=all` to run the browser suite. Each test uses an isolated in-memory shop. The 59 checks per engine include 18 widths and automated accessibility scans of nine views.
-- `npm run traces:browser` writes counts, timings and route results to `.local/browser-<engine>.json`. Review the data before adding a new batch. The [original 32 checks](traces/browser.json) and the [177 checks in three engines](traces/engines.json) are fixed evidence. The Firefox run used six disjoint Playwright groups with one worker per group in a temporary container on the same VPS. All three engines completed the same 59 titles. The two batches contain 418 measured API responses.
+- `npm test` runs the offline tests. Run `npm ci`, `npx playwright install chromium firefox webkit` and `npm run test:browser -- --browser=all` to run the browser suite. Each test uses an isolated in-memory shop. The 72 checks per engine include 18 widths and automated accessibility scans of 11 views.
+- `npm run traces:browser` writes counts, timings and route results to `.local/browser-<engine>.json`. Review the data before adding a new batch. The [first 32 checks](traces/browser.json), [177 checkout checks](traces/engines.json) and [216 wholesale checks](traces/wholesale.json) contain 862 measured API responses. Chromium, WebKit and Firefox produced the same sequence of responses for each of the 72 latest checks. Each engine repeated all 59 checkout checks and ran 13 new ones. Firefox used disjoint groups with one worker each in a temporary Playwright container on the same VPS.
 
 ## VPS
 

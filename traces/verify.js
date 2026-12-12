@@ -1,17 +1,19 @@
 // Compare the project-only Raindrop JSON export with actual Thought payloads.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { turns, thoughtEvents, installation, digest, tags } from './records.js';
 import { dataset, project, repo, scenarios } from './scenarios.js';
 
 import { browserIndex, caseIndex } from './case-index.js';
+import { reviewPage } from './review.js';
 
 const file = process.argv[2];
 assert(file, 'Supply the JSON export from the Serrano Lab all-events view.');
 const exported = JSON.parse(readFileSync(file, 'utf8'));
 const query = `select json_build_object('seq',e.seq,'turn',e.turn_id,'subagent',e.subagent_id,
   'session',s.external_id,'internal',s.id,'agent',s.agent,'event',e.data,
+  'parent',e.data->>'parent_session_id','call',e.call_id,'type',e.type,
   'branch',r.branch,'commit',r.commit,'repo',r.repo,'at',floor(extract(epoch from e.captured_at)*1000))
   from events e join sessions s on e.session_id=s.id
   left join session_refs r on e.installation_id=r.installation_id and e.seq=r.seq
@@ -31,6 +33,12 @@ const live = execFileSync(
 const events = thoughtEvents();
 assert.equal(live.length, events.length);
 const links = new Map();
+const callsByChild = new Map(
+  turns.flatMap(({ record: r }) =>
+    r.tools.filter((t) => t.name === 'spawn_agent').map((t) => [t.child, t.callId]),
+  ),
+);
+const nativeCalls = new Set();
 for (const [n, e] of events.entries()) {
   const found = live[n];
   assert.equal(found.seq, e.seq);
@@ -39,14 +47,44 @@ for (const [n, e] of events.entries()) {
   assert.equal(found.session, e.sessionId);
   assert.equal(found.agent, e.agent);
   assert.equal(found.subagent, e.subagentId ?? null);
+  assert.equal(found.parent, e.payload.parent_session_id);
+  if (found.type === 'SubagentStart') assert.equal(found.call, callsByChild.get(found.subagent));
+  const block = e.payload.message?.content?.[0];
+  const expectedCall =
+    e.payload.tool_use_id ??
+    e.payload.payload?.call_id ??
+    block?.tool_use_id ??
+    (block?.type === 'tool_use' ? block.id : null);
+  assert.equal(found.call, expectedCall);
+  if (found.call) nativeCalls.add(found.call);
   assert.deepEqual(found.event, e.payload);
   for (const key of ['branch', 'commit', 'repo']) assert.equal(found[key], e.git?.[key] ?? null);
+  assert(found.internal);
+  if (links.has(found.session)) assert.equal(links.get(found.session), found.internal);
   links.set(found.session, found.internal);
+}
+assert.equal(new Set(links.values()).size, links.size);
+assert.equal(links.size, new Set(turns.map((t) => t.record.session)).size);
+// The ingestion service leaves sessions.parent_session_id empty. Reconstruct
+// the links from immutable event metadata and the actual agent start hooks.
+const roots = new Set(live.filter((e) => !e.parent).map((e) => e.session));
+assert.equal(roots.size, 1);
+const [lead] = roots;
+const children = new Set(live.filter((e) => e.parent === lead).map((e) => e.session));
+assert.equal(children.size, links.size - 1);
+assert(!children.has(lead));
+for (const type of ['SubagentStart', 'SubagentStop']) {
+  const hooks = live.filter((e) => e.type === type);
+  assert.equal(hooks.length, callsByChild.size);
+  assert.deepEqual(new Set(hooks.map((e) => e.subagent)), new Set(callsByChild.keys()));
+  assert(hooks.every((e) => e.session === lead && children.has(e.subagent)));
 }
 const rd = new Map(exported.map((e) => [e.event_id, e]));
 assert.equal(rd.size, turns.length);
 assert.equal(exported.length, rd.size);
 assert.equal(new Set(exported.map((t) => t.trace_id)).size, rd.size);
+assert.equal(new Set(exported.map((t) => t.database_event_id)).size, rd.size);
+assert.deepEqual(new Set(exported.map((t) => t.convo_id)), new Set(links.keys()));
 let wholeSecondProjections = 0;
 let failures = 0,
   calls = 0;
@@ -108,11 +146,14 @@ for (const { record: r, sha, json } of turns) {
   failures += event.tool_error_count;
   calls += event.tool_call_count;
 }
+assert.equal(nativeCalls.size, calls);
 const fingerprint = digest(turns.map((t) => t.sha).join('\n'));
 const totals = {
   dataset,
   turns: rd.size,
   sessions: links.size,
+  parentLinks: children.size,
+  agentStarts: callsByChild.size,
   calls,
   failures,
   thoughtEvents: live.length,
@@ -135,7 +176,22 @@ if (process.argv.includes('--report')) {
     const features = prs
       .map((n) => '[#' + n + '](' + criteria + n + '/traces/' + links.get(s.id) + ')')
       .join(' ');
-    const label = s.name + ' · ' + first.input.replace(/^Serrano( Lab)? · /, '').replaceAll('|', ' / ');
+    const description =
+      first.origin === 'agent-trial'
+        ? 'Pair ' +
+          first.replay.run +
+          ' · ' +
+          (first.advice ? 'With guidance' : 'Task alone') +
+          ' · ' +
+          first.replay.hiddenPassed +
+          '/' +
+          first.replay.hiddenTotal +
+          ' checks'
+        : first.input
+            .replace(/^Serrano( Lab)? · /, '')
+            .replace(/\s+/g, ' ')
+            .replaceAll('|', ' / ');
+    const label = s.name + ' · ' + description;
     const errors = records.reduce((sum, r) => sum + r.failed, 0);
     return (
       '| [' +
@@ -155,6 +211,8 @@ if (process.argv.includes('--report')) {
       ' |'
     );
   });
+  assert.equal(table.length, links.size);
+  assert(table.every((line) => !/[\r\n]/.test(line) && line.split('|').length === 7));
   writeFileSync(
     'TRACES.md',
     [
@@ -194,5 +252,7 @@ if (process.argv.includes('--report')) {
       links,
     ),
   );
+  mkdirSync('reports', { recursive: true });
+  writeFileSync('reports/serrano-review.html', reviewPage(turns, links, totals));
   writeFileSync('traces/verified.json', JSON.stringify(totals, null, 2) + '\n');
 }

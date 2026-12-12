@@ -1,5 +1,4 @@
-// This runs in the existing Thought service. Use its repositories and link
-// rules so no direct database changes or schema changes are needed.
+// Use the Thought repositories for analysis. The installed log is append-only.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { drizzle } from 'drizzle-orm/node-postgres';
@@ -13,6 +12,8 @@ import { playback } from './dist/viewer/playback.js';
 
 const { repo, dataset, pulls, installation, checks, comparisons } = sample;
 assert.equal(repo, 'Joaco-gavernet/serrano-lab');
+assert.equal(dataset, 'serrano-rsi-01');
+assert.equal(installation, '570891e3-ec94-4a30-b203-f115affb7af0');
 const db = drizzle(process.env.DATABASE_URL);
 const ar = new AnalysisRepository(db);
 const insights = new InsightsRepository(db);
@@ -104,6 +105,9 @@ try {
   const replayRows = records.filter((r) => r.replay);
   const guidance = await viewer.insights(repo);
   assert.equal(guidance.length, comparisons.length);
+  for (const r of records.filter((r) => r.insight)) {
+    assert.equal(guidance.find((i) => i.id === r.insight)?.text, r.advice);
+  }
   for (const r of replayRows.filter((r) => r.replay.insight)) {
     assert.equal(guidance.find((i) => i.id === r.replay.insight)?.text, r.advice);
   }
@@ -138,6 +142,37 @@ try {
   const indexed = await viewer.features(repo),
     linked = indexed.flatMap((a) => a.sessions.map((s) => s.externalId));
   assert.deepEqual(new Set(linked), new Set(records.map((r) => r.session)));
+  for (const feature of indexed) {
+    const expected = new Set(records.filter((r) => r.branch === feature.branch).map((r) => r.session));
+    assert.deepEqual(new Set(feature.sessions.map((s) => s.externalId)), expected);
+    assert.equal(feature.sessions.length, expected.size);
+  }
+  // Confirm the actual viewer can resolve every prompt, reply, and tool pair.
+  const bySession = Map.groupBy(records, (r) => r.session);
+  const viewerIds = new Map(indexed.flatMap((a) => a.sessions.map((s) => [s.externalId, s.id])));
+  let displayed = 0;
+  for (const [external, group] of bySession) {
+    const events = await viewer.events(viewerIds.get(external), 0, 1000);
+    assert(events.every((e) => e.installationId === installation));
+    const byTurn = Map.groupBy(events, (e) => e.turnId);
+    for (const r of group) {
+      const lines = byTurn.get(r.id);
+      assert(lines.some((l) => l.role === 'user' && l.conversation && l.text));
+      assert(lines.some((l) => l.role === 'assistant' && l.conversation && l.text));
+      for (const tool of r.tools) {
+        const pair = lines.filter(
+          (l) => l.callId === tool.callId && l.conversation && ['tool', 'result'].includes(l.role),
+        );
+        assert.deepEqual(
+          pair.map((l) => l.role),
+          ['tool', 'result'],
+          tool.callId,
+        );
+      }
+      displayed++;
+    }
+  }
+  assert.equal(displayed, records.length);
   assert.equal(
     indexed.reduce((sum, a) => sum + a.metrics.toolCalls, 0),
     records.flatMap((r) => r.tools).length,
@@ -161,6 +196,7 @@ try {
   }
   console.log({
     turnsVerified: records.length,
+    displayed,
     sessions: new Set(linked).size,
     links: linked.length,
     insights: guidance.length,

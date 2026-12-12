@@ -1,0 +1,868 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Serrano Lab · Trace review</title>
+    <style>
+      :root {
+        --ink: #173e31;
+        --muted: #53665c;
+        --cream: #f8f7f1;
+        --line: #d9ded5;
+        --mint: #e2efdf;
+        --white: #fffefa;
+        --error: #952f15;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--cream);
+        color: var(--ink);
+        font:
+          15px/1.5 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          Arial,
+          sans-serif;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        color: inherit;
+        border: 1px solid #adb9ae;
+        background: var(--white);
+        border-radius: 9px;
+        min-height: 42px;
+        padding: 8px 13px;
+        min-width: 0;
+      }
+      button,
+      a,
+      summary,
+      select {
+        cursor: pointer;
+      }
+      button:hover,
+      select:hover {
+        background: #f1f5ed;
+      }
+      button[aria-pressed='true'],
+      a.primary {
+        background: var(--ink);
+        color: white;
+        border-color: var(--ink);
+      }
+      :focus-visible {
+        outline: 3px solid #b5561f;
+        outline-offset: 2px;
+      }
+      a {
+        color: var(--ink);
+        text-underline-offset: 3px;
+      }
+      header {
+        background: var(--ink);
+        color: #fffdf5;
+      }
+      .wrap {
+        max-width: 1510px;
+        width: 92%;
+        margin: auto;
+      }
+      .bar,
+      .row,
+      .actions,
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 9px;
+      }
+      .bar,
+      .row {
+        justify-content: space-between;
+      }
+      .bar {
+        padding: 15px 0;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        font:
+          600 24px Georgia,
+          serif;
+        letter-spacing: -0.6px;
+      }
+      .bar small {
+        color: #e3eed5;
+      }
+      .bar a {
+        color: #fbffe7;
+        font-size: 14px;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      dl {
+        margin: 0;
+      }
+      h1 {
+        font:
+          500 clamp(32px, 4vw, 48px) / 1.1 Georgia,
+          serif;
+        letter-spacing: -1.6px;
+      }
+      h2 {
+        font:
+          500 29px/1.2 Georgia,
+          serif;
+        letter-spacing: -0.6px;
+      }
+      h3,
+      .kicker,
+      dt {
+        font:
+          700 11px/1.45 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          Arial,
+          sans-serif;
+        letter-spacing: 1.3px;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      p {
+        max-width: 90ch;
+      }
+      small,
+      .sub {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .hero {
+        padding: 29px 0 24px;
+        gap: 20px;
+      }
+      .stats {
+        display: flex;
+        gap: 26px;
+      }
+      .stat {
+        display: grid;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .stat b {
+        font-size: 25px;
+        font-weight: 550;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+      }
+      .tabs {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+      }
+      .tabs button {
+        border-radius: 24px;
+        font-size: 14px;
+        background-color: transparent;
+        border-color: #c3cdbd;
+      }
+      .tabs button:hover {
+        border-color: var(--ink);
+      }
+      .tabs button[aria-pressed='true'] {
+        background: var(--ink);
+        color: white;
+      }
+      #caption {
+        font-size: 15px;
+        margin-top: 14px;
+        max-width: 110ch;
+      }
+      .filters {
+        display: grid;
+        grid-template-columns: 2fr repeat(4, minmax(0, 1fr)) auto;
+        gap: 9px;
+        margin: 17px 0;
+      }
+      .filters > * {
+        width: 100%;
+        font-size: 14px;
+      }
+      #clear {
+        border: none;
+        background: transparent;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .panel {
+        display: grid;
+        grid-template-columns: minmax(300px, 37%) minmax(0, 1fr);
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        overflow: hidden;
+      }
+      .side {
+        border-right: 1px solid var(--line);
+      }
+      #count {
+        background: #eeefe5;
+        padding: 13px 19px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #43574b;
+      }
+      #list {
+        overflow-y: auto;
+        max-height: clamp(450px, 67vh, 850px);
+        overscroll-behavior: contain;
+        scroll-padding: 6px;
+      }
+      .entry {
+        text-align: left;
+        width: 100%;
+        border: 0;
+        border-bottom: 1px solid var(--line);
+        border-radius: 0;
+        padding: 15px 20px;
+        display: grid;
+        gap: 6px;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+      }
+      .entry[aria-current='true'] {
+        background: var(--mint);
+        box-shadow: inset 4px 0 #316748;
+      }
+      .entry:focus-visible {
+        outline-offset: -4px;
+      }
+      .entry strong {
+        font-weight: 620;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .entry small {
+        font-size: 12px;
+      }
+      #detail {
+        padding: 24px 30px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      #detail > * + * {
+        margin-top: 16px;
+      }
+      #detail p,
+      .log {
+        white-space: pre-wrap;
+      }
+      #detail h2 {
+        font-size: 26px;
+      }
+      #detail h3 {
+        margin-bottom: 6px;
+      }
+      .flag {
+        font-size: 12px;
+        line-height: 1.45;
+        padding: 3px 9px;
+        border-radius: 15px;
+        color: #255431;
+        background: #e2efdc;
+        font-weight: 600;
+      }
+      .flag.bad {
+        color: var(--error);
+        background: #ffe6d8;
+      }
+      .flag.warn {
+        color: #754809;
+        background: #f7e9c1;
+      }
+      .actions a,
+      .actions button {
+        display: inline-flex;
+        align-items: center;
+        min-height: 39px;
+        padding: 8px 14px;
+        border-radius: 8px;
+        text-decoration: none;
+        border: 1px solid var(--line);
+        font-size: 14px;
+        font-weight: 550;
+      }
+      .actions a:hover {
+        box-shadow: 0 0 0 1px var(--ink);
+      }
+      .note {
+        background: #f8efd4;
+        border-radius: 10px;
+        padding: 13px 16px;
+      }
+      .log,
+      code,
+      dd {
+        font:
+          13px/1.55 ui-monospace,
+          'SFMono-Regular',
+          Consolas,
+          monospace;
+        overflow-wrap: anywhere;
+      }
+      .log {
+        color: #253f36;
+        margin-top: 6px;
+      }
+      ol {
+        padding: 0;
+        list-style: none;
+        margin: 0;
+      }
+      li {
+        padding: 10px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      li:last-child {
+        border: none;
+      }
+      details {
+        padding-top: 13px;
+        border-top: 1px solid var(--line);
+      }
+      summary {
+        font-weight: 600;
+        font-size: 14px;
+      }
+      dd {
+        margin: 3px 0 10px;
+        user-select: all;
+      }
+      dt {
+        margin-top: 12px;
+      }
+      footer {
+        padding: 20px 0 38px;
+        overflow-wrap: anywhere;
+      }
+      footer p {
+        max-width: 100%;
+      }
+      #back {
+        display: none;
+      }
+      @media (max-width: 990px) {
+        .filters {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .filters input {
+          grid-column: span 2;
+        }
+        #detail {
+          padding: 20px;
+        }
+        .panel {
+          grid-template-columns: 38% minmax(0, 1fr);
+        }
+        .hero {
+          padding: 20px 0;
+        }
+        .stats {
+          gap: 17px;
+        }
+      }
+      @media (max-width: 710px) {
+        .wrap {
+          width: 92%;
+        }
+        .bar small {
+          display: none;
+        }
+        .panel {
+          display: block;
+        }
+        .side {
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+        }
+        #list {
+          max-height: 34vh;
+        }
+        .entry {
+          padding: 12px 15px;
+        }
+        .stats {
+          gap: 14px;
+        }
+        .stat b {
+          font-size: 21px;
+        }
+        .stat {
+          font-size: 12px;
+        }
+        .hero {
+          gap: 10px;
+        }
+        .filters {
+          grid-template-columns: 1fr 1fr;
+          margin: 12px 0;
+          gap: 7px;
+        }
+        .filters input {
+          padding: 8px 10px;
+        }
+        .filters select {
+          min-width: 0;
+          padding: 8px;
+        }
+        #clear {
+          grid-column: span 2;
+          padding: 0;
+          min-height: 32px;
+        }
+        #caption {
+          font-size: 14px;
+        }
+        .tabs {
+          flex-wrap: nowrap;
+          overflow-x: auto;
+          padding: 4px;
+          margin: -4px;
+          scroll-padding: 4px;
+        }
+        .tabs button {
+          flex: none;
+          font-size: 13px;
+          padding: 6px 11px;
+          min-height: 40px;
+        }
+        #back {
+          display: inline-flex;
+        }
+        #detail {
+          padding: 17px;
+        }
+        #detail h2 {
+          font-size: 24px;
+        }
+        .actions {
+          gap: 6px;
+        }
+        .actions a,
+        .actions button {
+          padding: 7px 9px;
+          font-size: 13px;
+        }
+        .brand {
+          font-size: 22px;
+        }
+        .bar a {
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <svg width="30" height="30" viewBox="0 0 48 48" fill="#dceea4" aria-hidden="true">
+            <path d="M23.8 45C8 44 .7 30 4 13c9 2 16 8 19 17C26 20 34 14 44 12c3 16-4 31-20.2 33Z" />
+            <path d="M22 21C15 16 15 7 23.5 1c8 6 9.3 14 1.1 20L23 10Z" />
+            <path
+              d="M22 43C21 33 15.5 26 9 20c9 5 14 12 15 17 3-7 7-12 15-18-6 7-12 15-13 24Z"
+              fill="#173e31"
+            /></svg
+          >Serrano Lab
+        </div>
+        <small>12 Dec 2026 &nbsp; / &nbsp; Synthetic development data</small
+        ><a href="http://127.0.0.1:4184/#lista=G05:6,NXL:1" target="_blank" rel="noopener"
+          >Try the order ↗</a
+        >
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="row hero">
+        <div>
+          <h1>Trace review</h1>
+          <p class="sub">Verified in Raindrop and Thought · serrano-rsi-01</p>
+        </div>
+        <div class="stats" id="stats"></div>
+      </div>
+      <nav aria-label="Collections" class="tabs" id="tabs"></nav>
+      <p id="caption"></p>
+      <div class="filters" role="search">
+        <input
+          id="search"
+          type="search"
+          placeholder="Find a case, session, tool or ID"
+          aria-label="Search turns"
+        />
+        <select id="feature" aria-label="Feature"></select
+        ><select id="origin" aria-label="Source"></select
+        ><select id="engine" aria-label="Browser"></select
+        ><select id="scope" aria-label="Error type"></select>
+        <button id="clear">Reset all</button>
+      </div>
+      <div class="panel">
+        <section class="side" aria-label="Results">
+          <div id="count" role="status"></div>
+          <div id="list"></div>
+        </section>
+        <article id="detail" tabindex="-1" aria-label="Selected turn"></article>
+      </div>
+    </main>
+    <footer class="wrap sub">
+      <p>
+        Times in UTC. The schedule and tool durations are synthetic. Browser results contain measured times.
+        Thought and the shop use local SSH tunnels. Raindrop requires project access.
+      </p>
+      <p id="hash"></p>
+    </footer>
+    <script id="data" type="application/json">
+      __REVIEW_DATA__
+    </script>
+    <script>
+      'use strict';
+      const $ = (id) => document.getElementById(id);
+      const { records, path, totals } = JSON.parse($('data').textContent);
+      const byId = new Map(records.map((r) => [r.id, r]));
+      const steps = new Map(path);
+      const list = $('list'),
+        detail = $('detail');
+      const fmt = (n) => n.toLocaleString('en-US');
+      function node(tag, text, cls) {
+        const el = document.createElement(tag);
+        if (text !== undefined) el.textContent = text;
+        if (cls) el.className = cls;
+        return el;
+      }
+      function button(text, action, cls) {
+        const b = node('button', text, cls);
+        b.onclick = action;
+        return b;
+      }
+      function link(text, url, cls) {
+        const a = node('a', text + ' ↗', cls);
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        return a;
+      }
+      function flag(text, cls = '') {
+        return node('span', text.replaceAll('_', ' '), 'flag ' + cls);
+      }
+      function status(r) {
+        const cls =
+          r.status === 'failed'
+            ? 'bad'
+            : r.failed || ['interrupted', 'unresolved', 'cancelled', 'needs_decision'].includes(r.status)
+              ? 'warn'
+              : '';
+        return flag(r.status, cls);
+      }
+      for (const [n, title] of [
+        [totals.turns, 'Turns'],
+        [totals.sessions, 'Sessions'],
+        [totals.calls, 'Tool calls'],
+        [totals.features, 'Features'],
+      ]) {
+        const item = node('div', undefined, 'stat');
+        item.append(node('b', fmt(n)), title);
+        $('stats').append(item);
+      }
+      $('hash').textContent = 'SHA-256 · ' + totals.fingerprint;
+      const unique = (rows, key) => new Set(rows.map((r) => r[key]));
+      const mixed = new Set(
+        records
+          .filter((r) => records.some((t) => t.session === r.session && t.pr !== r.pr))
+          .map((r) => r.session),
+      );
+      const groups = [
+        [
+          'Follow a fix',
+          'Both Sol answers passed. In a later test, exchanging four of six small packs saved $1,200 and kept delivery free.',
+          path.map(([id]) => byId.get(id)),
+        ],
+        [
+          'All turns',
+          'Explore every turn in dataset order. Search includes the prompt, answer, tool inputs, outcomes and record IDs.',
+          records,
+        ],
+        [
+          'Agent handoffs',
+          'Follow the main session and its three agents. These are short summaries of the work.',
+          records.filter((r) => r.origin === 'development-summary'),
+        ],
+        [
+          'Long checkout',
+          'Follow one checkout feature from the first request to its regression checks.',
+          records.filter((r) => r.name === 'long-checkout'),
+        ],
+        [
+          'Mixed sessions',
+          'Each of these sessions touched several features. Select a feature to isolate its turns.',
+          records.filter((r) => mixed.has(r.session)),
+        ],
+        [
+          'Sol trials',
+          'Six pairs of independent first answers passed all 144 checks, including repeated checks. Each pair tied.',
+          records.filter((r) => r.origin === 'agent-trial'),
+        ],
+        [
+          'Retests',
+          'Compare the same check in the same browser before and after the wholesale update.',
+          records.filter((r) => r.baselineTurn),
+        ],
+        [
+          'Error paths',
+          'Includes intentional failures and required rejections. A rejected request can be a successful test.',
+          records.filter((r) => r.failed),
+        ],
+      ];
+      let active;
+      const fields = [
+        ['feature', 'All features'],
+        ['origin', 'All sources'],
+        ['engine', 'All browsers'],
+        ['scope', 'All error types', 'failureScope'],
+      ];
+      for (const [id, label, key = id] of fields) {
+        const select = $(id);
+        select.add(new Option(label, ''));
+        for (const value of [...unique(records, key)].filter(Boolean).sort())
+          select.add(new Option(value, value));
+        select.onchange = () => refresh();
+      }
+      const textIndex = new Map(records.map((r) => [r.id, JSON.stringify(r).toLowerCase()]));
+      function openGroup(group, id) {
+        active = group;
+        for (const [field] of fields) $(field).value = '';
+        $('search').value = '';
+        $('caption').textContent = group[1];
+        for (const [i, b] of [...$('tabs').children].entries()) {
+          b.setAttribute('aria-pressed', String(groups[i] === group));
+          if (groups[i] === group && $('tabs').scrollWidth > $('tabs').clientWidth) {
+            $('tabs').scrollLeft = b.offsetLeft - $('tabs').offsetLeft - 4;
+          }
+        }
+        refresh(id);
+      }
+      function refresh(id) {
+        const words = $('search').value.toLowerCase().trim().split(/\s+/);
+        const filtered = active[2].filter(
+          (r) =>
+            fields.every(([field, , key = field]) => !$(field).value || $(field).value === r[key]) &&
+            words.every((w) => textIndex.get(r.id).includes(w)),
+        );
+        const matches = filtered.length;
+        const sessionCount = unique(filtered, 'session').size;
+        const errors = filtered.reduce((n, r) => n + r.failed, 0);
+        $('count').textContent =
+          fmt(matches) +
+          (matches === 1 ? ' turn' : ' turns') +
+          ' · ' +
+          sessionCount +
+          (sessionCount === 1 ? ' session' : ' sessions') +
+          ' · ' +
+          fmt(errors) +
+          (errors === 1 ? ' tool error' : ' tool errors');
+        list.replaceChildren();
+        if (!matches) {
+          detail.replaceChildren(
+            node('h2', 'No turns match'),
+            node('p', 'Remove a filter or search all records.'),
+            button('Show all turns', () => openGroup(groups[1])),
+          );
+          return;
+        }
+        const fragment = document.createDocumentFragment();
+        for (const r of filtered) {
+          const b = button('', () => selectTurn(r, true), 'entry');
+          const row = node('div', undefined, 'row');
+          row.append(node('small', '#' + r.pr + ' · ' + r.feature + ' / ' + r.ordinal), status(r));
+          b.append(row, node('strong', title(r)), node('small', r.name + ' · ' + r.timestamp.slice(11, 19)));
+          b.dataset.id = r.id;
+          fragment.append(b);
+        }
+        list.append(fragment);
+        list.scrollTop = 0;
+        const focus = filtered.find((r) => r.id === id) || filtered[0];
+        selectTurn(focus, false);
+        if (id && typeof id === 'string')
+          list.querySelector('[aria-current=true]').scrollIntoView({ block: 'nearest' });
+      }
+      function title(r) {
+        if (active === groups[0]) return path.findIndex(([id]) => id === r.id) + 1 + '. ' + steps.get(r.id);
+        if (r.origin === 'agent-trial')
+          return (
+            r.replay.task +
+            ' · Pair ' +
+            r.replay.run +
+            ' · ' +
+            (r.replay.side === 'with' ? 'With tip' : 'Task alone')
+          );
+        return r.input.replace(/^Serrano( Lab)? · /, '');
+      }
+      const retests = new Map(records.filter((r) => r.baselineTurn).map((r) => [r.baselineTurn, r.id]));
+      const jump = (id) => openGroup(groups[1], id);
+      function narrow(label, items, id) {
+        openGroup([label, label + ' · Select a turn to inspect the result and links.', items], id);
+      }
+      function selectTurn(r, move) {
+        list.querySelector('[aria-current]')?.removeAttribute('aria-current');
+        list.querySelector('[data-id="' + CSS.escape(r.id) + '"]').setAttribute('aria-current', 'true');
+        const head = node('div', undefined, 'row');
+        head.append(node('div', '#' + r.pr + ' · ' + r.feature + ' / ' + r.origin, 'kicker'), status(r));
+        const back = button('↑ Back to results', () => list.querySelector('[aria-current]').focus());
+        back.id = 'back';
+        const text =
+          active === groups[0] || r.origin === 'agent-trial'
+            ? title(r)
+            : (r.caseId || r.name).replaceAll('-', ' ');
+        const meta = node(
+          'div',
+          [
+            r.name + ' · Turn ' + r.ordinal,
+            r.model + ' ' + r.effort,
+            r.timestamp.slice(11, 23) + ' UTC',
+            r.phase,
+            r.engine,
+          ]
+            .filter(Boolean)
+            .join('  /  '),
+          'sub',
+        );
+        const links = node('div', undefined, 'actions');
+        links.append(
+          link('Raindrop', r.urls.raindrop, 'primary'),
+          link('Thought', r.urls.thought, 'primary'),
+          link('PR #' + r.pr, r.urls.github),
+          back,
+        );
+        detail.replaceChildren(head, node('h2', text), meta, links);
+        function block(label, text, cls) {
+          const group = node('section', undefined, cls);
+          group.append(node('h3', label), node('p', text));
+          detail.append(group);
+        }
+        block('Request', r.input);
+        if (r.advice) block('Thought guidance', r.advice, 'note');
+        block('Answer', r.output);
+        if (r.origin === 'agent-trial')
+          block(
+            'Trial result',
+            r.replay.hiddenPassed +
+              ' of ' +
+              r.replay.hiddenTotal +
+              ' hidden checks passed · ' +
+              fmt(r.replay.agentMs) +
+              ' ms',
+          );
+        const actions = node('div', undefined, 'actions');
+        function viewSession(key, target) {
+          const matching = records.filter((t) => t.session === key);
+          narrow('Session · ' + matching[0].name, matching, target ?? matching[0].id);
+        }
+        actions.append(button('Session', () => viewSession(r.session, r.id)));
+        if (r.parent) {
+          const start = records.find(
+            (t) =>
+              t.session === r.parent &&
+              t.tools.some((op) => op.child === r.session && op.name === 'spawn_agent'),
+          );
+          actions.append(button('Orchestrator', () => viewSession(r.parent, start?.id)));
+        }
+        if (r.caseId)
+          actions.append(
+            button('Same case', () =>
+              narrow(
+                'Case · ' + r.caseId,
+                records.filter((t) => t.caseId === r.caseId),
+                r.id,
+              ),
+            ),
+          );
+        if (r.replay) {
+          const peer = records.find(
+            (t) =>
+              t.replay?.task === r.replay.task &&
+              t.replay?.run === r.replay.run &&
+              t.replay?.side !== r.replay.side,
+          );
+          if (peer) actions.append(button('Other condition', () => jump(peer.id)));
+        }
+        for (const [id, label] of [
+          [r.relatedTurn, 'Original report'],
+          [r.baselineTurn, 'Earlier run'],
+          [retests.get(r.id), 'Retest'],
+        ]) {
+          if (id && byId.has(id)) actions.append(button(label, () => jump(id)));
+        }
+        detail.append(actions);
+        const calls = node('section');
+        calls.append(node('h3', 'Tool calls · ' + r.tools.length));
+        const ol = node('ol');
+        for (const t of r.tools) {
+          const li = node('li'),
+            row = node('div', undefined, 'row');
+          row.append(
+            node('code', t.name),
+            t.expected ? flag('Expected rejection', 'warn') : t.error ? flag('Error', 'bad') : flag('OK'),
+          );
+          li.append(row, node('div', t.input, 'log'), node('div', t.output, 'log'));
+          if (t.child) {
+            const child = records.find((s) => s.session === t.child);
+            li.append(button('Open ' + child.name, () => viewSession(t.child)));
+          }
+          ol.append(li);
+        }
+        calls.append(ol);
+        detail.append(calls);
+        const ids = node('details'),
+          dl = node('dl');
+        ids.append(node('summary', 'Record IDs and verification'));
+        for (const [name, val] of [
+          ['Turn', r.id],
+          ['Session', r.session],
+          ['Parent', r.parent],
+          ['Batch', r.batch],
+          ['Case', r.caseId],
+          ['Failure scope', r.failureScope],
+          ['Insight', r.insight || r.replay?.insight],
+          ['Commit', r.commit],
+          ['Tested revision', r.testedRevision],
+          ['Record SHA-256', r.sha],
+        ]) {
+          if (val) dl.append(node('dt', name), node('dd', val));
+        }
+        ids.append(dl);
+        detail.append(ids);
+        if (move && matchMedia('(max-width:710px)').matches) {
+          detail.focus({ preventScroll: true });
+          detail.scrollIntoView({ block: 'start' });
+        }
+      }
+      for (const group of groups) $('tabs').append(button(group[0], () => openGroup(group)));
+      $('clear').onclick = () => openGroup(groups[1]);
+      $('search').oninput = () => refresh();
+      openGroup(groups[0]);
+    </script>
+  </body>
+</html>

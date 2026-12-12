@@ -100,6 +100,7 @@ test('the published sample still matches the verified trace set', () => {
 });
 
 import browser from '../traces/browser.json' with { type: 'json' };
+import wholesale from '../traces/wholesale.json' with { type: 'json' };
 import engines from '../traces/engines.json' with { type: 'json' };
 test('the first two releases remain identical after a new batch', () => {
   const published = turns.slice(0, 181);
@@ -178,6 +179,7 @@ test('the original research set stays intact when sessions resume', () => {
 for (const [batch, fixtures, errorCount] of [
   ['storefront-02', browser, 3],
   ['checkout-03', engines, 12],
+  ['wholesale-05', wholesale, 12],
 ])
   test(batch + ' browser actions and expected server errors are attached to the corresponding checks', () => {
     const actual = turns
@@ -242,4 +244,34 @@ test('Sol trials keep the public answer and the same task on both sides of each 
       assert.equal(r.replay.passed, r.replay.hiddenPassed === r.replay.hiddenTotal);
     }
   }
+});
+test('the paired pilot keeps its verified records and turns when the shop changes', () => {
+  const published = turns.slice(0, 425);
+  assert.equal(
+    digest(published.map((t) => t.sha).join('\n')),
+    '87340db6cf188058d2a93188e7b7ba2104f15b70a76c72f934143073e299faf9',
+  );
+  assert.equal(thoughtEvents(published).length, 3177);
+});
+test('repeat checks refer to the same test and browser on the earlier build', () => {
+  const rows = turns.map((t) => t.record);
+  const retests = rows.filter((r) => r.baselineTurn);
+  assert.equal(retests.length, 177);
+  assert.equal(new Set(retests.map((r) => r.baselineTurn)).size, 177);
+  for (const r of retests) {
+    const before = rows.find((t) => t.id === r.baselineTurn);
+    assert.equal(before.batch, 'checkout-03');
+    assert.equal(before.evidence, r.evidence);
+    assert.equal(before.engine, r.engine);
+    assert.equal(before.caseId, r.caseId);
+    assert.equal(r.testedRevision, features['list-links'][1]);
+  }
+  const applied = rows.find((r) => r.insight);
+  assert(applied);
+  assert(
+    rows.some(
+      (r) =>
+        r.origin === 'agent-trial' && r.replay.insight === applied.insight && r.advice === applied.advice,
+    ),
+  );
 });

@@ -887,3 +887,7 @@ scenarios.push(...iterationSessions(session, sol, terra, identities));
 import { pilotFeature, pilotSessions } from './pilot/sessions.js';
 Object.assign(features, pilotFeature);
 scenarios.push(...pilotSessions(session, sol));
+
+import { wholesaleFeatures, wholesaleSessions } from './wholesale.js';
+Object.assign(features, wholesaleFeatures);
+scenarios.push(...wholesaleSessions(session, sol, terra, identities, scenarios));

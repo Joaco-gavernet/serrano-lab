@@ -42,6 +42,9 @@ export const turns = scenarios.flatMap((s) =>
             ...(row.evidence ? { evidence: row.evidence } : {}),
             ...(row.failureScope ? { failureScope: row.failureScope } : {}),
             ...(row.engine ? { engine: row.engine } : {}),
+            ...(row.insight ? { insight: row.insight } : {}),
+            ...(row.baselineTurn ? { baselineTurn: row.baselineTurn } : {}),
+            ...(row.testedRevision ? { testedRevision: row.testedRevision } : {}),
             ...(row.sourceTurn ? { sourceTurn: row.sourceTurn } : {}),
             ...(previousCases[row.caseId] ? { relatedTurn: previousCases[row.caseId] } : {}),
             expectedErrors: tools.filter((t) => t.error && t.expected).length,
@@ -98,6 +101,9 @@ export function tags(r) {
         ...(r.evidence ? { browser_test: r.evidence } : {}),
         ...(r.failureScope ? { failure_scope: r.failureScope } : {}),
         ...(r.engine ? { browser_engine: r.engine } : {}),
+        ...(r.insight ? { insight: r.insight, guidance: r.advice } : {}),
+        ...(r.baselineTurn ? { baseline_turn_id: r.baselineTurn } : {}),
+        ...(r.testedRevision ? { tested_revision: r.testedRevision } : {}),
         ...(r.sourceTurn ? { source_turn_id: r.sourceTurn } : {}),
       }
     : {};
