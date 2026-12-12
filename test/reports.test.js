@@ -27,14 +27,19 @@ test('published indexes map every session to the correct features and each verif
     assert(first);
     const members = bySession.get(first.session);
     assert.equal(first, members[0]);
-    const targets = [...line.matchAll(/~pr-(\d+)\/traces\/([a-f0-9-]{36})/g)];
+    const targets = [...line.matchAll(/~pr-(\d+)\)/g)];
     assert.deepEqual(
       targets.map((t) => Number(t[1])),
       [...new Set(members.map((r) => r.pr))],
     );
-    assert.equal(new Set(targets.map((t) => t[2])).size, 1);
-    links.set(first.session, targets[0][2]);
-    for (const r of members) assert(line.includes(destinations(r, links).thought));
+    const ids = [...line.matchAll(/criteria\/traces\/([a-f0-9-]{36})\)/g)];
+    assert.equal(ids.length, 1);
+    links.set(first.session, ids[0][1]);
+    for (const r of members) {
+      const urls = destinations(r, links);
+      assert(line.includes(urls.thought));
+      assert(line.includes(urls.feature));
+    }
   }
   assert.equal(links.size, bySession.size);
   assert.equal(new Set(links.values()).size, bySession.size);
@@ -55,7 +60,8 @@ test('the report keeps each browser run, both sides of the pilot, and the outcom
     assert.equal(sha, digest(JSON.stringify(r)));
     assert.equal(new URL(urls.raindrop).searchParams.get('event'), r.id);
     assert.equal(new URL(urls.raindrop).searchParams.get('project'), 'serrano-lab');
-    assert(urls.thought.endsWith('~pr-' + r.pr + '/traces/sample-' + r.session));
+    assert.equal(new URL(urls.thought).pathname, '/criteria/traces/sample-' + r.session);
+    assert.equal(new URL(urls.feature).pathname, '/criteria/features/Joaco-gavernet~serrano-lab~pr-' + r.pr);
     assert(urls.github.endsWith('/pull/' + r.pr));
   }
   const [broken, fixed, plain, tip, applied, quote, receipt] = path.map(([id]) => byId.get(id));

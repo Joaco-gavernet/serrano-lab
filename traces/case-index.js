@@ -2,13 +2,14 @@
 import { project, repo, comparisons, features } from './scenarios.js';
 
 const raindrop = 'https://app.raindrop.ai/events?org=6edf683c&project=' + project;
-const criteria = 'http://127.0.0.1:4183/criteria/#/features/' + repo.replace('/', '~') + '~pr-';
+const criteria = 'http://127.0.0.1:4183/criteria/';
 const git = 'https://github.com/' + repo + '/pull/';
 
 export function destinations(r, links) {
   return {
     raindrop: raindrop + '&view=conversations&event=' + r.id,
-    thought: criteria + r.pr + '/traces/' + links.get(r.session),
+    thought: criteria + 'traces/' + links.get(r.session),
+    feature: criteria + 'features/' + repo.replace('/', '~') + '~pr-' + r.pr,
     github: git + r.pr,
   };
 }
@@ -18,7 +19,7 @@ function traceLinks(links) {
   const rd = (r, title) => link(r, 'raindrop', title);
   const th = (r, title) => link(r, 'thought', title);
   const pr = (r) => link(r, 'github', '#' + r.pr);
-  const both = (r) => rd(r, 'Raindrop') + ' · ' + th(r, 'Thought');
+  const both = (r) => rd(r, 'Raindrop') + ' · ' + th(r, 'Thought ' + r.ordinal);
   return { rd, th, pr, both };
 }
 
@@ -98,9 +99,7 @@ export function browserIndex(rows, links) {
         const r = group.find((t) => t.engine === engine);
         const duration = r.tools[0].output.split(' · ').at(-1);
         const errors = r.tools.filter((t) => t.expected).map((t) => t.output.split(' ')[1]);
-        return (
-          both(r) + ' · ' + r.ordinal + ' · ' + duration + (errors.length ? ' · ' + errors.join(', ') : '')
-        );
+        return both(r) + ' · ' + duration + (errors.length ? ' · ' + errors.join(', ') : '');
       });
       output.push(
         '| ' +
@@ -125,7 +124,7 @@ export function caseIndex(rows, links) {
   const output = [
     '# Serrano case index',
     '',
-    'Each link pair opens the same work. Raindrop groups turns by conversation. Thought groups sessions by pull request. The [session index](TRACES.md) includes every conversation, including the interrupted and mixed sessions. The [browser index](BROWSERS.md) links each measured check in all three browser engines.',
+    'Each link pair opens the same work. Raindrop groups turns by conversation. Thought opens the session. The number after Thought is the turn to inspect. The [feature links](TRACES.md) group sessions by pull request. The [session index](TRACES.md) includes every conversation, including the interrupted and mixed sessions. The [browser index](BROWSERS.md) links each measured check in all three browser engines.',
     '',
     '## Applying earlier guidance',
     '',

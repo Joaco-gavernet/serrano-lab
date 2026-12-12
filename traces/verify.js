@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { turns, thoughtEvents, installation, digest, tags } from './records.js';
-import { dataset, project, repo, scenarios } from './scenarios.js';
+import { dataset, scenarios } from './scenarios.js';
 
-import { browserIndex, caseIndex } from './case-index.js';
+import { browserIndex, caseIndex, destinations } from './case-index.js';
 import { reviewPage } from './review.js';
 
 const file = process.argv[2];
@@ -166,16 +166,14 @@ const totals = {
 };
 console.log(totals);
 if (process.argv.includes('--report')) {
-  const raindrop = 'https://app.raindrop.ai/events?org=6edf683c&project=' + project;
-  const criteria = 'http://127.0.0.1:4183/criteria/#/features/' + repo.replace('/', '~') + '~pr-';
   const sessions = new Map(scenarios.map((s) => [s.id, s]));
   const table = [...sessions.values()].map((s) => {
     const records = turns.map((t) => t.record).filter((t) => t.session === s.id);
     const first = records[0];
-    const prs = [...new Set(records.map((r) => r.pr))];
-    const features = prs
-      .map((n) => '[#' + n + '](' + criteria + n + '/traces/' + links.get(s.id) + ')')
-      .join(' ');
+    const urls = destinations(first, links);
+    const features = [
+      ...new Set(records.map((r) => '[#' + r.pr + '](' + destinations(r, links).feature + ')')),
+    ].join(' ');
     const description =
       first.origin === 'agent-trial'
         ? 'Pair ' +
@@ -197,10 +195,10 @@ if (process.argv.includes('--report')) {
       '| [' +
       label +
       '](' +
-      raindrop +
-      '&view=conversations&event=' +
-      first.id +
-      ') | ' +
+      urls.raindrop +
+      ') | [Session](' +
+      urls.thought +
+      ') · ' +
       features +
       ' | ' +
       records.length +
@@ -218,7 +216,7 @@ if (process.argv.includes('--report')) {
     [
       '# Serrano Lab trace index',
       '',
-      'Each session name opens Raindrop. A PR number opens the same session in Criteria under that feature. A mixed session can have several links. See the [case index](CASES.md) and [browser checks](BROWSERS.md) for individual findings.',
+      'Each session name opens Raindrop. In Criteria, select **Session** to read the same conversation. Select a PR number to review its feature. A mixed session can link to several features. See the [case index](CASES.md) and [browser checks](BROWSERS.md) for individual findings.',
       '',
       'Verified against the Raindrop export and Thought on ' +
         new Date().toLocaleDateString('en-GB', {
@@ -232,7 +230,7 @@ if (process.argv.includes('--report')) {
       '- ' + live.length + ' Thought events including hooks, calls and results',
       '- SHA-256 of ordered turn hashes `' + fingerprint + '`',
       '',
-      '| Raindrop session | Criteria | Turns | Tool errors | Last outcome |',
+      '| Raindrop session | Criteria session and features | Turns | Tool errors | Last outcome |',
       '| --- | --- | ---: | ---: | --- |',
       ...table,
       '',

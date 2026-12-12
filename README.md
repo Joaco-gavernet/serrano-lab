@@ -1,6 +1,6 @@
 # Serrano Lab
 
-[Shop](http://127.0.0.1:4184/) · [Case index](CASES.md) · [Browser checks](BROWSERS.md) · [Session index](TRACES.md) · [Raindrop](https://app.raindrop.ai/events?org=6edf683c&project=serrano-lab) · [Thought / Criteria](http://127.0.0.1:4183/criteria/#/features/Joaco-gavernet~serrano-lab~pr-10)
+[Shop](http://127.0.0.1:4184/) · [Case index](CASES.md) · [Browser checks](BROWSERS.md) · [Session index](TRACES.md) · [Raindrop](https://app.raindrop.ai/events?org=6edf683c&project=serrano-lab) · [Thought / Criteria](http://127.0.0.1:4183/criteria/features/Joaco-gavernet~serrano-lab~pr-23)
 
 A Spanish wholesale storefront with simulated purchases and reproducible development traces. The private sample project uses the same turn IDs, prompts, responses, model labels, timestamps, tool inputs and results in both systems.
 
@@ -28,7 +28,7 @@ Then open [the two reopened findings](CASES.md#reopened-findings). Two tabs over
 | Regression checks | `wholesale-checks` in the feature filter | Compare 177 pairs of runs by browser and test title. |
 | Other outcomes | `cancelled-retry`, `without-edit`, `bilingual-handoff`, `replay-review` | Compare a cancellation, a finding that needs no edit, a language change and an open evaluation question. |
 
-In Thought, select `Joaco-gavernet/serrano-lab`. In Raindrop, select the separate **Serrano Lab** project. Filter for 12 December 2026. Use the [session index](TRACES.md) to match each conversation to the correct feature. A session can have more than one link. Count unique session IDs for the project total.
+In Thought, select `Joaco-gavernet/serrano-lab`. In Raindrop, select the separate **Serrano Lab** project. Filter for 12 December 2026. Use the [session index](TRACES.md) to match each conversation to the correct feature. The **Session** link opens the whole conversation. Find a specific turn by its number or prompt. A session can link to more than one feature. Count unique session IDs for the project total.
 
 ## Verified sample
 
