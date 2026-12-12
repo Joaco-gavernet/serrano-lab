@@ -29,7 +29,8 @@ export function pricePerKg(product) {
 
 function parseWeightQuery(query) {
   const weights = new Set();
-  const text = query
+  const text = normalizeSearch(query)
+    .trim()
     .replace(/½/g, '1/2')
     .replace(/\bmedio\s+(?:kilo|kg)\b/g, '500 g')
     .replace(/\b(?:x|por|un)\s*(?:kilo|kg)\b/g, '1 kg')
@@ -39,7 +40,15 @@ function parseWeightQuery(query) {
       weights.add(grams);
       return ' ';
     });
-  return { text, weights };
+  const [grams] = weights;
+  if (weights.size > 1 || (weights.size && (!Number.isFinite(grams) || grams <= 0))) return null;
+  return { text, grams };
+}
+
+function matchesWeight(product, grams) {
+  if (grams === undefined) return true;
+  const size = product.unit?.match(packageSize);
+  return Boolean(size && Number(size[1]) * (size[2] === 'kg' ? 1000 : 1) === grams);
 }
 
 function isOneEdit(left, right) {
@@ -59,42 +68,50 @@ function isOneEdit(left, right) {
 }
 
 export function suggestSearch(products, query) {
-  const words = searchWords(normalizeSearch(query));
+  const parsed = parseWeightQuery(query);
+  if (!parsed) return null;
+  const { text, grams } = parsed;
+
+  const words = searchWords(text);
   if (!words.some((word) => word.length >= 4) || words.some((word) => /\p{N}/u.test(word))) {
     return null;
   }
   if (selectProducts(products, { query }).length) return null;
 
   let suggestion = null;
-  for (const { name } of products) {
-    if (name === suggestion) continue;
-    const terms = searchWords(normalizeSearch(name));
+  for (const product of products) {
+    const { name } = product;
+    if (name === suggestion || !matchesWeight(product, grams)) continue;
+    const spelling = normalizeSearch(name);
+    const terms = searchWords(spelling);
     const unmatched = words.filter((word) => !terms.includes(word));
     if (unmatched.length !== 1 || unmatched[0].length < 4) continue;
-    if (!terms.some((term) => term.length >= 4 && isOneEdit(unmatched[0], term))) continue;
+    // A typo in "castañas" prevents the usual plural normalization. Compare
+    // the original spelling too, so one swap still counts as one edit.
+    const candidates = [...terms, ...spelling.split(/\s+/u)];
+    if (!candidates.some((term) => term.length >= 4 && isOneEdit(unmatched[0], term))) continue;
     if (suggestion !== null) return null;
     suggestion = name;
   }
-  return suggestion;
+  if (suggestion === null || grams === undefined) return suggestion;
+
+  const weight = grams % 1000 === 0 ? `${grams / 1000} kg` : `${grams} g`;
+  return `${suggestion} ${weight}`;
 }
 
 export function selectProducts(
   products,
   { query = '', category = '', available = false, sort = 'default' } = {},
 ) {
-  const normalizedQuery = normalizeSearch(query).trim();
-  const { text, weights } = parseWeightQuery(normalizedQuery);
-  const [grams] = weights;
-  if (weights.size > 1 || (weights.size && (!Number.isFinite(grams) || grams <= 0))) return [];
+  const parsed = parseWeightQuery(query);
+  if (!parsed) return [];
+  const { text, grams } = parsed;
 
   const words = searchWords(text);
   const selected = products.filter((product) => {
     if (category && product.category !== category) return false;
     if (available && !(product.stock > 0)) return false;
-    if (grams !== undefined) {
-      const size = product.unit?.match(packageSize);
-      if (!size || Number(size[1]) * (size[2] === 'kg' ? 1000 : 1) !== grams) return false;
-    }
+    if (!matchesWeight(product, grams)) return false;
     if (!words.length) return true;
 
     if (words.length === 1 && words[0] === normalizeSearch(product.sku)) return true;

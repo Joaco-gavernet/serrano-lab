@@ -99,6 +99,27 @@ test('omits suggestions for short, numeric, exact, unrelated or ambiguous search
   }
 });
 
+test('suggests a unique typo correction with the requested package weight', () => {
+  const cases = [
+    ['cranola golden ½ kg', 'Granola Golden 500 g'],
+    ['pistahco x kilo', 'Pistacho natural pelado 1 kg'],
+    ['barra powre 50 gramos', 'Barra Power 50 g'],
+    ['cranola 1 kg', 'Granola Golden 1 kg'],
+    ['cranola 500 g', null],
+    ['cranola golden 750 g', null],
+    ['cranola golden 50 g', null],
+    ['cranola golden 1/0 kg', null],
+    ['cranola golden 500 g 1 kg', null],
+    ['cranola golden 500 g 13', null],
+    ['granola golden 500 g', null],
+    ['G06 500 g', null],
+  ];
+
+  for (const [query, expected] of cases) {
+    assert.equal(suggestSearch(demoProducts, query), expected, query);
+  }
+});
+
 test('sorts by price per kilogram with stable ties', () => {
   const packages = [
     { sku: 'A', unit: '500 g', price: 8 },
@@ -148,4 +169,26 @@ test('sorts filtered products and keeps the original product order intact', () =
     selectProducts(products).map(({ sku }) => sku),
     ['M', 'Z', 'G', 'A'],
   );
+});
+
+test('adjacent letter swaps in long catalog words keep the original pack in all 24 listings', () => {
+  const missed = [];
+  let cases = 0;
+  for (const product of demoProducts) {
+    const { name, sku } = product;
+    const pack = product.unit.split(' · ').at(-1);
+    for (const { index, 0: word } of name.matchAll(/[\p{L}]{4,}/gu)) {
+      for (let offset = 0; offset < word.length - 1; offset++) {
+        const i = index + offset;
+        if (name[i] === name[i + 1]) continue;
+        const query = name.slice(0, i) + name[i + 1] + name[i] + name.slice(i + 2) + ' ' + pack;
+        const corrected = suggestSearch(demoProducts, query);
+        const matches = selectProducts(demoProducts, { query: corrected ?? query });
+        if (matches.length !== 1 || matches[0].sku !== sku) missed.push(query);
+        cases++;
+      }
+    }
+  }
+  assert.equal(cases, 269);
+  assert.deepEqual(missed, []);
 });
