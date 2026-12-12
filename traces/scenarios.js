@@ -891,3 +891,8 @@ scenarios.push(...pilotSessions(session, sol));
 import { wholesaleFeatures, wholesaleSessions } from './wholesale.js';
 Object.assign(features, wholesaleFeatures);
 scenarios.push(...wholesaleSessions(session, sol, terra, identities, scenarios));
+
+import { spellingFeatures, correctionSessions } from './corrections.js';
+import { probeFeature, probeSessions } from './probes/sessions.js';
+Object.assign(features, spellingFeatures, probeFeature);
+scenarios.push(...correctionSessions(session, sol, scenarios), ...probeSessions(session, sol));

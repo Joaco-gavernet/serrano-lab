@@ -1,16 +1,16 @@
 {
   "dataset": "serrano-rsi-01",
-  "turns": 671,
-  "sessions": 158,
-  "parentLinks": 157,
-  "agentStarts": 15,
-  "calls": 1698,
-  "failures": 116,
-  "thoughtEvents": 5161,
-  "browserChecks": 425,
-  "features": 25,
-  "featureSessions": 208,
-  "measuredResponses": 862,
+  "turns": 924,
+  "sessions": 212,
+  "parentLinks": 211,
+  "agentStarts": 27,
+  "calls": 2423,
+  "failures": 136,
+  "thoughtEvents": 7273,
+  "browserChecks": 650,
+  "features": 28,
+  "featureSessions": 266,
+  "measuredResponses": 1309,
   "wholeSecondProjections": 84,
-  "fingerprint": "214345cbf5f5188360648e241c3d9905fabbff5951e9b060deb00613af52faff"
+  "fingerprint": "81c319b86f62e5cbb85dd8d267faba5ae8a5a94fab804bf5aa3be4c40076a852"
 }

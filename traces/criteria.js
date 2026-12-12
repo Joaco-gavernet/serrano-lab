@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { features, repo, dataset, comparisons } from './scenarios.js';
 import { turns, installation } from './records.js';
+import revision from './probes/revision.json' with { type: 'json' };
 
 const github = (path) =>
   JSON.parse(execFileSync('gh', ['api', 'repos/' + repo + '/' + path], { encoding: 'utf8' }));
@@ -38,6 +39,7 @@ const sample = {
   pulls,
   installation: installation.id,
   comparisons,
+  guide: revision,
   checks: turns.map((t) => [t.record.id, t.sha]),
 };
 const source = readFileSync(new URL('index-on-vps.mjs', import.meta.url), 'utf8');

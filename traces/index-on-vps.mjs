@@ -10,7 +10,7 @@ import { synthesisSchema } from './dist/analysis/insights.schemas.js';
 import { ViewerService } from './dist/viewer/viewer.service.js';
 import { playback } from './dist/viewer/playback.js';
 
-const { repo, dataset, pulls, installation, checks, comparisons } = sample;
+const { repo, dataset, pulls, installation, checks, comparisons, guide } = sample;
 assert.equal(repo, 'Joaco-gavernet/serrano-lab');
 assert.equal(dataset, 'serrano-rsi-01');
 assert.equal(installation, '570891e3-ec94-4a30-b203-f115affb7af0');
@@ -102,9 +102,24 @@ try {
     });
     await insights.replaceInsights(repo, category, found.insights, 'synthetic-fixture', dataset);
   }
+  // Publish the documented test case once, preserving all active categories.
+  const examples = records.filter(
+    (r) => r.origin === 'agent-probe' && r.caseId === 'probe-spelling' && r.replay.topic !== 'revised',
+  );
+  assert.equal(examples.length, 4);
+  assert(examples.every((r) => r.replay.missed.includes('plural')));
+  const priorDocs = existing.filter((r) => r.category === 'docs');
+  if (!priorDocs.length) {
+    const found = synthesisSchema.parse({ insights: [{ kind: 'repo', ...guide }] });
+    await insights.replaceInsights(repo, 'docs', found.insights, 'synthetic-fixture', dataset);
+  } else {
+    assert(priorDocs.some((r) => r.text === guide.text));
+  }
   const replayRows = records.filter((r) => r.replay);
   const guidance = await viewer.insights(repo);
-  assert.equal(guidance.length, comparisons.length);
+  assert.equal(guidance.length, comparisons.length + 1);
+  assert(existing.every((old) => guidance.some((r) => r.id === old.id && r.text === old.text)));
+  assert(guidance.some((r) => r.text === guide.text));
   for (const r of records.filter((r) => r.insight)) {
     assert.equal(guidance.find((i) => i.id === r.insight)?.text, r.advice);
   }
@@ -122,11 +137,16 @@ try {
       turns: 1,
       durationS: (r.replay.agentMs ?? r.durationMs) / 1000,
       checkPassed: r.replay.passed,
-      patchLines: r.origin === 'agent-trial' ? r.output.split('\n').length : Number(r.replay.passed),
+      patchLines:
+        r.origin === 'agent-probe'
+          ? 0
+          : r.origin === 'agent-trial'
+            ? r.output.split('\n').length
+            : Number(r.replay.passed),
       evaluation: {
         testsRun: true,
         files: [r.replay.file],
-        ...(r.origin === 'agent-trial'
+        ...(r.replay.hiddenTotal !== undefined
           ? { hiddenPassed: r.replay.hiddenPassed, hiddenTotal: r.replay.hiddenTotal }
           : {}),
       },

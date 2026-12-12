@@ -39,7 +39,7 @@ test('only the main session uses Astra and each delegated session has one start 
     else assert(['gpt-6.2-sol:low', 'gpt-6.1-terra:medium'].includes(r.model + ':' + r.effort));
   }
   const children = logs.filter((e) => e.payload.hook_event_name === 'SubagentStart');
-  assert.equal(children.length, 15);
+  assert.equal(children.length, 27);
   assert.equal(new Set(children.map((e) => e.subagentId)).size, children.length);
   for (const e of children) {
     assert(scenarios.some((s) => s.id === e.subagentId));
@@ -100,6 +100,7 @@ test('the published sample still matches the verified trace set', () => {
 });
 
 import browser from '../traces/browser.json' with { type: 'json' };
+import corrections from '../traces/corrections.json' with { type: 'json' };
 import wholesale from '../traces/wholesale.json' with { type: 'json' };
 import engines from '../traces/engines.json' with { type: 'json' };
 test('the first two releases remain identical after a new batch', () => {
@@ -180,6 +181,7 @@ for (const [batch, fixtures, errorCount] of [
   ['storefront-02', browser, 3],
   ['checkout-03', engines, 12],
   ['wholesale-05', wholesale, 12],
+  ['spelling-06', corrections, 12],
 ])
   test(batch + ' browser actions and expected server errors are attached to the corresponding checks', () => {
     const actual = turns
@@ -256,15 +258,18 @@ test('the paired pilot keeps its verified records and turns when the shop change
 test('repeat checks refer to the same test and browser on the earlier build', () => {
   const rows = turns.map((t) => t.record);
   const retests = rows.filter((r) => r.baselineTurn);
-  assert.equal(retests.length, 177);
-  assert.equal(new Set(retests.map((r) => r.baselineTurn)).size, 177);
+  assert.equal(retests.length, 177 + 216);
+  assert.equal(new Set(retests.map((r) => r.baselineTurn)).size, 177 + 216);
   for (const r of retests) {
     const before = rows.find((t) => t.id === r.baselineTurn);
-    assert.equal(before.batch, 'checkout-03');
+    assert.equal(before.batch, r.batch === 'wholesale-05' ? 'checkout-03' : 'wholesale-05');
     assert.equal(before.evidence, r.evidence);
     assert.equal(before.engine, r.engine);
     assert.equal(before.caseId, r.caseId);
-    assert.equal(r.testedRevision, features['list-links'][1]);
+    assert.equal(
+      r.testedRevision,
+      features[r.batch === 'wholesale-05' ? 'list-links' : 'weight-correction'][1],
+    );
   }
   const applied = rows.find((r) => r.insight);
   assert(applied);
@@ -274,4 +279,49 @@ test('repeat checks refer to the same test and browser on the earlier build', ()
         r.origin === 'agent-trial' && r.replay.insight === applied.insight && r.advice === applied.advice,
     ),
   );
+});
+
+test('the wholesale release is immutable after the search improvement', () => {
+  const prefix = turns.slice(0, 671);
+  assert.equal(
+    digest(prefix.map((t) => t.sha).join('\n')),
+    '214345cbf5f5188360648e241c3d9905fabbff5951e9b060deb00613af52faff',
+  );
+  assert.equal(thoughtEvents(prefix).length, 5161);
+});
+test('each new test selection has its paired task, measured score and source, with guidance only on the chosen side', () => {
+  const probes = turns.map((t) => t.record).filter((r) => r.origin === 'agent-probe');
+  const pairs = Map.groupBy(probes, (r) => r.replay.task + ' ' + r.replay.run);
+  assert.equal(pairs.size, 6);
+  for (const pair of pairs.values()) {
+    assert.equal(pair.length, 2);
+    assert.equal(pair[0].input, pair[1].input);
+    assert.notEqual(pair[0].replay.side, pair[1].replay.side);
+    for (const r of pair) {
+      assert.equal(r.replay.answerHash, digest(r.output));
+      assert.equal(r.replay.missed.length, 4 - r.replay.hiddenPassed);
+      assert.equal(r.failed, Number(r.replay.missed.length !== 0));
+      assert.equal(Boolean(r.advice), r.replay.side === 'with');
+      const events = logs.filter((e) => e.turnId === r.id);
+      assert(
+        events.every(
+          (e) =>
+            e.payload.faults_detected === r.replay.hiddenPassed && e.payload.tip_group === r.replay.topic,
+        ),
+      );
+      assert.equal(
+        events.filter((e) => e.payload.type === 'attachment').length,
+        Number(r.replay.side === 'with'),
+      );
+    }
+  }
+});
+
+test('the first 924 turns keep the original inputs and scores after the guided trials', () => {
+  const prefix = turns.slice(0, 924);
+  assert.equal(
+    digest(prefix.map((t) => t.sha).join('\n')),
+    '81c319b86f62e5cbb85dd8d267faba5ae8a5a94fab804bf5aa3be4c40076a852',
+  );
+  assert.equal(thoughtEvents(prefix).length, 7273);
 });

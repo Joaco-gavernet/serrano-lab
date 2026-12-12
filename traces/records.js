@@ -81,7 +81,7 @@ export function tags(r) {
   return r.batch
     ? {
         batch: r.batch,
-        ...(r.origin === 'agent-trial'
+        ...(r.origin === 'agent-trial' || r.origin === 'agent-probe'
           ? {
               experiment: r.replay.experiment,
               trial_task: r.replay.task,
@@ -90,6 +90,13 @@ export function tags(r) {
               hidden_passed: r.replay.hiddenPassed,
               hidden_total: r.replay.hiddenTotal,
               agent_ms: r.replay.agentMs,
+              ...(r.origin === 'agent-probe'
+                ? {
+                    tip_group: r.replay.topic,
+                    faults_detected: r.replay.hiddenPassed,
+                    ...(r.replay.missed.length ? { missed_faults: r.replay.missed.join(',') } : {}),
+                  }
+                : {}),
               ...(r.advice ? { insight: r.replay.insight, guidance: r.advice } : {}),
             }
           : {}),

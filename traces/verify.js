@@ -175,7 +175,7 @@ if (process.argv.includes('--report')) {
       ...new Set(records.map((r) => '[#' + r.pr + '](' + destinations(r, links).feature + ')')),
     ].join(' ');
     const description =
-      first.origin === 'agent-trial'
+      first.origin === 'agent-trial' || first.origin === 'agent-probe'
         ? 'Pair ' +
           first.replay.run +
           ' · ' +
@@ -184,7 +184,7 @@ if (process.argv.includes('--report')) {
           first.replay.hiddenPassed +
           '/' +
           first.replay.hiddenTotal +
-          ' checks'
+          (first.origin === 'agent-probe' ? ' faults found' : ' checks')
         : first.input
             .replace(/^Serrano( Lab)? · /, '')
             .replace(/\s+/g, ' ')

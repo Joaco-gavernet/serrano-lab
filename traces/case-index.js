@@ -59,7 +59,7 @@ export function browserIndex(rows, links) {
     '',
     '[Case index](CASES.md) · [Session index](TRACES.md) · [First 32 browser checks](traces/browser.json)',
     '',
-    'The two releases below include ' +
+    'The releases below include ' +
       recorded.length +
       ' test runs and ' +
       total.length +
@@ -70,10 +70,12 @@ export function browserIndex(rows, links) {
     'Open a Raindrop turn or its matching Thought session. The number in the cell is the turn in that session. Elapsed times include setup. The browsers ran on different hosts, so the times cannot rank browser speed. Each repeat links to its earlier Chromium result.',
   ];
   for (const [batch, name, source] of [
+    ['spelling-06', 'Spelling update', 'corrections'],
     ['wholesale-05', 'Wholesale update', 'wholesale'],
     ['checkout-03', 'Checkout update', 'engines'],
   ]) {
     const results = recorded.filter((r) => r.batch === batch);
+    if (!results.length) continue;
     const groups = Map.groupBy(results, (r) => r.evidence);
     output.push(
       '',
@@ -140,7 +142,9 @@ export function caseIndex(rows, links) {
     '',
     '## Agent handoffs',
     '',
-    'The main Astra session started three product agents and twelve independent trials. The same session resumed the three product agents for later changes. These are summaries of the work. Each Sol trial keeps the public answer.',
+    'The main Astra session started three product agents, twelve sessions that wrote code and ' +
+      rows.filter((r) => r.origin === 'agent-probe').length +
+      ' sessions that chose test inputs. Each trial keeps the public answer. The first three agents also resumed work in their original sessions.',
     '',
     '| Assignment | Start in the main session | Child session | Result in the main session |',
     '| --- | --- | --- | --- |',
@@ -225,9 +229,28 @@ export function caseIndex(rows, links) {
   }
   output.push(
     '',
-    '## Error types in the checkout and wholesale updates',
+    '## Choosing test inputs',
     '',
-    'Use <code>failure_scope</code> with <code>checkout-03</code> or <code>wholesale-05</code>. A single turn can report more than one failed call. A test can pass after it receives a required rejection.',
+    'Each Sol agent proposed five inputs. Its score counts the distinct faults that the inputs exposed in four isolated copies. The [plan and results](traces/probes/README.md) keep the first study separate from any targeted repeats. The [guide](docs/SEARCH.md) records what the original spelling sessions missed.',
+    '',
+    '| Task and pair | Task alone | Task and tip | Change in detections |',
+    '| --- | --- | --- | ---: |',
+  );
+  const probes = rows.filter((r) => r.origin === 'agent-probe');
+  for (const [key, pair] of Map.groupBy(probes, (r) => r.replay.task + ' · ' + r.replay.run)) {
+    const plain = pair.find((r) => r.replay.side === 'without');
+    const guided = pair.find((r) => r.replay.side === 'with');
+    const show = (r) => both(r) + ' · [' + r.replay.hiddenPassed + '/4](' + r.replay.file + ')';
+    const gain = guided.replay.hiddenPassed - plain.replay.hiddenPassed;
+    output.push(
+      '| ' + key + ' | ' + show(plain) + ' | ' + show(guided) + ' | ' + (gain > 0 ? '+' : '') + gain + ' |',
+    );
+  }
+  output.push(
+    '',
+    '## Error types',
+    '',
+    'Use <code>failure_scope</code> starting with the checkout update. One turn can report more than one failed call. A test can pass after a required rejection. A coverage error means the proposed inputs missed at least one known fault.',
     '',
     '| Failure scope | What happened | Turns | Calls with errors | Example |',
     '| --- | --- | ---: | ---: | --- |',
@@ -238,8 +261,10 @@ export function caseIndex(rows, links) {
     environment: 'The browser or test worker stopped',
     expected: 'An error response was required for this test',
     injected: 'A separate test copy contains a known fault',
+    coverage: 'A known fault escaped the proposed tests',
   })) {
     const group = rows.filter((r) => r.failureScope === label);
+    if (!group.length) continue;
     output.push(
       '| ' +
         label +
@@ -301,6 +326,7 @@ export function caseIndex(rows, links) {
   );
   for (const key of Object.keys(features)) {
     const group = rows.filter((r) => r.feature === key);
+    if (!group.length) continue;
     const ops = group.flatMap((r) => r.tools);
     output.push(
       '| ' +

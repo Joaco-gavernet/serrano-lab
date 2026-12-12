@@ -1,5 +1,5 @@
-import assert from 'node:assert/strict';
-import { browserTurn, turn, cmd, edit, check, inspect } from './shopper.js';
+import { addResults } from './rechecks.js';
+import { turn, cmd, edit, check, inspect } from './shopper.js';
 import sample from './wholesale.json' with { type: 'json' };
 import sweep from './pack-checks.json' with { type: 'json' };
 import pilot from './pilot/tasks.json' with { type: 'json' };
@@ -92,49 +92,6 @@ const checks = [
     'An unavailable line prevents additions to an existing cart. Correcting the list gives one pistachio and one cashew pack for 57,100.',
   ],
 ];
-
-function addResults(add, sol, history) {
-  const baseline = new Map();
-  for (const s of history.filter((s) => s.batch === 'checkout-03')) {
-    for (const [i, r] of s.rows.entries())
-      if (r.engine)
-        baseline.set(r.engine + ' ' + r.evidence, {
-          id: s.id + '-turn-' + String(i + 1).padStart(2, '0'),
-          row: r,
-        });
-  }
-  for (const [n, engine] of ['chromium', 'webkit', 'firefox'].entries()) {
-    const rows = sample.filter((t) => t.engine === engine);
-    assert.equal(rows.length, 72);
-    for (const [file, runs] of Map.groupBy(rows, (t) => t.file)) {
-      const suite = file.split('/').at(-1).split('.')[0];
-      const review = runs.map((run) => {
-        const prior = baseline.get(engine + ' ' + run.title);
-        const rule = checks.filter(([prefix]) => run.title.startsWith(prefix));
-        assert.equal(rule.length, prior ? 0 : 1, run.title);
-        const [, feature, caseId, answer] = prior
-          ? ['', 'wholesale-checks', prior.row.caseId, prior.row.output]
-          : rule[0];
-        const r = browserTurn(run, ['', caseId, feature, engine + ' · ' + run.title, answer]);
-        if (prior) {
-          r.phase = 'retest';
-          r.baselineTurn = prior.id;
-        }
-        r.engine = engine;
-        r.testedRevision = wholesaleFeatures['list-links'][1];
-        return r;
-      });
-      if (suite === 'layout') review.sort((a, b) => a.input.localeCompare(b.input, 'en', { numeric: true }));
-      const minute = 392 + n * 0.25;
-      add(
-        'bulk-' + engine + '-' + suite,
-        minute,
-        sol,
-        review.map((r, i) => ({ ...r, minute: minute + i * (suite === 'layout' ? 0.25 : 0.6) })),
-      );
-    }
-  }
-}
 
 export function wholesaleSessions(session, sol, terra, identities, history) {
   const results = [];
@@ -485,7 +442,15 @@ export function wholesaleSessions(session, sol, terra, identities, history) {
       inspect('lib/orders.js', 'Check the saved order inside the transaction before changing inventory.'),
     ),
   ]);
-  addResults(add, sol, history);
+  addResults(add, sol, history, {
+    previous: 'checkout-03',
+    sample,
+    checks,
+    featureName: 'wholesale-checks',
+    revision: wholesaleFeatures['list-links'][1],
+    tag: 'bulk',
+    start: 392,
+  });
   for (const session of results)
     for (const row of session.rows) {
       if (row.tools.some((t) => t.error))
