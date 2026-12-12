@@ -1,0 +1,47 @@
+[
+  {
+    "task": "shipping",
+    "file": "lib/checkout.js",
+    "command": "node --test --test-reporter=tap --test-name-pattern '^ships free at exactly 50,000 pesos after the discount$' test/checkout.test.js",
+    "test": "ships free at exactly 50,000 pesos after the discount",
+    "failure": "Expected free shipping, but shipping cost 3,500 pesos.",
+    "before": {
+      "passed": 0,
+      "failed": 1
+    },
+    "after": {
+      "passed": 1,
+      "failed": 0
+    }
+  },
+  {
+    "task": "search",
+    "file": "public/catalog.js",
+    "command": "node --test --test-reporter=tap --test-name-pattern '^matches all search words across product name and category without accents$' test/catalog.test.js",
+    "test": "matches all search words across product name and category without accents",
+    "failure": "Expected Zumo de limón for limon, but found no products.",
+    "before": {
+      "passed": 0,
+      "failed": 1
+    },
+    "after": {
+      "passed": 1,
+      "failed": 0
+    }
+  },
+  {
+    "task": "retry",
+    "file": "lib/orders.js",
+    "command": "node --test --test-reporter=tap --test-name-pattern '^success and replay persist across restart without charging stock twice$' test/orders.test.js",
+    "test": "success and replay persist across restart without charging stock twice",
+    "failure": "A repeated order raised OUT_OF_STOCK instead of returning its saved receipt.",
+    "before": {
+      "passed": 0,
+      "failed": 1
+    },
+    "after": {
+      "passed": 1,
+      "failed": 0
+    }
+  }
+]
