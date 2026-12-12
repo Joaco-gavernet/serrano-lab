@@ -60,7 +60,7 @@ function runCase(regression) {
   const { task, file, testFile, test, source, mutant, failure } = regression;
   const directory = mkdtempSync(join(tmpdir(), 'serrano-regression-'));
   try {
-    for (const entry of ['package.json', file, testFile]) {
+    for (const entry of ['package.json', 'public/terms.js', file, testFile]) {
       cpSync(join(root, entry), join(directory, entry));
     }
     const target = join(directory, file);
