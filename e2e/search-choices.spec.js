@@ -45,7 +45,10 @@ test('choices keep a half kilo, hide unavailable weights and preserve a price li
   await expect(page.locator('#active-filters')).toContainText('500 g');
   await expect(page.locator('#active-filters')).toContainText('6.000');
   await page.goBack();
+  await expect(q).toHaveValue('granloas 500 g');
+  await expect(options).toHaveCount(1);
   await page.reload();
+  await expect(q).toHaveValue('granloas 500 g');
   await expect(options).toHaveCount(1);
   for (const invalid of ['granoals 50 g', 'pwoer', 'G06', 'cranola golden 500 g 1 kg', 'granloas 750 g']) {
     await q.fill(invalid);

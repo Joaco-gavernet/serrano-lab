@@ -1,0 +1,78 @@
+{
+  "engine": "firefox",
+  "revision": "90f6e5998325f9d1d336c29568ccfc40257b3145",
+  "summary": {
+    "immediate": 1,
+    "confirmed": 0
+  },
+  "table": [
+    {
+      "mode": "immediate",
+      "urlBeforeReload": "?q=granloas+500+g&peso=500+g&hasta=6000",
+      "urlAfterReload": "?q=Granola+Golden+500+g&peso=500+g&hasta=6000",
+      "query": "Granola Golden 500 g",
+      "choices": 0,
+      "items": [
+        "G05"
+      ]
+    },
+    {
+      "mode": "confirmed",
+      "urlBeforeReload": "?q=granloas+500+g&peso=500+g&hasta=6000",
+      "urlAfterReload": "?q=granloas+500+g&peso=500+g&hasta=6000",
+      "query": "granloas 500 g",
+      "choices": 1,
+      "items": []
+    },
+    {
+      "mode": "immediate",
+      "urlBeforeReload": "?q=granloas+500+g&peso=500+g&hasta=6000",
+      "urlAfterReload": "?q=granloas+500+g&peso=500+g&hasta=6000",
+      "query": "granloas 500 g",
+      "choices": 1,
+      "items": []
+    }
+  ],
+  "order": [
+    0,
+    1,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1,
+    2,
+    1
+  ]
+}
