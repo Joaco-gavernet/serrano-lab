@@ -1,0 +1,67 @@
+import { test, expect, start, add, chooseDelivery } from './shop.js';
+
+test('the minimum suggestion stays optional and can be removed', async ({ page }) => {
+  await start(page);
+  await add(page, 'G05');
+  await page.locator('#basket').click();
+  await expect(page.locator('#suggest-pack')).toContainText('Granola Golden');
+  await expect(page.locator('#suggest-pack')).toContainText('5.300');
+  await expect(page.locator('#count')).toHaveText('1');
+  await page.locator('#suggest-pack button').press('Enter');
+  await expect(page.locator('#submit')).toContainText('10.600');
+  await expect(page.locator('#suggest-pack')).toBeHidden();
+  await expect(page.locator('#lines [data-sku=G05][data-delta="-1"]')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#suggest-pack')).toBeVisible();
+  await expect(page.locator('#count')).toHaveText('1');
+});
+test('a bar makes delivery free and lowers the bill by 2050 pesos', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await start(page);
+  await add(page, 'PIS');
+  await add(page, 'G10');
+  await page.locator('#basket').click();
+  await expect(page.locator('#submit')).toContainText('48.900');
+  await expect(page.locator('#suggest-pack')).toBeHidden();
+  await chooseDelivery(page);
+  await expect(page.locator('#submit')).toContainText('52.400');
+  await expect(page.locator('#suggest-pack')).toContainText('Barra Power');
+  await expect(page.locator('#suggest-pack')).toContainText('2.050');
+  expect(await page.locator('#cart').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBeTruthy();
+  await page.locator('#suggest-pack button').click();
+  await expect(page.locator('#submit')).toContainText('50.350');
+  await expect(page.locator('#delivery-fee')).toHaveText('Gratis');
+  await expect(page.locator('#suggest-pack')).toBeHidden();
+  await page.locator('#submit').click();
+  await expect(page.locator('#confirmation')).toContainText('50.350');
+});
+test('adding and removing a coupon recalculates net shipping savings', async ({ page }) => {
+  await start(page);
+  await add(page, 'PIS');
+  await add(page, 'HTU');
+  await page.locator('#basket').click();
+  await chooseDelivery(page);
+  await expect(page.locator('#submit')).toContainText('55.300');
+  await expect(page.locator('#suggest-pack')).toBeHidden();
+  await page.locator('#offer summary').click();
+  await page.locator('#coupon').fill('MAYOR10');
+  await page.locator('#apply-coupon').click();
+  await expect(page.locator('#submit')).toContainText('53.270');
+  await expect(page.locator('#suggest-pack')).toContainText('2.195');
+  await page.locator('#offer summary').click();
+  await page.locator('#apply-coupon').click();
+  await expect(page.locator('#submit')).toContainText('55.300');
+  await expect(page.locator('#suggest-pack')).toBeHidden();
+  await expect(page.locator('#count')).toHaveText('2');
+});
+test('the shop never offers an extra pack that would raise a valid total', async ({ page }) => {
+  await start(page);
+  await add(page, 'CAJ');
+  await page.locator('#basket').click();
+  await chooseDelivery(page);
+  await expect(page.locator('#submit')).toContainText('21.700');
+  await expect(page.locator('#suggest-pack')).toBeHidden();
+  await page.locator('#submit').click();
+  await expect(page.locator('#confirmation')).toContainText('21.700');
+  await expect(page.locator('#confirmation')).not.toContainText('Barra');
+});

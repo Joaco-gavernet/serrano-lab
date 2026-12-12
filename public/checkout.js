@@ -1,6 +1,12 @@
 import { $, api, icon, label, pack, pesos, photo, rememberFocus, stepper, toast, openDialog } from './ui.js';
 import { lines } from './cart-state.js';
-import { MINIMUM_SUBTOTAL, SHIPPING_COST, FREE_SHIPPING_SUBTOTAL, discountFor } from './terms.js';
+import {
+  MINIMUM_SUBTOTAL,
+  SHIPPING_COST,
+  FREE_SHIPPING_SUBTOTAL,
+  suggestPack,
+  discountFor,
+} from './terms.js';
 
 const form = $('checkout');
 const cart = $('cart');
@@ -8,7 +14,8 @@ const submit = $('submit');
 const row = (title, amount) => `<div><span>${title}</span><b>${amount}</b></div>`;
 const connection = 'Se perdió la conexión. Volvé a intentar.';
 
-export function createCheckout(basket, product, load) {
+export function createCheckout(basket, catalog, load) {
+  const product = (sku) => catalog().find((item) => item.sku === sku);
   let revision = 0;
   let quoted;
   let busy = false;
@@ -32,6 +39,7 @@ export function createCheckout(basket, product, load) {
     form.hidden = hidden;
     $('lines').hidden = hidden;
     $('progress').hidden = hidden;
+    if (hidden) $('suggest-pack').hidden = true;
     submit.hidden = hidden;
     submit.nextElementSibling.hidden = hidden;
   };
@@ -50,6 +58,37 @@ export function createCheckout(basket, product, load) {
       <progress aria-label="${under ? 'Compra mínima' : 'Envío gratis'}" value="${Math.min(paid, target)}" max="${target}"></progress>`;
     $('delivery-fee').textContent =
       subtotal - discount >= FREE_SHIPPING_SUBTOTAL ? 'Gratis' : pesos(SHIPPING_COST);
+  }
+  function offerPack() {
+    const suggestion = suggestPack(catalog(), basket.cart, delivery(), coupon);
+    const box = $('suggest-pack');
+    box.hidden = !suggestion;
+    if (!suggestion) return;
+    const p = product(suggestion.sku);
+    const benefit = suggestion.saving
+      ? 'Ahorrá ' + pesos(suggestion.saving) + ' en total con envío gratis'
+      : 'Llegá al mínimo con una unidad más';
+    box.innerHTML =
+      photo(p) +
+      '<div><strong>' +
+      benefit +
+      '</strong><span>' +
+      label(p) +
+      ' · ' +
+      pesos(p.price) +
+      '</span></div>' +
+      '<button class="outline" type="button" aria-label="Agregar ' +
+      label(p) +
+      '">Agregar</button>';
+    box.querySelector('button').onclick = async (e) => {
+      if (busy) return;
+      e.currentTarget.disabled = true;
+      if (await basket.change([{ sku: p.sku, quantity: 1 }])) {
+        $('lines')
+          .querySelector('[data-sku="' + p.sku + '"][data-delta="-1"]')
+          ?.focus();
+      }
+    };
   }
   function summary({ subtotal, discount, shipping, total }) {
     return (
@@ -90,6 +129,7 @@ export function createCheckout(basket, product, load) {
     const subtotal = totalOf(order.items);
     const discount = discountFor(subtotal, coupon);
     progress(subtotal, discount);
+    offerPack();
     $('summary').innerHTML =
       row('Subtotal', pesos(subtotal)) + (discount ? row('Descuento del 10%', '−' + pesos(discount)) : '');
     if (subtotal < MINIMUM_SUBTOTAL) {
@@ -181,6 +221,7 @@ export function createCheckout(basket, product, load) {
     $('cart-empty').hidden = true;
     $('fields').disabled = false;
     $('lines').inert = false;
+    $('suggest-pack').inert = false;
     ++revision;
     errorText('');
     if (basket.pending) {
@@ -283,6 +324,7 @@ export function createCheckout(basket, product, load) {
     busy = true;
     ++revision;
     $('lines').inert = true;
+    $('suggest-pack').inert = true;
     $('fields').disabled = true;
     $('close').disabled = true;
     cart.setAttribute('closedby', 'none');

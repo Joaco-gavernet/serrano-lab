@@ -781,6 +781,11 @@ h1 em {
   height: 40px;
   stroke-width: 1.2;
 }
+#suggest-query {
+  max-width: 100%;
+  white-space: normal;
+  padding-block: 12px;
+}
 .empty p {
   max-width: 420px;
   overflow-wrap: anywhere;

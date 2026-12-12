@@ -24,7 +24,7 @@ let savedOnly = false;
 let detailSku = null;
 const product = (sku) => products.find((p) => p.sku === sku);
 const basket = createBasket(change, toast);
-const checkout = createCheckout(basket, product, load);
+const checkout = createCheckout(basket, () => products, load);
 const openQuick = quickOrder(() => products, basket, checkout.open);
 const query = $('query');
 const grid = $('grid');

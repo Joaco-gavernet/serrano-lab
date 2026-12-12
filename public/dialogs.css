@@ -465,6 +465,49 @@ details[open] summary::after {
 #progress progress::-moz-progress-bar {
   background: #477b43;
 }
+#suggest-pack {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  color: var(--ink);
+  background: #eff4e7;
+  border: 1px solid #e1e9d4;
+  border-radius: 14px;
+  margin-block: 15px 4px;
+  font-size: 0.875rem;
+  line-height: 1.34;
+}
+#suggest-pack img {
+  width: 48px;
+  height: 48px;
+  border-radius: 9px;
+}
+#suggest-pack div {
+  flex: 1;
+}
+#suggest-pack span {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.81rem;
+  color: #50634f;
+}
+#suggest-pack button {
+  background: var(--paper);
+  font-size: 0.86rem;
+  padding-inline: 13px;
+}
+#suggest-pack button:hover {
+  border-color: var(--ink);
+}
+@media (max-width: 419px) {
+  #suggest-pack img {
+    display: none;
+  }
+  #suggest-pack {
+    gap: 8px;
+  }
+}
 .line {
   padding: 16px 0;
   border-bottom: 1px solid var(--border);
