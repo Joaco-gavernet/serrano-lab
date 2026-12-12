@@ -1,6 +1,8 @@
 import { test, expect, start, add, chooseDelivery } from './shop.js';
 import AxeBuilder from '@axe-core/playwright';
-for (const w of [320, 375, 390, 430, 640, 768, 840, 1024, 1061, 1280, 1440, 1920]) {
+for (const w of [
+  320, 375, 390, 430, 640, 641, 740, 741, 768, 840, 1024, 1060, 1061, 1210, 1211, 1280, 1440, 1920,
+]) {
   test('no horizontal overflow or clipped cart button at ' + w + 'px', async ({ page }) => {
     await page.setViewportSize({ width: w, height: w < 900 ? 800 : 950 });
     await start(page);

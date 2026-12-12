@@ -40,9 +40,11 @@ function validItems(items, products) {
   );
 }
 
+const validId = (value) =>
+  typeof value === 'string' &&
+  /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(value);
 function validReceipt(last, products) {
-  if (typeof last?.id !== 'string' || !/^[a-f0-9-]{36}$/.test(last.id) || !validItems(last.items, products))
-    return false;
+  if (!validId(last?.id) || !validItems(last.items, products)) return false;
   if (!['pickup', 'ship'].includes(last.delivery)) return false;
   const amounts = [
     last.subtotal,
@@ -77,7 +79,7 @@ export function createBasket(onChange, onWarning) {
     const { pending, last } = state;
     purchase = { cart: cleanCart(state.cart, products) };
     if (
-      typeof pending?.key === 'string' &&
+      validId(pending?.key) &&
       validItems(pending.body?.items, products) &&
       ['pickup', 'ship'].includes(pending.body.delivery) &&
       Number.isSafeInteger(pending.body.expectedTotal) &&
@@ -111,6 +113,9 @@ export function createBasket(onChange, onWarning) {
     }
   });
   return {
+    get persistent() {
+      return local;
+    },
     get cart() {
       return purchase.cart;
     },

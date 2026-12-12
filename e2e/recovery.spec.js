@@ -2,7 +2,14 @@ import { test, expect, start, add, chooseDelivery } from './shop.js';
 test('two tabs share cart changes without overwriting each other', async ({ page, context }) => {
   const other = await context.newPage();
   await Promise.all([start(page), start(other)]);
-  await Promise.all([add(page, 'PIS'), add(other, 'ANP')]);
+  // Firefox shares one physical pointer between pages. Dispatch both native
+  // button activations concurrently so the test exercises the cart lock.
+  const controls = [page.locator('article [data-sku=PIS]'), other.locator('article [data-sku=ANP]')];
+  for (const control of controls) {
+    await expect(control).toBeVisible();
+    await expect(control).toBeEnabled();
+  }
+  await Promise.all(controls.map((control) => control.evaluate((button) => button.click())));
   for (const tab of [page, other]) {
     await expect(tab.locator('#count')).toHaveText('2');
     await tab.locator('#basket').click();

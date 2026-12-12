@@ -217,6 +217,7 @@ export function createCheckout(basket, catalog, load) {
     const restore = rememberFocus($('lines'));
     const items = lines(basket.cart);
     const empty = !items.length;
+    $('session-warning').hidden = basket.persistent;
     $('save-list').hidden = !!basket.pending || (empty && !basket.last);
     $('confirmation').replaceChildren();
     $('cart-empty').hidden = true;
@@ -320,6 +321,7 @@ export function createCheckout(basket, catalog, load) {
         return;
       }
     }
+    const previousReceipt = basket.last?.id;
     busy = true;
     ++revision;
     $('lines').inert = true;
@@ -347,7 +349,14 @@ export function createCheckout(basket, catalog, load) {
     } catch (err) {
       if (err.code === 'OUT_OF_STOCK' || err.code === 'PRICE_CHANGED') await load();
       finish();
-      if (!basket.pending) errorText(typeof err.code === 'string' ? err.message : connection);
+      if (
+        err.code === 'STALE_ORDER' &&
+        basket.last &&
+        basket.last.id !== previousReceipt &&
+        !Object.keys(basket.cart).length
+      ) {
+        $('order-note').textContent = 'El pedido se confirmó en otra pestaña. Este es el último comprobante.';
+      } else if (!basket.pending) errorText(typeof err.code === 'string' ? err.message : connection);
     }
     function finish() {
       busy = false;

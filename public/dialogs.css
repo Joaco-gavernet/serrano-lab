@@ -427,6 +427,7 @@ details[open] summary::after {
   padding: 0 28px;
   scroll-padding: 13px;
 }
+#session-warning,
 #order-note:not(:empty) {
   padding: 12px;
   background: #f7f0d9;
@@ -779,6 +780,9 @@ details[open] summary::after {
   .detail-copy .sizes {
     margin: 10px 0;
   }
+  #pack-saving {
+    margin-top: 0;
+  }
   .detail-copy .price {
     margin: 12px 0 0;
     font-size: 1.45rem;
@@ -846,5 +850,41 @@ details[open] summary::after {
   }
   .sizes label {
     padding: 0 11px;
+  }
+}
+
+@media (max-width: 480px) and (max-height: 760px) {
+  .detail-photo {
+    height: 23dvh;
+  }
+  .detail-photo img {
+    max-height: 23dvh;
+  }
+  .detail-copy {
+    padding-top: 12px;
+  }
+  .detail-copy h2 {
+    margin: 6px 0 9px;
+  }
+  .detail-copy p {
+    line-height: 1.4;
+  }
+  .detail-bottom {
+    margin: 10px 0;
+  }
+}
+
+@media (max-width: 480px) and (max-height: 620px) {
+  .detail-photo {
+    height: 18dvh;
+  }
+  .detail-photo img {
+    max-height: 18dvh;
+  }
+  .detail-copy {
+    padding-inline: 16px;
+  }
+  .detail-copy h2 {
+    font-size: 1.6rem;
   }
 }
