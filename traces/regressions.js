@@ -37,6 +37,46 @@ const cases = [
     diagnostic: /OUT_OF_STOCK/,
     failure: 'A repeated order raised OUT_OF_STOCK instead of returning its saved receipt.',
   },
+  {
+    task: 'line-order',
+    file: 'lib/orders.js',
+    testFile: 'test/orders.test.js',
+    test: 'reordered cart replays after restart and changed order details conflict',
+    source: 'const payload = orderPayload(body);',
+    mutant: 'const payload = JSON.stringify(canonical(body));',
+    diagnostic: /IDEMPOTENCY_CONFLICT/,
+    failure: 'A retry with the same lines in reverse order conflicted with the stored order.',
+  },
+  {
+    task: 'unit-price',
+    file: 'public/catalog.js',
+    testFile: 'test/products.test.js',
+    test: 'calculates package prices per kilogram',
+    source: 'return product.price / kilograms;',
+    mutant: 'return product.price;',
+    diagnostic: /5300 !== 10600/,
+    failure: 'The 500 g pack displayed 5,300 pesos per kg instead of 10,600.',
+  },
+  {
+    task: 'import-stock',
+    file: 'public/quick-order.js',
+    testFile: 'test/quick-order.test.js',
+    test: 'rejects a duplicate that exceeds stock when added to the existing cart',
+    source: 'product.stock - inCart - added',
+    mutant: 'product.stock - added',
+    diagnostic: /quantity: 4/,
+    failure: 'The list added four packs to a cart that already held 15 of the 18 available.',
+  },
+  {
+    task: 'cart-identity',
+    file: 'public/cart-state.js',
+    testFile: 'test/cart-state.test.js',
+    test: 'the same products always have the same checkout order',
+    source: '.sort()',
+    mutant: '',
+    diagnostic: /sku: 'C'/,
+    failure: 'The same products in different click orders produced different checkout requests.',
+  },
 ];
 
 function runTest(directory, args, { task, test, diagnostic }, mutated) {
@@ -60,7 +100,14 @@ function runCase(regression) {
   const { task, file, testFile, test, source, mutant, failure } = regression;
   const directory = mkdtempSync(join(tmpdir(), 'serrano-regression-'));
   try {
-    for (const entry of ['package.json', 'public/terms.js', file, testFile]) {
+    for (const entry of [
+      'package.json',
+      'public/terms.js',
+      'lib/checkout.js',
+      'lib/products.js',
+      file,
+      testFile,
+    ]) {
       cpSync(join(root, entry), join(directory, entry));
     }
     const target = join(directory, file);

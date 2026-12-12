@@ -43,5 +43,65 @@
       "passed": 1,
       "failed": 0
     }
+  },
+  {
+    "task": "line-order",
+    "file": "lib/orders.js",
+    "command": "node --test --test-reporter=tap --test-name-pattern '^reordered cart replays after restart and changed order details conflict$' test/orders.test.js",
+    "test": "reordered cart replays after restart and changed order details conflict",
+    "failure": "A retry with the same lines in reverse order conflicted with the stored order.",
+    "before": {
+      "passed": 0,
+      "failed": 1
+    },
+    "after": {
+      "passed": 1,
+      "failed": 0
+    }
+  },
+  {
+    "task": "unit-price",
+    "file": "public/catalog.js",
+    "command": "node --test --test-reporter=tap --test-name-pattern '^calculates package prices per kilogram$' test/products.test.js",
+    "test": "calculates package prices per kilogram",
+    "failure": "The 500 g pack displayed 5,300 pesos per kg instead of 10,600.",
+    "before": {
+      "passed": 0,
+      "failed": 1
+    },
+    "after": {
+      "passed": 1,
+      "failed": 0
+    }
+  },
+  {
+    "task": "import-stock",
+    "file": "public/quick-order.js",
+    "command": "node --test --test-reporter=tap --test-name-pattern '^rejects a duplicate that exceeds stock when added to the existing cart$' test/quick-order.test.js",
+    "test": "rejects a duplicate that exceeds stock when added to the existing cart",
+    "failure": "The list added four packs to a cart that already held 15 of the 18 available.",
+    "before": {
+      "passed": 0,
+      "failed": 1
+    },
+    "after": {
+      "passed": 1,
+      "failed": 0
+    }
+  },
+  {
+    "task": "cart-identity",
+    "file": "public/cart-state.js",
+    "command": "node --test --test-reporter=tap --test-name-pattern '^the same products always have the same checkout order$' test/cart-state.test.js",
+    "test": "the same products always have the same checkout order",
+    "failure": "The same products in different click orders produced different checkout requests.",
+    "before": {
+      "passed": 0,
+      "failed": 1
+    },
+    "after": {
+      "passed": 1,
+      "failed": 0
+    }
   }
 ]
