@@ -467,7 +467,7 @@ details[open] summary::after {
 #progress progress::-moz-progress-bar {
   background: #477b43;
 }
-#suggest-pack {
+#offers aside {
   display: flex;
   gap: 12px;
   align-items: center;
@@ -480,33 +480,38 @@ details[open] summary::after {
   font-size: 0.875rem;
   line-height: 1.34;
 }
-#suggest-pack img {
+#offers aside img {
   width: 48px;
   height: 48px;
   border-radius: 9px;
 }
-#suggest-pack div {
+#offers aside .pack-pair {
+  white-space: nowrap;
+}
+#offers aside div {
+  text-wrap: balance;
   flex: 1;
 }
-#suggest-pack span {
+#offers aside div > span {
+  text-wrap: pretty;
   display: block;
   margin-top: 4px;
   font-size: 0.81rem;
   color: #50634f;
 }
-#suggest-pack button {
+#offers aside button {
   background: var(--paper);
   font-size: 0.86rem;
   padding-inline: 13px;
 }
-#suggest-pack button:hover {
+#offers aside button:hover {
   border-color: var(--ink);
 }
 @media (max-width: 419px) {
-  #suggest-pack img {
+  #offers aside img {
     display: none;
   }
-  #suggest-pack {
+  #offers aside {
     gap: 8px;
   }
 }

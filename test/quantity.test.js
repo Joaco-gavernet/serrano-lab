@@ -88,3 +88,39 @@ test('refuses missing, invalid, out-of-stock and pending edits', async () => {
   assert.equal(locked.warnings.length, 1);
   assert.equal(locked.changes.length, 1);
 });
+
+test('a stale offer cannot change a different line or undo a later order', async () => {
+  const { make } = setup({ cart: { A: 2, B: 1 } });
+  const first = make(),
+    second = make();
+  const old = [
+    { sku: 'A', quantity: 2 },
+    { sku: 'B', quantity: 1 },
+  ];
+  const swap = [
+    { sku: 'A', quantity: -2 },
+    { sku: 'B', quantity: 1 },
+  ];
+  assert.equal(await first.basket.setQuantity('B', 1, 2), true);
+  assert.equal(await second.basket.change(swap, old), false);
+  assert.deepEqual(second.basket.cart, { A: 2, B: 2 });
+  assert.equal(
+    await second.basket.change(swap, [
+      { sku: 'A', quantity: 2 },
+      { sku: 'B', quantity: 2 },
+    ]),
+    true,
+  );
+  assert.equal(await first.basket.setQuantity('B', 3, 1), true);
+  assert.equal(
+    await second.basket.change(
+      [
+        { sku: 'A', quantity: 2 },
+        { sku: 'B', quantity: -1 },
+      ],
+      [{ sku: 'B', quantity: 3 }],
+    ),
+    false,
+  );
+  assert.deepEqual(second.basket.cart, { B: 1 });
+});

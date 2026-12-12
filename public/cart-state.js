@@ -145,10 +145,15 @@ export function createBasket(onChange, onWarning) {
         save(favoritesKey);
       });
     },
-    change(items) {
+    change(items, expected) {
       return locked(() => {
         if (purchase.pending) {
           onWarning('Revisá la confirmación del pedido antes de hacer cambios.');
+          return false;
+        }
+        if (expected && JSON.stringify(expected) !== JSON.stringify(lines(purchase.cart))) {
+          onWarning('El pedido cambió. Revisá las cantidades antes de aplicar el cambio.');
+          onChange();
           return false;
         }
         const next = addItems(purchase.cart, items, products);

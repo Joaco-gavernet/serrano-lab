@@ -1,0 +1,42 @@
+[
+  {
+    "delivery": "pickup",
+    "coupon": null,
+    "carts": 3696,
+    "quotes": 23848,
+    "swaps": 2772,
+    "partial": 0,
+    "withheld": 0,
+    "extras": 0
+  },
+  {
+    "delivery": "pickup",
+    "coupon": "MAYOR10",
+    "carts": 3696,
+    "quotes": 23848,
+    "swaps": 2772,
+    "partial": 0,
+    "withheld": 0,
+    "extras": 0
+  },
+  {
+    "delivery": "ship",
+    "coupon": null,
+    "carts": 3696,
+    "quotes": 23862,
+    "swaps": 2770,
+    "partial": 11,
+    "withheld": 2,
+    "extras": 14
+  },
+  {
+    "delivery": "ship",
+    "coupon": "MAYOR10",
+    "carts": 3696,
+    "quotes": 23860,
+    "swaps": 2769,
+    "partial": 15,
+    "withheld": 3,
+    "extras": 12
+  }
+]
