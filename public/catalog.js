@@ -6,17 +6,23 @@ const packageSize = /\b(\d+)\s*(kg|g)\b/;
 const queryWeight =
   /(?<![\p{L}\p{N}])(?:(?:x|por)\s*)?(-?\d+(?:[.,]\d+|\s*\/\s*\d+)?)[\s\p{Pd}]*(k(?:gs?|ilos?)?|g(?:rs?|ramos?)?)\b/gu;
 
+const variants = new Map([
+  ['nuez', ['nueces']],
+  ['almendra', ['almendras']],
+  ['pistacho', ['pistachos']],
+  ['granola', ['granolas']],
+  ['barra', ['barras']],
+  ['castana', ['castanas']],
+  ['caju', ['cashew', 'cashews']],
+]);
+const canonical = new Map();
+for (const [term, aliases] of variants) {
+  for (const alias of aliases) canonical.set(alias, term);
+}
+
 function searchWords(text) {
-  return (
-    text
-      .replace(/\p{Pd}/gu, ' ')
-      .replace(/\bnueces\b/g, 'nuez')
-      .replace(/\b(almendra|pistacho|granola|barra)s\b/g, '$1')
-      .replace(/\bcastanas?\b/g, 'castana')
-      .replace(/\bcashews?\b/g, 'caju')
-      .replace(/\b(\d+)\s*(kg|g)\b/g, '$1$2')
-      .match(/[\p{L}\p{N}]+/gu) ?? []
-  );
+  const words = text.replace(/\b(\d+)\s*(kg|g)\b/g, '$1$2').match(/[\p{L}\p{N}]+/gu) ?? [];
+  return words.map((word) => canonical.get(word) ?? word);
 }
 
 export function pricePerKg(product) {
@@ -82,13 +88,11 @@ export function suggestSearch(products, query) {
   for (const product of products) {
     const { name } = product;
     if (name === suggestion || !matchesWeight(product, grams)) continue;
-    const spelling = normalizeSearch(name);
-    const terms = searchWords(spelling);
+    const terms = searchWords(normalizeSearch(name));
     const unmatched = words.filter((word) => !terms.includes(word));
     if (unmatched.length !== 1 || unmatched[0].length < 4) continue;
-    // A typo in "castañas" prevents the usual plural normalization. Compare
-    // the original spelling too, so one swap still counts as one edit.
-    const candidates = [...terms, ...spelling.split(/\s+/u)];
+    // A typo can prevent a known plural or synonym from matching its canonical form.
+    const candidates = terms.flatMap((term) => [term, ...(variants.get(term) ?? [])]);
     if (!candidates.some((term) => term.length >= 4 && isOneEdit(unmatched[0], term))) continue;
     if (suggestion !== null) return null;
     suggestion = name;

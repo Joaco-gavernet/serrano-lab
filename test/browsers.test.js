@@ -3,11 +3,14 @@ import assert from 'node:assert/strict';
 import corrections from '../traces/corrections.json' with { type: 'json' };
 import wholesale from '../traces/wholesale.json' with { type: 'json' };
 import checkout from '../traces/engines.json' with { type: 'json' };
+import focus from '../traces/focus.json' with { type: 'json' };
 
 const sequence = (row) => row.requests.map(({ route, status, code }) => ({ route, status, code }));
+const discovery = corrections.filter((r) => focus.some((t) => t.file === r.file));
 for (const [name, runs, previous, added, requests, assertions] of [
   ['Wholesale', wholesale, checkout, 13, 148, 595],
   ['Spelling', corrections, wholesale, 3, 149, 644],
+  ['Plural search', focus, discovery, 1, 4, 111],
 ]) {
   const suite = Map.groupBy(runs, (r) => r.title);
   test(name + ' has the same outcomes across three browsers', () => {

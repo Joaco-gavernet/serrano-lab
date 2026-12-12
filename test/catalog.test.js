@@ -192,3 +192,59 @@ test('adjacent letter swaps in long catalog words keep the original pack in all 
   assert.equal(cases, 269);
   assert.deepEqual(missed, []);
 });
+
+test('two independent guided examples recover only the requested Golden kilo', () => {
+  for (const query of ['granloas golden 1 kg', 'granoals golden 1 kg']) {
+    assert.deepEqual(selectProducts(demoProducts, { query }), []);
+    assert.equal(suggestSearch(demoProducts, query), 'Granola Golden 1 kg', query);
+  }
+  for (const query of [
+    'pwoer',
+    'Granloa 500 g',
+    'granloas 500 g',
+    'granloas golden 50 g',
+    'granloas goldenn 1 kg',
+    'granoals golden 500 g 1 kg',
+    'granloas G10',
+    'granoals golden 0 g',
+  ]) {
+    assert.equal(suggestSearch(demoProducts, query), null, query);
+  }
+  assert.equal(suggestSearch(demoProducts, 'pwoer 50 g'), 'Barra Power 50 g');
+});
+
+test('one swap in each supported plural or cashew alias preserves the requested listing', () => {
+  const variants = {
+    Pistacho: ['pistachos'],
+    Almendra: ['almendras'],
+    Nuez: ['nueces'],
+    Granola: ['granolas'],
+    Barra: ['barras'],
+    Castañas: ['castanas'],
+    cajú: ['cashew', 'cashews'],
+  };
+  const missed = [];
+  let cases = 0;
+  for (const { sku, name, unit } of demoProducts) {
+    for (const [word, aliases] of Object.entries(variants)) {
+      if (!name.split(' ').includes(word)) continue;
+      for (const alias of aliases) {
+        const search = (spelling) => name.replace(word, spelling) + ' ' + unit.split(' · ').at(-1);
+        assert.deepEqual(
+          selectProducts(demoProducts, { query: search(alias) }).map((p) => p.sku),
+          [sku],
+        );
+        for (let i = 0; i < alias.length - 1; i++) {
+          if (alias[i] === alias[i + 1]) continue;
+          const query = search(alias.slice(0, i) + alias[i + 1] + alias[i] + alias.slice(i + 2));
+          const corrected = suggestSearch(demoProducts, query);
+          const matches = selectProducts(demoProducts, { query: corrected ?? query });
+          if (matches.length !== 1 || matches[0].sku !== sku) missed.push(query);
+          cases++;
+        }
+      }
+    }
+  }
+  assert.equal(cases, 93);
+  assert.deepEqual(missed, [], missed.length + ' missed out of ' + cases);
+});

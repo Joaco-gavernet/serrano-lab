@@ -16,3 +16,9 @@ A search for `castañas` normally becomes `castana` for comparison. A typo in th
 ## Guidance for test authors
 
 Test adjacent letter swaps inside a plural word that search converts to singular. Include a requested pack and a spelling shared by two products. Expect no suggestion for an ambiguous name.
+
+## What the next four sessions found
+
+The two guided replies tried `granloas golden 1 kg` and `granoals golden 1 kg`. The old shop offered no correction for either input. A test of 93 adjacent swaps in known plural forms and cashew aliases found 77 misses. The shop now recovers the correct pack in all 93 cases and the original 269 cases. It still offers no single correction for `pwoer` or `granloas 500 g`. Each search can refer to two items.
+
+The new examples exposed a separate problem. All four sessions still missed the original test fault in `castañas`. Their original scores remain unchanged.

@@ -73,3 +73,29 @@ test('an adjacent typo can recover an exact 50 g bar and never a 500 g pack', as
   await expect(page.locator('#profile')).toContainText('50 g');
   await expect(page.locator('#detail-buy')).toContainText('1.450');
 });
+
+test('two guided plural searches recover the kilo without guessing the ambiguous size', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 812 });
+  await start(page);
+  const q = page.locator('#query');
+  const choice = page.locator('#suggest-query');
+  for (const query of ['pwoer', 'granloas 500 g', 'granoals golden 50 g']) {
+    await q.fill(query);
+    await expect(page.locator('#empty-body')).toContainText(query);
+    await expect(choice).toBeHidden();
+    await expect(page.locator('article')).toHaveCount(0);
+  }
+  for (const query of ['granloas golden 1 kg', 'granoals golden 1 kg']) {
+    await q.fill(query);
+    await expect(choice).toHaveText('¿Buscabas Granola Golden 1 kg?');
+    await expect(q).toHaveValue(query);
+    await expect(page.locator('article')).toHaveCount(0);
+    await choice.press('Enter');
+    await expect(page.locator('article')).toHaveAttribute('data-product', 'G10');
+    await expect(page.locator('[data-detail=G10]')).toBeFocused();
+  }
+  await add(page, 'G10');
+  await page.locator('#basket').click();
+  await expect(page.locator('#lines')).toContainText('1 kg');
+  await expect(page.locator('#submit')).toContainText('10.000');
+});
