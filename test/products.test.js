@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { products } from '../lib/products.js';
-import { selectProducts } from '../public/catalog.js';
+import { selectProducts, pricePerKg } from '../public/catalog.js';
 
 test('demo products have unique SKUs, positive prices, stock counts, and source links', () => {
   assert.equal(new Set(products.map(({ sku }) => sku)).size, products.length);
@@ -60,4 +60,62 @@ test('availability excludes a matching product with zero stock', () => {
 
 test('search returns an empty array when no demo product matches', () => {
   assert.deepEqual(selectProducts(products, { query: 'cafe molido' }), []);
+});
+
+test('searches by exact SKU and applies the existing filters', () => {
+  assert.deepEqual(
+    selectProducts(products, { query: '  g05 ' }).map(({ sku }) => sku),
+    ['G05'],
+  );
+  assert.deepEqual(selectProducts(products, { query: 'g0' }), []);
+  assert.deepEqual(selectProducts(products, { query: 'ada', available: true }), []);
+  assert.deepEqual(selectProducts(products, { query: 'g05', category: 'Desecados' }), []);
+});
+
+test('searches package sizes with spaces or hyphens', () => {
+  for (const query of ['golden 500g', 'golden 500 g', 'golden-500-G']) {
+    assert.deepEqual(
+      selectProducts(products, { query }).map(({ sku }) => sku),
+      ['G05'],
+    );
+  }
+  assert.deepEqual(
+    selectProducts(products, { query: 'golden 1 kg' }).map(({ sku }) => sku),
+    ['G10'],
+  );
+  assert.deepEqual(
+    selectProducts(products, { query: '50g' }).map(({ sku }) => sku),
+    ['BPO'],
+  );
+});
+
+test('searches Spanish plurals and cashew names', () => {
+  const cases = [
+    ['nueces chandler', ['NXL']],
+    ['almendras non-pareil', ['ANP']],
+    ['castaña de cajú', ['CAJ']],
+    ['CASHEW', ['CAJ']],
+    ['pistachos', ['PIS']],
+  ];
+
+  for (const [query, expected] of cases) {
+    assert.deepEqual(
+      selectProducts(products, { query }).map(({ sku }) => sku),
+      expected,
+      query,
+    );
+  }
+});
+
+test('calculates package prices per kilogram', () => {
+  const cases = [
+    ['NXL', 19700],
+    ['G10', 10000],
+    ['G05', 10600],
+    ['BPO', 29000],
+  ];
+
+  for (const [sku, expected] of cases) {
+    assert.equal(pricePerKg(products.find((product) => product.sku === sku)), expected, sku);
+  }
 });

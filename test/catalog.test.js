@@ -15,6 +15,24 @@ test('matches all search words across product name and category without accents'
   assert.deepEqual(selectProducts(products, { query: 'granos manual' }), []);
 });
 
+test('sorts by price per kilogram with stable ties', () => {
+  const packages = [
+    { sku: 'A', unit: '500 g', price: 8 },
+    { sku: 'B', unit: '1 kg', price: 16 },
+    { sku: 'C', unit: '50 g', price: 5 },
+    { sku: 'D', unit: 'Granel · 1 kg', price: 7 },
+  ];
+
+  assert.deepEqual(
+    selectProducts(packages, { sort: 'per-kg' }).map(({ sku }) => sku),
+    ['D', 'A', 'B', 'C'],
+  );
+  assert.deepEqual(
+    packages.map(({ sku }) => sku),
+    ['A', 'B', 'C', 'D'],
+  );
+});
+
 test('combines category and availability filters', () => {
   assert.deepEqual(selectProducts(products, { category: 'Café', available: true }), [
     products[0],
