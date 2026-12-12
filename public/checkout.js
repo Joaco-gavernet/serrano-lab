@@ -249,7 +249,7 @@ export function createCheckout(basket, catalog, load) {
         const p = product(sku);
         return `<div class="line">
         ${photo(p)}
-        <div><b>${p.name}</b><p class="unit">${pack(p)} · ${pesos(p.price)} c/u</p>${stepper(p, quantity)}</div>
+        <div><b>${p.name}</b><p class="unit">${pack(p)} · ${pesos(p.price)} c/u</p>${stepper(p, quantity, true)}</div>
         <div><button data-remove="${sku}" class="round" aria-label="Eliminar ${label(p)}">${icon('trash')}</button>
         <strong>${pesos(p.price * quantity)}</strong></div>
       </div>`;
@@ -262,7 +262,43 @@ export function createCheckout(basket, catalog, load) {
     openDialog('cart');
     render();
   }
+  function editQuantity(sku) {
+    const p = product(sku);
+    const expected = basket.cart[sku];
+    const input = $('units');
+    const editor = $('quantity');
+    const save = $('quantity-save');
+    $('quantity-product').innerHTML =
+      photo(p) + '<div><b>' + p.name + '</b><span>' + pack(p) + ' · ' + pesos(p.price) + ' c/u</span></div>';
+    $('quantity-limit').textContent = 'Hasta ' + p.stock + ' unidades disponibles.';
+    input.value = String(expected);
+    function validate() {
+      const n = Number(input.value);
+      const valid = /^[1-9]\d*$/.test(input.value) && n <= p.stock;
+      input.setAttribute('aria-invalid', String(!valid));
+      $('quantity-error').textContent = valid ? '' : 'Usá un número entero entre 1 y ' + p.stock + '.';
+      save.disabled = !valid;
+      save.textContent = valid ? 'Actualizar · ' + pesos(n * p.price) : 'Actualizar';
+      return valid;
+    }
+    input.oninput = validate;
+    $('quantity-form').onsubmit = async (event) => {
+      event.preventDefault();
+      if (!validate()) return;
+      const quantity = Number(input.value);
+      editor.close();
+      await basket.setQuantity(sku, expected, quantity);
+      const trigger = $('lines').querySelector('[data-quantity="' + sku + '"]');
+      (trigger ?? $('cart-title')).focus({ preventScroll: true });
+    };
+    validate();
+    editor.showModal();
+    input.select();
+  }
   $('lines').onclick = async (e) => {
+    const edit = e.target.closest('[data-quantity]');
+    if (edit && !busy) return editQuantity(edit.dataset.quantity);
+
     const sku = e.target.closest('[data-remove]')?.dataset.remove;
     if (!sku || busy) return;
     const n = basket.cart[sku];

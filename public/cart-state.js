@@ -162,6 +162,31 @@ export function createBasket(onChange, onWarning) {
         return true;
       });
     },
+    setQuantity(sku, expected, quantity) {
+      return locked(() => {
+        const product = products.find((p) => p.sku === sku);
+        if (
+          purchase.pending ||
+          !Object.hasOwn(purchase.cart, sku) ||
+          purchase.cart[sku] !== expected ||
+          !product ||
+          !Number.isSafeInteger(quantity) ||
+          quantity <= 0 ||
+          quantity > product.stock
+        ) {
+          onWarning(
+            purchase.pending
+              ? 'Revisá la confirmación del pedido antes de hacer cambios.'
+              : 'La cantidad cambió o no está disponible. Revisá tu pedido.',
+          );
+          onChange();
+          return false;
+        }
+        purchase.cart[sku] = quantity;
+        save();
+        return true;
+      });
+    },
     submit(body, send) {
       const prior = purchase.pending?.key;
       return locked(async () => {

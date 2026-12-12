@@ -404,5 +404,26 @@
         <p class="hint">Pedido de prueba. No se realizan cobros ni envíos.</p>
       </div>
     </dialog>
+    <dialog id="quantity" class="modal" aria-labelledby="quantity-title">
+      <div class="drawer-head">
+        <h2 id="quantity-title">Editar cantidad</h2>
+        <button class="round" type="button" data-close aria-label="Cancelar edición"></button>
+      </div>
+      <form id="quantity-form" novalidate>
+        <div id="quantity-product"></div>
+        <label for="units">Unidades</label>
+        <input
+          id="units"
+          inputmode="numeric"
+          autocomplete="off"
+          enterkeyhint="done"
+          aria-describedby="quantity-limit quantity-error"
+          autofocus
+        />
+        <p id="quantity-limit"></p>
+        <p id="quantity-error" role="alert"></p>
+        <button id="quantity-save" type="submit" class="primary full">Actualizar</button>
+      </form>
+    </dialog>
   </body>
 </html>

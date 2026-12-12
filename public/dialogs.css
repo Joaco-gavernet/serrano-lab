@@ -552,8 +552,48 @@ details[open] summary::after {
   min-height: 35px;
   width: 38px;
 }
-.line .stepper b {
-  min-width: 24px;
+.line .stepper button[data-quantity] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 38px;
+  padding-inline: 4px;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.line .stepper [data-quantity] svg {
+  height: 12px;
+  width: 12px;
+}
+#quantity {
+  width: min(100%, 414px);
+}
+#quantity-product {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding-block: 16px;
+  margin-bottom: 20px;
+  border-block: 1px solid var(--border);
+}
+#quantity-product img {
+  width: 62px;
+  height: 62px;
+  border-radius: 12px;
+}
+#quantity-product span,
+#quantity-limit {
+  display: block;
+  color: var(--dim);
+  font-size: 0.9rem;
+  margin: 4px 0 0;
+}
+#quantity-limit {
+  margin-top: 10px;
+}
+#quantity-save {
+  margin-top: 21px;
 }
 .line strong {
   font-weight: 670;
@@ -823,6 +863,15 @@ details[open] summary::after {
   }
   .cart-bottom .hint {
     font-size: 0.76rem;
+  }
+}
+@media (max-width: 360px) {
+  .line .stepper button {
+    width: 31px;
+  }
+  .line .stepper button[data-quantity] {
+    min-width: 32px;
+    gap: 3px;
   }
 }
 @media (max-width: 390px) {

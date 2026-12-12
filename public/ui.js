@@ -11,9 +11,9 @@ export const pack = (p) => p.unit.split(' · ').at(-1);
 export const label = (p) => p.name + ' · ' + pack(p);
 export const photo = (p, lazy = false) =>
   `<img src="/photos/${p.sku}.webp" alt="" width="626" height="626" decoding="async" ${lazy ? 'loading="lazy"' : ''}>`;
-export const stepper = (p, n) => `<div class="stepper">
+export const stepper = (p, n, editable = false) => `<div class="stepper">
   <button type="button" data-sku="${p.sku}" data-delta="-1" aria-label="Quitar una unidad de ${label(p)}">${icon('minus')}</button>
-  <b>${n}</b>
+  ${editable ? `<button type="button" aria-haspopup="dialog" data-quantity="${p.sku}" aria-label="Editar cantidad de ${label(p)}, ${n}">${n}${icon('edit')}</button>` : `<b>${n}</b>`}
   <button type="button" data-sku="${p.sku}" data-delta="1" aria-label="Sumar una unidad de ${label(p)}" ${n >= p.stock ? 'disabled' : ''}>${icon('plus')}</button></div>`;
 
 export async function api(path, body, key) {
