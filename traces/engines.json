@@ -1,0 +1,4037 @@
+[
+  {
+    "engine": "chromium",
+    "title": "all product photos load with intentional labels and valid detail links",
+    "file": "e2e/catalog.spec.js",
+    "status": "passed",
+    "durationMs": 263,
+    "assertions": 4,
+    "actions": 3,
+    "requests": []
+  },
+  {
+    "engine": "chromium",
+    "title": "an unavailable lot offers available alternatives",
+    "file": "e2e/catalog.spec.js",
+    "status": "passed",
+    "durationMs": 479,
+    "assertions": 5,
+    "actions": 3,
+    "requests": []
+  },
+  {
+    "engine": "chromium",
+    "title": "downloads only product data and fills a valid example order",
+    "file": "e2e/catalog.spec.js",
+    "status": "passed",
+    "durationMs": 563,
+    "assertions": 6,
+    "actions": 6,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "filter draft can be cancelled, validated, applied, shared and cleared",
+    "file": "e2e/catalog.spec.js",
+    "status": "passed",
+    "durationMs": 988,
+    "assertions": 9,
+    "actions": 16,
+    "requests": []
+  },
+  {
+    "engine": "chromium",
+    "title": "keeps favorite products on this device and updates a second tab",
+    "file": "e2e/catalog.spec.js",
+    "status": "passed",
+    "durationMs": 387,
+    "assertions": 8,
+    "actions": 8,
+    "requests": []
+  },
+  {
+    "engine": "chromium",
+    "title": "sorts both Golden sizes by kg and protects against failed searches",
+    "file": "e2e/catalog.spec.js",
+    "status": "passed",
+    "durationMs": 266,
+    "assertions": 8,
+    "actions": 10,
+    "requests": []
+  },
+  {
+    "engine": "chromium",
+    "title": "stock limit on detail stays enforced when part of a lot is already in cart",
+    "file": "e2e/catalog.spec.js",
+    "status": "passed",
+    "durationMs": 492,
+    "assertions": 5,
+    "actions": 7,
+    "requests": []
+  },
+  {
+    "engine": "chromium",
+    "title": "switches package without losing the filtered view or its share link",
+    "file": "e2e/catalog.spec.js",
+    "status": "passed",
+    "durationMs": 630,
+    "assertions": 13,
+    "actions": 9,
+    "requests": []
+  },
+  {
+    "engine": "chromium",
+    "title": "a hidden exact match can reopen without losing the query",
+    "file": "e2e/discovery.spec.js",
+    "status": "passed",
+    "durationMs": 187,
+    "assertions": 8,
+    "actions": 5,
+    "requests": []
+  },
+  {
+    "engine": "chromium",
+    "title": "Golden shows the actual saving per kilo and keeps the selected pack",
+    "file": "e2e/discovery.spec.js",
+    "status": "passed",
+    "durationMs": 461,
+    "assertions": 7,
+    "actions": 4,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "one typo offers an explicit correction and Back restores the exact query",
+    "file": "e2e/discovery.spec.js",
+    "status": "passed",
+    "durationMs": 253,
+    "assertions": 10,
+    "actions": 6,
+    "requests": []
+  },
+  {
+    "engine": "chromium",
+    "title": "mobile order bar does not cover the last shopping control",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 217,
+    "assertions": 4,
+    "actions": 8,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "no horizontal overflow or clipped cart button at 1024px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 454,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "no horizontal overflow or clipped cart button at 1060px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 248,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "no horizontal overflow or clipped cart button at 1061px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 486,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "no horizontal overflow or clipped cart button at 1210px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 499,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "no horizontal overflow or clipped cart button at 1211px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 521,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "no horizontal overflow or clipped cart button at 1280px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 285,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "no horizontal overflow or clipped cart button at 1440px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 366,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "no horizontal overflow or clipped cart button at 1920px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 540,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "no horizontal overflow or clipped cart button at 320px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 637,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "no horizontal overflow or clipped cart button at 375px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 550,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "no horizontal overflow or clipped cart button at 390px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 535,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "no horizontal overflow or clipped cart button at 430px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 521,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "no horizontal overflow or clipped cart button at 640px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 537,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "no horizontal overflow or clipped cart button at 641px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 507,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "no horizontal overflow or clipped cart button at 740px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 513,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "no horizontal overflow or clipped cart button at 741px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 503,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "no horizontal overflow or clipped cart button at 768px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 519,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "no horizontal overflow or clipped cart button at 840px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 246,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "product, help and checkout views meet the automated accessibility checks",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 2990,
+    "assertions": 8,
+    "actions": 84,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "a changed price at the quote step updates the product and total together",
+    "file": "e2e/prices.spec.js",
+    "status": "passed",
+    "durationMs": 476,
+    "assertions": 7,
+    "actions": 5,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "a higher price needs a fresh confirmation before stock changes",
+    "file": "e2e/prices.spec.js",
+    "status": "passed",
+    "durationMs": 561,
+    "assertions": 10,
+    "actions": 10,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 409,
+        "code": "PRICE_CHANGED",
+        "duration_ms": 1
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "minimum order supports a return to shopping and reversible removal",
+    "file": "e2e/purchase.spec.js",
+    "status": "passed",
+    "durationMs": 651,
+    "assertions": 6,
+    "actions": 8,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "one kilo qualifies at the exact minimum before coupon",
+    "file": "e2e/purchase.spec.js",
+    "status": "passed",
+    "durationMs": 557,
+    "assertions": 3,
+    "actions": 7,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "order with items added in reverse catalog order",
+    "file": "e2e/purchase.spec.js",
+    "status": "passed",
+    "durationMs": 451,
+    "assertions": 5,
+    "actions": 6,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "pasting an invalid spreadsheet is atomic even with existing items",
+    "file": "e2e/purchase.spec.js",
+    "status": "passed",
+    "durationMs": 768,
+    "assertions": 7,
+    "actions": 8,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "wrong postal code, invalid coupon, declined and timed out payments can all recover",
+    "file": "e2e/purchase.spec.js",
+    "status": "passed",
+    "durationMs": 782,
+    "assertions": 13,
+    "actions": 19,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 400,
+        "code": "PAYMENT_DECLINED",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 504,
+        "code": "PAYMENT_TIMEOUT",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "a damaged receipt is ignored while valid cart lines survive",
+    "file": "e2e/receipts.spec.js",
+    "status": "passed",
+    "durationMs": 392,
+    "assertions": 4,
+    "actions": 5,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "a discounted delivery has a complete receipt and a reusable two-column order",
+    "file": "e2e/receipts.spec.js",
+    "status": "passed",
+    "durationMs": 1717,
+    "assertions": 20,
+    "actions": 20,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "a draft export excludes checkout details and a file adds to the editable list",
+    "file": "e2e/receipts.spec.js",
+    "status": "passed",
+    "durationMs": 853,
+    "assertions": 7,
+    "actions": 12,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "a saved receipt keeps its old unit prices while a repeat order gets a fresh quote",
+    "file": "e2e/receipts.spec.js",
+    "status": "passed",
+    "durationMs": 776,
+    "assertions": 7,
+    "actions": 9,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "oversized and unusable imports do not change the cart",
+    "file": "e2e/receipts.spec.js",
+    "status": "passed",
+    "durationMs": 429,
+    "assertions": 9,
+    "actions": 7,
+    "requests": []
+  },
+  {
+    "engine": "chromium",
+    "title": "stock limits on a repeat order are visible before adding the available lines",
+    "file": "e2e/receipts.spec.js",
+    "status": "passed",
+    "durationMs": 722,
+    "assertions": 10,
+    "actions": 6,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "a lost confirmation survives reload and the last two packs are charged once",
+    "file": "e2e/recovery.spec.js",
+    "status": "passed",
+    "durationMs": 629,
+    "assertions": 10,
+    "actions": 9,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "a second buyer takes the last units between a quote and confirmation",
+    "file": "e2e/recovery.spec.js",
+    "status": "passed",
+    "durationMs": 460,
+    "assertions": 6,
+    "actions": 5,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 409,
+        "code": "OUT_OF_STOCK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "a stale response cannot remove a later shipping fee",
+    "file": "e2e/recovery.spec.js",
+    "status": "passed",
+    "durationMs": 522,
+    "assertions": 4,
+    "actions": 7,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "an offline catalog can be retried, and a failed quote does not place an order",
+    "file": "e2e/recovery.spec.js",
+    "status": "passed",
+    "durationMs": 259,
+    "assertions": 2,
+    "actions": 5,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "two tabs share cart changes without overwriting each other",
+    "file": "e2e/recovery.spec.js",
+    "status": "passed",
+    "durationMs": 630,
+    "assertions": 14,
+    "actions": 9,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "a broken pending record cannot start a recovery or block an intact cart",
+    "file": "e2e/resilience.spec.js",
+    "status": "passed",
+    "durationMs": 196,
+    "assertions": 4,
+    "actions": 4,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "a read-only browser can finish a purchase with a visible storage warning",
+    "file": "e2e/resilience.spec.js",
+    "status": "passed",
+    "durationMs": 223,
+    "assertions": 5,
+    "actions": 4,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "the buy control is fully visible on a short phone in either Golden size",
+    "file": "e2e/resilience.spec.js",
+    "status": "passed",
+    "durationMs": 855,
+    "assertions": 5,
+    "actions": 8,
+    "requests": []
+  },
+  {
+    "engine": "chromium",
+    "title": "the mobile sort stays operable and keeps native text inside its control",
+    "file": "e2e/resilience.spec.js",
+    "status": "passed",
+    "durationMs": 193,
+    "assertions": 7,
+    "actions": 6,
+    "requests": []
+  },
+  {
+    "engine": "chromium",
+    "title": "the spelling suggestion, optional pack and itemized receipt are accessible with reduced motion",
+    "file": "e2e/resilience.spec.js",
+    "status": "passed",
+    "durationMs": 1029,
+    "assertions": 6,
+    "actions": 42,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "two rapid submissions and another tab create only one order",
+    "file": "e2e/resilience.spec.js",
+    "status": "passed",
+    "durationMs": 432,
+    "assertions": 14,
+    "actions": 10,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "a bar makes delivery free and lowers the bill by 2050 pesos",
+    "file": "e2e/savings.spec.js",
+    "status": "passed",
+    "durationMs": 707,
+    "assertions": 11,
+    "actions": 10,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "adding and removing a coupon recalculates net shipping savings",
+    "file": "e2e/savings.spec.js",
+    "status": "passed",
+    "durationMs": 638,
+    "assertions": 8,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "the minimum suggestion stays optional and can be removed",
+    "file": "e2e/savings.spec.js",
+    "status": "passed",
+    "durationMs": 272,
+    "assertions": 9,
+    "actions": 5,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "the shop never offers an extra pack that would raise a valid total",
+    "file": "e2e/savings.spec.js",
+    "status": "passed",
+    "durationMs": 315,
+    "assertions": 5,
+    "actions": 6,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "all product photos load with intentional labels and valid detail links",
+    "file": "e2e/catalog.spec.js",
+    "status": "passed",
+    "durationMs": 770,
+    "assertions": 4,
+    "actions": 3,
+    "requests": []
+  },
+  {
+    "engine": "webkit",
+    "title": "an unavailable lot offers available alternatives",
+    "file": "e2e/catalog.spec.js",
+    "status": "passed",
+    "durationMs": 579,
+    "assertions": 5,
+    "actions": 3,
+    "requests": []
+  },
+  {
+    "engine": "webkit",
+    "title": "downloads only product data and fills a valid example order",
+    "file": "e2e/catalog.spec.js",
+    "status": "passed",
+    "durationMs": 662,
+    "assertions": 6,
+    "actions": 6,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "filter draft can be cancelled, validated, applied, shared and cleared",
+    "file": "e2e/catalog.spec.js",
+    "status": "passed",
+    "durationMs": 1435,
+    "assertions": 9,
+    "actions": 16,
+    "requests": []
+  },
+  {
+    "engine": "webkit",
+    "title": "keeps favorite products on this device and updates a second tab",
+    "file": "e2e/catalog.spec.js",
+    "status": "passed",
+    "durationMs": 806,
+    "assertions": 8,
+    "actions": 8,
+    "requests": []
+  },
+  {
+    "engine": "webkit",
+    "title": "sorts both Golden sizes by kg and protects against failed searches",
+    "file": "e2e/catalog.spec.js",
+    "status": "passed",
+    "durationMs": 526,
+    "assertions": 8,
+    "actions": 10,
+    "requests": []
+  },
+  {
+    "engine": "webkit",
+    "title": "stock limit on detail stays enforced when part of a lot is already in cart",
+    "file": "e2e/catalog.spec.js",
+    "status": "passed",
+    "durationMs": 844,
+    "assertions": 5,
+    "actions": 7,
+    "requests": []
+  },
+  {
+    "engine": "webkit",
+    "title": "switches package without losing the filtered view or its share link",
+    "file": "e2e/catalog.spec.js",
+    "status": "passed",
+    "durationMs": 1029,
+    "assertions": 13,
+    "actions": 9,
+    "requests": []
+  },
+  {
+    "engine": "webkit",
+    "title": "a hidden exact match can reopen without losing the query",
+    "file": "e2e/discovery.spec.js",
+    "status": "passed",
+    "durationMs": 374,
+    "assertions": 8,
+    "actions": 5,
+    "requests": []
+  },
+  {
+    "engine": "webkit",
+    "title": "Golden shows the actual saving per kilo and keeps the selected pack",
+    "file": "e2e/discovery.spec.js",
+    "status": "passed",
+    "durationMs": 619,
+    "assertions": 7,
+    "actions": 4,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "one typo offers an explicit correction and Back restores the exact query",
+    "file": "e2e/discovery.spec.js",
+    "status": "passed",
+    "durationMs": 835,
+    "assertions": 10,
+    "actions": 6,
+    "requests": []
+  },
+  {
+    "engine": "webkit",
+    "title": "mobile order bar does not cover the last shopping control",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 437,
+    "assertions": 4,
+    "actions": 8,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "no horizontal overflow or clipped cart button at 1024px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 670,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "no horizontal overflow or clipped cart button at 1060px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 691,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "no horizontal overflow or clipped cart button at 1061px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 717,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "no horizontal overflow or clipped cart button at 1210px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 809,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "no horizontal overflow or clipped cart button at 1211px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 734,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "no horizontal overflow or clipped cart button at 1280px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 679,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "no horizontal overflow or clipped cart button at 1440px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 823,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "no horizontal overflow or clipped cart button at 1920px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 700,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "no horizontal overflow or clipped cart button at 320px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 1113,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "no horizontal overflow or clipped cart button at 375px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 671,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "no horizontal overflow or clipped cart button at 390px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 675,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "no horizontal overflow or clipped cart button at 430px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 651,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "no horizontal overflow or clipped cart button at 640px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 634,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "no horizontal overflow or clipped cart button at 641px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 672,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "no horizontal overflow or clipped cart button at 740px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 688,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "no horizontal overflow or clipped cart button at 741px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 740,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 3
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "no horizontal overflow or clipped cart button at 768px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 682,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "no horizontal overflow or clipped cart button at 840px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 696,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "product, help and checkout views meet the automated accessibility checks",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 4368,
+    "assertions": 8,
+    "actions": 84,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "a changed price at the quote step updates the product and total together",
+    "file": "e2e/prices.spec.js",
+    "status": "passed",
+    "durationMs": 662,
+    "assertions": 7,
+    "actions": 5,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "a higher price needs a fresh confirmation before stock changes",
+    "file": "e2e/prices.spec.js",
+    "status": "passed",
+    "durationMs": 770,
+    "assertions": 10,
+    "actions": 10,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 409,
+        "code": "PRICE_CHANGED",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "minimum order supports a return to shopping and reversible removal",
+    "file": "e2e/purchase.spec.js",
+    "status": "passed",
+    "durationMs": 1113,
+    "assertions": 6,
+    "actions": 8,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "one kilo qualifies at the exact minimum before coupon",
+    "file": "e2e/purchase.spec.js",
+    "status": "passed",
+    "durationMs": 748,
+    "assertions": 3,
+    "actions": 7,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "order with items added in reverse catalog order",
+    "file": "e2e/purchase.spec.js",
+    "status": "passed",
+    "durationMs": 712,
+    "assertions": 5,
+    "actions": 6,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "pasting an invalid spreadsheet is atomic even with existing items",
+    "file": "e2e/purchase.spec.js",
+    "status": "passed",
+    "durationMs": 1005,
+    "assertions": 7,
+    "actions": 8,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "wrong postal code, invalid coupon, declined and timed out payments can all recover",
+    "file": "e2e/purchase.spec.js",
+    "status": "passed",
+    "durationMs": 1085,
+    "assertions": 13,
+    "actions": 19,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 400,
+        "code": "PAYMENT_DECLINED",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 504,
+        "code": "PAYMENT_TIMEOUT",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "a damaged receipt is ignored while valid cart lines survive",
+    "file": "e2e/receipts.spec.js",
+    "status": "passed",
+    "durationMs": 797,
+    "assertions": 4,
+    "actions": 5,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "a discounted delivery has a complete receipt and a reusable two-column order",
+    "file": "e2e/receipts.spec.js",
+    "status": "passed",
+    "durationMs": 1855,
+    "assertions": 20,
+    "actions": 20,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "a draft export excludes checkout details and a file adds to the editable list",
+    "file": "e2e/receipts.spec.js",
+    "status": "passed",
+    "durationMs": 1235,
+    "assertions": 7,
+    "actions": 12,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "a saved receipt keeps its old unit prices while a repeat order gets a fresh quote",
+    "file": "e2e/receipts.spec.js",
+    "status": "passed",
+    "durationMs": 1113,
+    "assertions": 7,
+    "actions": 9,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "oversized and unusable imports do not change the cart",
+    "file": "e2e/receipts.spec.js",
+    "status": "passed",
+    "durationMs": 685,
+    "assertions": 9,
+    "actions": 7,
+    "requests": []
+  },
+  {
+    "engine": "webkit",
+    "title": "stock limits on a repeat order are visible before adding the available lines",
+    "file": "e2e/receipts.spec.js",
+    "status": "passed",
+    "durationMs": 976,
+    "assertions": 10,
+    "actions": 6,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "a lost confirmation survives reload and the last two packs are charged once",
+    "file": "e2e/recovery.spec.js",
+    "status": "passed",
+    "durationMs": 1203,
+    "assertions": 10,
+    "actions": 9,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "a second buyer takes the last units between a quote and confirmation",
+    "file": "e2e/recovery.spec.js",
+    "status": "passed",
+    "durationMs": 733,
+    "assertions": 6,
+    "actions": 5,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 409,
+        "code": "OUT_OF_STOCK",
+        "duration_ms": 1
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "a stale response cannot remove a later shipping fee",
+    "file": "e2e/recovery.spec.js",
+    "status": "passed",
+    "durationMs": 859,
+    "assertions": 4,
+    "actions": 7,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "an offline catalog can be retried, and a failed quote does not place an order",
+    "file": "e2e/recovery.spec.js",
+    "status": "passed",
+    "durationMs": 695,
+    "assertions": 2,
+    "actions": 5,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "two tabs share cart changes without overwriting each other",
+    "file": "e2e/recovery.spec.js",
+    "status": "passed",
+    "durationMs": 1114,
+    "assertions": 14,
+    "actions": 9,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "a broken pending record cannot start a recovery or block an intact cart",
+    "file": "e2e/resilience.spec.js",
+    "status": "passed",
+    "durationMs": 419,
+    "assertions": 4,
+    "actions": 4,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "a read-only browser can finish a purchase with a visible storage warning",
+    "file": "e2e/resilience.spec.js",
+    "status": "passed",
+    "durationMs": 691,
+    "assertions": 5,
+    "actions": 4,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "the buy control is fully visible on a short phone in either Golden size",
+    "file": "e2e/resilience.spec.js",
+    "status": "passed",
+    "durationMs": 990,
+    "assertions": 5,
+    "actions": 8,
+    "requests": []
+  },
+  {
+    "engine": "webkit",
+    "title": "the mobile sort stays operable and keeps native text inside its control",
+    "file": "e2e/resilience.spec.js",
+    "status": "passed",
+    "durationMs": 433,
+    "assertions": 7,
+    "actions": 6,
+    "requests": []
+  },
+  {
+    "engine": "webkit",
+    "title": "the spelling suggestion, optional pack and itemized receipt are accessible with reduced motion",
+    "file": "e2e/resilience.spec.js",
+    "status": "passed",
+    "durationMs": 1680,
+    "assertions": 6,
+    "actions": 42,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "two rapid submissions and another tab create only one order",
+    "file": "e2e/resilience.spec.js",
+    "status": "passed",
+    "durationMs": 819,
+    "assertions": 14,
+    "actions": 10,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "a bar makes delivery free and lowers the bill by 2050 pesos",
+    "file": "e2e/savings.spec.js",
+    "status": "passed",
+    "durationMs": 853,
+    "assertions": 11,
+    "actions": 10,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "adding and removing a coupon recalculates net shipping savings",
+    "file": "e2e/savings.spec.js",
+    "status": "passed",
+    "durationMs": 928,
+    "assertions": 8,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "the minimum suggestion stays optional and can be removed",
+    "file": "e2e/savings.spec.js",
+    "status": "passed",
+    "durationMs": 483,
+    "assertions": 9,
+    "actions": 5,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "the shop never offers an extra pack that would raise a valid total",
+    "file": "e2e/savings.spec.js",
+    "status": "passed",
+    "durationMs": 756,
+    "assertions": 5,
+    "actions": 6,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "all product photos load with intentional labels and valid detail links",
+    "file": "e2e/catalog.spec.js",
+    "status": "passed",
+    "durationMs": 2628,
+    "assertions": 4,
+    "actions": 3,
+    "requests": []
+  },
+  {
+    "engine": "firefox",
+    "title": "an unavailable lot offers available alternatives",
+    "file": "e2e/catalog.spec.js",
+    "status": "passed",
+    "durationMs": 1297,
+    "assertions": 5,
+    "actions": 3,
+    "requests": []
+  },
+  {
+    "engine": "firefox",
+    "title": "downloads only product data and fills a valid example order",
+    "file": "e2e/catalog.spec.js",
+    "status": "passed",
+    "durationMs": 1792,
+    "assertions": 6,
+    "actions": 6,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 2
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "filter draft can be cancelled, validated, applied, shared and cleared",
+    "file": "e2e/catalog.spec.js",
+    "status": "passed",
+    "durationMs": 3686,
+    "assertions": 9,
+    "actions": 16,
+    "requests": []
+  },
+  {
+    "engine": "firefox",
+    "title": "keeps favorite products on this device and updates a second tab",
+    "file": "e2e/catalog.spec.js",
+    "status": "passed",
+    "durationMs": 3099,
+    "assertions": 8,
+    "actions": 8,
+    "requests": []
+  },
+  {
+    "engine": "firefox",
+    "title": "sorts both Golden sizes by kg and protects against failed searches",
+    "file": "e2e/catalog.spec.js",
+    "status": "passed",
+    "durationMs": 1688,
+    "assertions": 8,
+    "actions": 10,
+    "requests": []
+  },
+  {
+    "engine": "firefox",
+    "title": "stock limit on detail stays enforced when part of a lot is already in cart",
+    "file": "e2e/catalog.spec.js",
+    "status": "passed",
+    "durationMs": 2028,
+    "assertions": 5,
+    "actions": 7,
+    "requests": []
+  },
+  {
+    "engine": "firefox",
+    "title": "switches package without losing the filtered view or its share link",
+    "file": "e2e/catalog.spec.js",
+    "status": "passed",
+    "durationMs": 2813,
+    "assertions": 13,
+    "actions": 9,
+    "requests": []
+  },
+  {
+    "engine": "firefox",
+    "title": "a hidden exact match can reopen without losing the query",
+    "file": "e2e/discovery.spec.js",
+    "status": "passed",
+    "durationMs": 959,
+    "assertions": 8,
+    "actions": 5,
+    "requests": []
+  },
+  {
+    "engine": "firefox",
+    "title": "Golden shows the actual saving per kilo and keeps the selected pack",
+    "file": "e2e/discovery.spec.js",
+    "status": "passed",
+    "durationMs": 3080,
+    "assertions": 7,
+    "actions": 4,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 2
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "one typo offers an explicit correction and Back restores the exact query",
+    "file": "e2e/discovery.spec.js",
+    "status": "passed",
+    "durationMs": 1100,
+    "assertions": 10,
+    "actions": 6,
+    "requests": []
+  },
+  {
+    "engine": "firefox",
+    "title": "mobile order bar does not cover the last shopping control",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 1206,
+    "assertions": 4,
+    "actions": 8,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "no horizontal overflow or clipped cart button at 1024px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 1721,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "no horizontal overflow or clipped cart button at 1060px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 1675,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "no horizontal overflow or clipped cart button at 1061px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 1701,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "no horizontal overflow or clipped cart button at 1210px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 1821,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "no horizontal overflow or clipped cart button at 1211px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 2415,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "no horizontal overflow or clipped cart button at 1280px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 2000,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "no horizontal overflow or clipped cart button at 1440px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 1791,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "no horizontal overflow or clipped cart button at 1920px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 2187,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "no horizontal overflow or clipped cart button at 320px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 1603,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "no horizontal overflow or clipped cart button at 375px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 1570,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "no horizontal overflow or clipped cart button at 390px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 1394,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "no horizontal overflow or clipped cart button at 430px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 1516,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "no horizontal overflow or clipped cart button at 640px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 1616,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "no horizontal overflow or clipped cart button at 641px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 1963,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "no horizontal overflow or clipped cart button at 740px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 1409,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "no horizontal overflow or clipped cart button at 741px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 1669,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 59
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "no horizontal overflow or clipped cart button at 768px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 1884,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "no horizontal overflow or clipped cart button at 840px",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 2988,
+    "assertions": 7,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 2
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "product, help and checkout views meet the automated accessibility checks",
+    "file": "e2e/layout.spec.js",
+    "status": "passed",
+    "durationMs": 10763,
+    "assertions": 8,
+    "actions": 84,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "a changed price at the quote step updates the product and total together",
+    "file": "e2e/prices.spec.js",
+    "status": "passed",
+    "durationMs": 1515,
+    "assertions": 7,
+    "actions": 5,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "a higher price needs a fresh confirmation before stock changes",
+    "file": "e2e/prices.spec.js",
+    "status": "passed",
+    "durationMs": 2989,
+    "assertions": 10,
+    "actions": 10,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 6
+      },
+      {
+        "route": "/api/orders",
+        "status": 409,
+        "code": "PRICE_CHANGED",
+        "duration_ms": 1
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "minimum order supports a return to shopping and reversible removal",
+    "file": "e2e/purchase.spec.js",
+    "status": "passed",
+    "durationMs": 2319,
+    "assertions": 6,
+    "actions": 8,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "one kilo qualifies at the exact minimum before coupon",
+    "file": "e2e/purchase.spec.js",
+    "status": "passed",
+    "durationMs": 2277,
+    "assertions": 3,
+    "actions": 7,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "order with items added in reverse catalog order",
+    "file": "e2e/purchase.spec.js",
+    "status": "passed",
+    "durationMs": 1994,
+    "assertions": 5,
+    "actions": 6,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "pasting an invalid spreadsheet is atomic even with existing items",
+    "file": "e2e/purchase.spec.js",
+    "status": "passed",
+    "durationMs": 2520,
+    "assertions": 7,
+    "actions": 8,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "wrong postal code, invalid coupon, declined and timed out payments can all recover",
+    "file": "e2e/purchase.spec.js",
+    "status": "passed",
+    "durationMs": 4613,
+    "assertions": 13,
+    "actions": 19,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 400,
+        "code": "PAYMENT_DECLINED",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 504,
+        "code": "PAYMENT_TIMEOUT",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "a damaged receipt is ignored while valid cart lines survive",
+    "file": "e2e/receipts.spec.js",
+    "status": "passed",
+    "durationMs": 2102,
+    "assertions": 4,
+    "actions": 5,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "a discounted delivery has a complete receipt and a reusable two-column order",
+    "file": "e2e/receipts.spec.js",
+    "status": "passed",
+    "durationMs": 4077,
+    "assertions": 20,
+    "actions": 20,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "a draft export excludes checkout details and a file adds to the editable list",
+    "file": "e2e/receipts.spec.js",
+    "status": "passed",
+    "durationMs": 2678,
+    "assertions": 7,
+    "actions": 12,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "a saved receipt keeps its old unit prices while a repeat order gets a fresh quote",
+    "file": "e2e/receipts.spec.js",
+    "status": "passed",
+    "durationMs": 3266,
+    "assertions": 7,
+    "actions": 9,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "oversized and unusable imports do not change the cart",
+    "file": "e2e/receipts.spec.js",
+    "status": "passed",
+    "durationMs": 3108,
+    "assertions": 9,
+    "actions": 7,
+    "requests": []
+  },
+  {
+    "engine": "firefox",
+    "title": "stock limits on a repeat order are visible before adding the available lines",
+    "file": "e2e/receipts.spec.js",
+    "status": "passed",
+    "durationMs": 2506,
+    "assertions": 10,
+    "actions": 6,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 2
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "a lost confirmation survives reload and the last two packs are charged once",
+    "file": "e2e/recovery.spec.js",
+    "status": "passed",
+    "durationMs": 3101,
+    "assertions": 10,
+    "actions": 9,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "a second buyer takes the last units between a quote and confirmation",
+    "file": "e2e/recovery.spec.js",
+    "status": "passed",
+    "durationMs": 2082,
+    "assertions": 6,
+    "actions": 5,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      },
+      {
+        "route": "/api/orders",
+        "status": 409,
+        "code": "OUT_OF_STOCK",
+        "duration_ms": 1
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "a stale response cannot remove a later shipping fee",
+    "file": "e2e/recovery.spec.js",
+    "status": "passed",
+    "durationMs": 2109,
+    "assertions": 4,
+    "actions": 7,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 61
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "an offline catalog can be retried, and a failed quote does not place an order",
+    "file": "e2e/recovery.spec.js",
+    "status": "passed",
+    "durationMs": 1703,
+    "assertions": 2,
+    "actions": 5,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "two tabs share cart changes without overwriting each other",
+    "file": "e2e/recovery.spec.js",
+    "status": "passed",
+    "durationMs": 3873,
+    "assertions": 14,
+    "actions": 9,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "a broken pending record cannot start a recovery or block an intact cart",
+    "file": "e2e/resilience.spec.js",
+    "status": "passed",
+    "durationMs": 1702,
+    "assertions": 4,
+    "actions": 4,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "a read-only browser can finish a purchase with a visible storage warning",
+    "file": "e2e/resilience.spec.js",
+    "status": "passed",
+    "durationMs": 2095,
+    "assertions": 5,
+    "actions": 4,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 2
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "the buy control is fully visible on a short phone in either Golden size",
+    "file": "e2e/resilience.spec.js",
+    "status": "passed",
+    "durationMs": 3114,
+    "assertions": 5,
+    "actions": 8,
+    "requests": []
+  },
+  {
+    "engine": "firefox",
+    "title": "the mobile sort stays operable and keeps native text inside its control",
+    "file": "e2e/resilience.spec.js",
+    "status": "passed",
+    "durationMs": 1007,
+    "assertions": 7,
+    "actions": 6,
+    "requests": []
+  },
+  {
+    "engine": "firefox",
+    "title": "the spelling suggestion, optional pack and itemized receipt are accessible with reduced motion",
+    "file": "e2e/resilience.spec.js",
+    "status": "passed",
+    "durationMs": 4418,
+    "assertions": 6,
+    "actions": 42,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 2
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "two rapid submissions and another tab create only one order",
+    "file": "e2e/resilience.spec.js",
+    "status": "passed",
+    "durationMs": 3684,
+    "assertions": 14,
+    "actions": 10,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "a bar makes delivery free and lowers the bill by 2050 pesos",
+    "file": "e2e/savings.spec.js",
+    "status": "passed",
+    "durationMs": 2705,
+    "assertions": 11,
+    "actions": 10,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "adding and removing a coupon recalculates net shipping savings",
+    "file": "e2e/savings.spec.js",
+    "status": "passed",
+    "durationMs": 2613,
+    "assertions": 8,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "the minimum suggestion stays optional and can be removed",
+    "file": "e2e/savings.spec.js",
+    "status": "passed",
+    "durationMs": 1417,
+    "assertions": 9,
+    "actions": 5,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "the shop never offers an extra pack that would raise a valid total",
+    "file": "e2e/savings.spec.js",
+    "status": "passed",
+    "durationMs": 2287,
+    "assertions": 5,
+    "actions": 6,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      },
+      {
+        "route": "/api/orders",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      }
+    ]
+  }
+]

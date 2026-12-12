@@ -103,5 +103,65 @@
       "passed": 1,
       "failed": 0
     }
+  },
+  {
+    "task": "quote-change",
+    "file": "lib/orders.js",
+    "command": "node --test --test-reporter=tap --test-name-pattern '^rejects stale and malformed totals without stock loss and records delivery$' test/orders.test.js",
+    "test": "rejects stale and malformed totals without stock loss and records delivery",
+    "failure": "The order was accepted even though the buyer had confirmed 199 pesos and the fresh quote was 200.",
+    "before": {
+      "passed": 0,
+      "failed": 1
+    },
+    "after": {
+      "passed": 1,
+      "failed": 0
+    }
+  },
+  {
+    "task": "typo-search",
+    "file": "public/catalog.js",
+    "command": "node --test --test-reporter=tap --test-name-pattern '^suggests a full product name for a clear one-character typo$' test/catalog.test.js",
+    "test": "suggests a full product name for a clear one-character typo",
+    "failure": "The transposed letters in pistahco prevented a suggestion for Pistacho natural pelado.",
+    "before": {
+      "passed": 0,
+      "failed": 1
+    },
+    "after": {
+      "passed": 1,
+      "failed": 0
+    }
+  },
+  {
+    "task": "net-saving",
+    "file": "public/terms.js",
+    "command": "node --test --test-reporter=tap --test-name-pattern '^does not suggest a shipping pack when the final price stays the same or rises$' test/terms.test.js",
+    "test": "does not suggest a shipping pack when the final price stays the same or rises",
+    "failure": "A pack costing exactly the delivery fee appeared as a saving, although the bill stayed the same.",
+    "before": {
+      "passed": 0,
+      "failed": 1
+    },
+    "after": {
+      "passed": 1,
+      "failed": 0
+    }
+  },
+  {
+    "task": "delivery-receipt",
+    "file": "lib/orders.js",
+    "command": "node --test --test-reporter=tap --test-name-pattern '^rejects stale and malformed totals without stock loss and records delivery$' test/orders.test.js",
+    "test": "rejects stale and malformed totals without stock loss and records delivery",
+    "failure": "A delivery receipt showed pickup even though the buyer chose shipping.",
+    "before": {
+      "passed": 0,
+      "failed": 1
+    },
+    "after": {
+      "passed": 1,
+      "failed": 0
+    }
   }
 ]

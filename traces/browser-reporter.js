@@ -21,6 +21,7 @@ export default class BrowserReporter {
       .filter((s) => s.category === 'pw:api')
       .map((s) => s.title.split(' ')[0].toLowerCase());
     this.runs.push({
+      engine: test.parent.project().use.browserName,
       title: test.title,
       file: 'e2e/' + basename(test.location.file),
       status: result.status,
@@ -36,12 +37,14 @@ export default class BrowserReporter {
     this.runs.sort((a, b) => (a.file + a.title).localeCompare(b.file + b.title, 'en'));
     assert(this.runs.length && this.runs.every((t) => t.status === 'passed'));
     mkdirSync('.local', { recursive: true });
-    writeFileSync('.local/browser.json', JSON.stringify(this.runs, null, 2) + '\n');
-    console.log(
-      this.runs.length +
-        ' checks, ' +
-        this.runs.flatMap((t) => t.requests).length +
-        ' API results saved to .local/browser.json',
-    );
+    for (const [engine, runs] of Map.groupBy(this.runs, (run) => run.engine)) {
+      assert(['chromium', 'webkit', 'firefox'].includes(engine));
+      assert.equal(runs.length, new Set(runs.map((run) => run.title)).size);
+      const path = '.local/browser-' + engine + '.json';
+      writeFileSync(path, JSON.stringify(runs, null, 2) + '\n');
+      console.log(
+        runs.length + ' checks, ' + runs.flatMap((t) => t.requests).length + ' API results saved to ' + path,
+      );
+    }
   }
 }

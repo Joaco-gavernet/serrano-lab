@@ -77,6 +77,48 @@ const cases = [
     diagnostic: /sku: 'C'/,
     failure: 'The same products in different click orders produced different checkout requests.',
   },
+  {
+    task: 'quote-change',
+    file: 'lib/orders.js',
+    testFile: 'test/orders.test.js',
+    test: 'rejects stale and malformed totals without stock loss and records delivery',
+    source: 'if (body.expectedTotal !== result.total) {',
+    mutant: 'if (false) {',
+    diagnostic: /Missing expected exception/,
+    failure:
+      'The order was accepted even though the buyer had confirmed 199 pesos and the fresh quote was 200.',
+  },
+  {
+    task: 'typo-search',
+    file: 'public/catalog.js',
+    testFile: 'test/catalog.test.js',
+    test: 'suggests a full product name for a clear one-character typo',
+    source: 'left[first] === right[first + 1] &&',
+    mutant: 'false &&',
+    diagnostic: /pistahco/,
+    failure: 'The transposed letters in pistahco prevented a suggestion for Pistacho natural pelado.',
+  },
+  {
+    task: 'net-saving',
+    file: 'public/terms.js',
+    testFile: 'test/terms.test.js',
+    test: 'does not suggest a shipping pack when the final price stays the same or rises',
+    source: 'if (saving <= 0) continue;',
+    mutant: 'if (saving < 0) continue;',
+    diagnostic: /saving: 0/,
+    failure:
+      'A pack costing exactly the delivery fee appeared as a saving, although the bill stayed the same.',
+  },
+  {
+    task: 'delivery-receipt',
+    file: 'lib/orders.js',
+    testFile: 'test/orders.test.js',
+    test: 'rejects stale and malformed totals without stock loss and records delivery',
+    source: '...result, delivery: body.delivery',
+    mutant: "...result, delivery: 'pickup'",
+    diagnostic: /pickup/,
+    failure: 'A delivery receipt showed pickup even though the buyer chose shipping.',
+  },
 ];
 
 function runTest(directory, args, { task, test, diagnostic }, mutated) {
