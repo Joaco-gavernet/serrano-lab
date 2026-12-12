@@ -85,3 +85,66 @@ test('a later item failing rolls back earlier stock changes', () => {
     store.close();
   }
 });
+
+test('reordered cart replays after restart and changed order details conflict', async () => {
+  const { quote: realQuote } = await import('../lib/checkout.js');
+  const dir = mkdtempSync(join(tmpdir(), 'orders-retry-'));
+  const file = join(dir, 'orders.sqlite');
+  const catalog = [
+    { sku: 'A', name: 'A', price: 10000, stock: 1 },
+    { sku: 'B', name: 'B', price: 12000, stock: 1 },
+  ];
+  const body = {
+    items: [
+      { sku: 'A', quantity: 1 },
+      { sku: 'B', quantity: 1 },
+    ],
+    delivery: 'pickup',
+  };
+  let store;
+  try {
+    store = openStore(file, catalog, realQuote);
+    const receipt = store.place('retry', body);
+    store.close();
+    store = openStore(file, catalog, realQuote);
+    assert.deepEqual(store.place('retry', { ...body, items: [...body.items].reverse() }), receipt);
+    assert.deepEqual(
+      store.catalog().map((item) => item.stock),
+      [0, 0],
+    );
+    for (const change of [
+      { items: [{ sku: 'A', quantity: 2 }, body.items[1]] },
+      { coupon: 'MAYOR10' },
+      { delivery: 'ship', postalCode: '1000' },
+      { payment: 'declined' },
+    ])
+      assert.throws(() => store.place('retry', { ...body, ...change }), { code: 'IDEMPOTENCY_CONFLICT' });
+  } finally {
+    store?.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('duplicate and malformed cart lines fail validation', async () => {
+  const { quote: realQuote } = await import('../lib/checkout.js');
+  const store = openStore(':memory:', [{ sku: 'A', name: 'A', price: 10000, stock: 10 }], realQuote);
+  try {
+    assert.throws(
+      () =>
+        store.place('duplicate', {
+          items: [
+            { sku: 'A', quantity: 1 },
+            { sku: 'A', quantity: 1 },
+          ],
+          delivery: 'pickup',
+        }),
+      { code: 'DUPLICATE_SKU' },
+    );
+    assert.throws(
+      () => store.place('malformed', { items: [{ sku: 'A', quantity: 0 }], delivery: 'pickup' }),
+      { code: 'INVALID_QUANTITY' },
+    );
+  } finally {
+    store.close();
+  }
+});
