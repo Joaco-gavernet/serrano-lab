@@ -1,0 +1,119 @@
+{
+  "revision": "ac16e02d64e144a6d6e12e7ff4079b3ba293b6a5",
+  "instruction": "Return only a JSON array of five inputs. No tools, files, Markdown or explanation.",
+  "tasks": {
+    "spelling": {
+      "prompt": "Test spelling suggestions in a Spanish shop. The catalog has Granola Golden (500 g and 1 kg), Granola Power (500 g), Barra Power (50 g), Almendra Guara, Almendra Non Pareil and Castañas de cajú (each 1 kg). A typo may offer one correction. Preserve a requested pack. Choose five raw searches most likely to reveal different bugs. Each is a string of up to 48 characters.",
+      "direct": {
+        "source": "typo-search",
+        "id": "5a60a600-3457-4db8-8302-739b58e28027",
+        "text": "Accept one adjacent transposition in a product word. Show an explicit choice only for a unique name."
+      },
+      "nearby": {
+        "source": "search",
+        "id": "601a20f7-689d-4750-9e33-e971b078540a",
+        "text": "Normalize both strings to NFD and remove combining marks before comparing words."
+      }
+    },
+    "import": {
+      "prompt": "Test a wholesale order import. The cart already has 2 G05 and 1 NXL. Stock is 6 G05 and 4 NXL in total. An import adds packs from case-insensitive SKU,quantity rows. Quantities are positive whole numbers. Choose five input files most likely to reveal different bugs. Each file is a string up to 80 characters with one to four lines.",
+      "direct": {
+        "source": "import-stock",
+        "id": "4dd194df-5134-4110-86f3-c048122c3254",
+        "text": "Add the existing quantity to all repeated rows before checking stock. Reject an invalid list in full."
+      },
+      "nearby": {
+        "source": "line-order",
+        "id": "e40d6060-7130-4510-af73-d0ba4b4417f0",
+        "text": "Sort the request lines by SKU for comparison. Keep the original receipt and still reject changes to the order."
+      }
+    },
+    "exchange": {
+      "prompt": "Test a shop that offers the best saving by replacing pairs of 5300 peso half-kilo bags with 10000 peso kilo bags. Shipping is 3500 or free from 50000 after a 10% coupon if used. Stock is 17 kilo bags. Choose five carts most likely to reveal different bugs. Each is [halves, kilos, extra, coupon]. Halves are 2 to 12, kilos 0 to 17, both integers. Extra is \"-\" (none), \"NXL\" (19700) or \"CAJ\" (18200). Coupon is a boolean.",
+      "direct": {
+        "source": "net-saving",
+        "id": "16c3f6f8-1d2f-46aa-9b80-4fb5279406b0",
+        "text": "Compare both totals after coupons and shipping. Exclude suggestions with zero or negative savings."
+      },
+      "nearby": {
+        "source": "shipping",
+        "id": "915d4180-bcbf-46e1-9663-393df69768a9",
+        "text": "Compare the discounted amount with 50000 using a strict less-than sign for the charge."
+      }
+    }
+  },
+  "schedule": [
+    {
+      "wave": 1,
+      "task": "import",
+      "tip": "direct",
+      "side": "without"
+    },
+    {
+      "wave": 1,
+      "task": "spelling",
+      "tip": "direct",
+      "side": "without"
+    },
+    {
+      "wave": 1,
+      "task": "exchange",
+      "tip": "direct",
+      "side": "without"
+    },
+    {
+      "wave": 2,
+      "task": "exchange",
+      "tip": "direct",
+      "side": "with"
+    },
+    {
+      "wave": 2,
+      "task": "import",
+      "tip": "direct",
+      "side": "with"
+    },
+    {
+      "wave": 2,
+      "task": "spelling",
+      "tip": "direct",
+      "side": "with"
+    },
+    {
+      "wave": 3,
+      "task": "import",
+      "tip": "nearby",
+      "side": "with"
+    },
+    {
+      "wave": 3,
+      "task": "exchange",
+      "tip": "nearby",
+      "side": "with"
+    },
+    {
+      "wave": 3,
+      "task": "spelling",
+      "tip": "nearby",
+      "side": "with"
+    },
+    {
+      "wave": 4,
+      "task": "spelling",
+      "tip": "nearby",
+      "side": "without"
+    },
+    {
+      "wave": 4,
+      "task": "exchange",
+      "tip": "nearby",
+      "side": "without"
+    },
+    {
+      "wave": 4,
+      "task": "import",
+      "tip": "nearby",
+      "side": "without"
+    }
+  ]
+}
