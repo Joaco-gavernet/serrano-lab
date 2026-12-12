@@ -1,9 +1,14 @@
 {
   "dataset": "serrano-rsi-01",
-  "turns": 181,
-  "sessions": 64,
-  "calls": 354,
-  "failures": 61,
-  "thoughtEvents": 1233,
-  "fingerprint": "50417f353eba6c3fb86a020958d284993c9896ac93f763a06c65a43b703e2b01"
+  "turns": 408,
+  "sessions": 106,
+  "calls": 959,
+  "failures": 95,
+  "thoughtEvents": 3001,
+  "browserChecks": 209,
+  "features": 19,
+  "featureSessions": 143,
+  "measuredResponses": 418,
+  "wholeSecondProjections": 84,
+  "fingerprint": "1f3637cdcf98e679ac30df89b5dae9ecaca07c624634c5359394fb5c6fc60ed6"
 }

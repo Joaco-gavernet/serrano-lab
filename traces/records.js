@@ -17,7 +17,7 @@ const start = Date.parse('2026-12-12T14:00:00Z');
 
 export const turns = scenarios.flatMap((s) =>
   s.rows.map((row, n) => {
-    const id = s.actual[n] ?? s.id + '-turn-' + String(n + 1).padStart(2, '0');
+    const id = s.actual[n] ?? s.id + '-turn-' + String((s.offset ?? 0) + n + 1).padStart(2, '0');
     const at = start + (row.minute ?? s.minute) * 60000 + (row.minute == null ? n * 41000 : 0);
     const [pr, commit] = features[row.feature];
     const gap = s.batch ? 2200 : 3600;
@@ -40,6 +40,9 @@ export const turns = scenarios.flatMap((s) =>
             caseId: row.caseId,
             phase: row.phase,
             ...(row.evidence ? { evidence: row.evidence } : {}),
+            ...(row.failureScope ? { failureScope: row.failureScope } : {}),
+            ...(row.engine ? { engine: row.engine } : {}),
+            ...(row.sourceTurn ? { sourceTurn: row.sourceTurn } : {}),
             ...(previousCases[row.caseId] ? { relatedTurn: previousCases[row.caseId] } : {}),
             expectedErrors: tools.filter((t) => t.error && t.expected).length,
           }
@@ -81,6 +84,9 @@ export function tags(r) {
         origin: r.origin,
         ...(r.relatedTurn ? { related_turn_id: r.relatedTurn } : {}),
         ...(r.evidence ? { browser_test: r.evidence } : {}),
+        ...(r.failureScope ? { failure_scope: r.failureScope } : {}),
+        ...(r.engine ? { browser_engine: r.engine } : {}),
+        ...(r.sourceTurn ? { source_turn_id: r.sourceTurn } : {}),
       }
     : {};
 }

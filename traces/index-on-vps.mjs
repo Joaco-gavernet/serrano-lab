@@ -77,7 +77,15 @@ try {
   }
   const groups = Map.groupBy(
     comparisons,
-    ([, feature]) => ({ checkout: 'endpoint', catalog: 'ux', orders: 'data' })[feature] ?? 'tests',
+    ([, feature]) =>
+      ({
+        checkout: 'endpoint',
+        catalog: 'ux',
+        orders: 'data',
+        'confirmed-price': 'other',
+        'order-savings': 'other',
+        'search-recovery': 'other',
+      })[feature] ?? 'tests',
   );
   for (const [category, group] of groups) {
     // Replacing a populated category would deactivate its existing guidance.
@@ -132,11 +140,13 @@ try {
       r.side === 'with',
     );
   }
+  const guidance = await viewer.insights(repo);
+  assert.equal(guidance.length, comparisons.length);
   console.log({
     turnsVerified: records.length,
     sessions: new Set(linked).size,
     links: linked.length,
-    insights: (await viewer.insights(repo)).length,
+    insights: guidance.length,
     replays: replays.length,
     calls: indexed.map((a) => [a.branch, a.metrics.toolCalls, a.metrics.failedToolCalls]),
   });

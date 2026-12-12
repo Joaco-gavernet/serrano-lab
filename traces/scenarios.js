@@ -878,3 +878,8 @@ import { pulls, pairs, shoppingSessions } from './shopper.js';
 Object.assign(features, pulls);
 comparisons.push(...pairs);
 scenarios.push(...shoppingSessions(session, sol, terra, identities));
+
+import { pulls as updates, pairs as latestPairs, iterationSessions } from './iterations.js';
+Object.assign(features, updates);
+comparisons.push(...latestPairs);
+scenarios.push(...iterationSessions(session, sol, terra, identities));

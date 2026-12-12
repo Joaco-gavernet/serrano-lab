@@ -97,6 +97,54 @@ test('the published sample still matches the verified trace set', () => {
 });
 
 import browser from '../traces/browser.json' with { type: 'json' };
+import engines from '../traces/engines.json' with { type: 'json' };
+test('the first two releases remain identical after a new batch', () => {
+  const published = turns.slice(0, 181);
+  assert.equal(
+    digest(published.map((t) => t.sha).join('\n')),
+    '50417f353eba6c3fb86a020958d284993c9896ac93f763a06c65a43b703e2b01',
+  );
+  assert.equal(thoughtEvents(published).length, 1233);
+});
+test('each simulated step finishes before the next turn in the same session', () => {
+  const last = new Map();
+  for (const { record: r } of turns) {
+    const begin = Date.parse(r.timestamp);
+    assert((last.get(r.session) ?? 0) < begin, r.id);
+    last.set(r.session, begin + r.durationMs);
+    for (const op of r.tools) {
+      assert(
+        Date.parse(op.start) >= begin && Date.parse(op.start) + op.durationMs <= begin + r.durationMs,
+        op.callId,
+      );
+    }
+  }
+});
+test('browser matrix is complete and each failed call belongs to one error group', () => {
+  const groups = Map.groupBy(engines, (r) => r.engine);
+  assert.deepEqual([...groups.keys()], ['chromium', 'webkit', 'firefox']);
+  const expectedTitles = new Set(engines.map((r) => r.title));
+  assert.equal(expectedTitles.size, 59);
+  for (const samples of groups.values()) {
+    assert.deepEqual(new Set(samples.map((r) => r.title)), expectedTitles);
+    assert.equal(samples.flatMap((r) => r.requests).length, 118);
+    assert.deepEqual(
+      samples.flatMap((r) => r.requests.filter((q) => q.status >= 400).map((q) => q.code)).sort(),
+      ['OUT_OF_STOCK', 'PAYMENT_DECLINED', 'PAYMENT_TIMEOUT', 'PRICE_CHANGED'],
+    );
+    assert(samples.every((r) => r.status === 'passed'));
+  }
+  const failures = turns.map((t) => t.record).filter((r) => r.batch === 'checkout-03' && r.failed);
+  assert.deepEqual(
+    new Set(failures.map((r) => r.failureScope)),
+    new Set(['expected', 'test', 'environment', 'product', 'injected']),
+  );
+  for (const r of failures) {
+    assert.equal(r.failureScope === 'expected', r.expectedErrors > 0);
+    assert.equal(r.failureScope === 'injected', !!r.replay);
+    assert(logs.filter((e) => e.turnId === r.id).every((e) => e.payload.failure_scope === r.failureScope));
+  }
+});
 test('the original research set stays intact when sessions resume', () => {
   const original = turns.slice(0, 116);
   assert.equal(
@@ -124,37 +172,42 @@ test('the original research set stays intact when sessions resume', () => {
     sessions.set(r.session, r);
   }
 });
-test('browser actions and expected server errors are attached to the corresponding checks', () => {
-  const actual = turns
-    .map((t) => t.record)
-    .filter((r) => r.batch === 'storefront-02' && r.origin === 'browser-check');
-  assert.equal(actual.length, browser.length);
-  assert.equal(new Set(actual.map((r) => r.evidence)).size, browser.length);
-  assert.equal(
-    actual.reduce((n, r) => n + r.expectedErrors, 0),
-    3,
-  );
-  for (const row of browser) {
-    const r = actual.find((r) => r.evidence === row.title);
-    assert.equal(r.tools[0].input, row.file + ' · ' + row.title);
+for (const [batch, fixtures, errorCount] of [
+  ['storefront-02', browser, 3],
+  ['checkout-03', engines, 12],
+])
+  test(batch + ' browser actions and expected server errors are attached to the corresponding checks', () => {
+    const actual = turns
+      .map((t) => t.record)
+      .filter((r) => r.batch === batch && r.origin === 'browser-check');
+    assert.equal(actual.length, fixtures.length);
+    assert.equal(new Set(actual.map((r) => r.engine + ' ' + r.evidence)).size, fixtures.length);
     assert.equal(
-      r.tools[0].output,
-      row.status +
-        ' · ' +
-        row.actions +
-        ' actions · ' +
-        row.assertions +
-        ' assertions · ' +
-        row.durationMs +
-        ' ms',
+      actual.reduce((n, r) => n + r.expectedErrors, 0),
+      errorCount,
     );
-    assert.equal(r.tools.length, row.requests.length + 1);
-    for (const [index, request] of row.requests.entries()) {
-      const op = r.tools[index + 1];
-      assert.equal(op.input, 'POST ' + request.route);
-      assert.equal(op.output, request.status + ' ' + request.code + ' · ' + request.duration_ms + ' ms');
-      assert.equal(op.expected, request.status >= 400);
-      assert.equal(op.error, op.expected);
+    for (const row of fixtures) {
+      const r = actual.find((r) => r.evidence === row.title && r.engine === row.engine);
+      assert(r);
+      assert.equal(r.tools[0].input, row.file + ' · ' + row.title);
+      assert.equal(
+        r.tools[0].output,
+        row.status +
+          ' · ' +
+          row.actions +
+          ' actions · ' +
+          row.assertions +
+          ' assertions · ' +
+          row.durationMs +
+          ' ms',
+      );
+      assert.equal(r.tools.length, row.requests.length + 1);
+      for (const [index, request] of row.requests.entries()) {
+        const op = r.tools[index + 1];
+        assert.equal(op.input, 'POST ' + request.route);
+        assert.equal(op.output, request.status + ' ' + request.code + ' · ' + request.duration_ms + ' ms');
+        assert.equal(op.expected, request.status >= 400);
+        assert.equal(op.error, op.expected);
+      }
     }
-  }
-});
+  });

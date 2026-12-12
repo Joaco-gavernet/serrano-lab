@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { turns, thoughtEvents, installation, digest, tags } from './records.js';
 import { dataset, project, repo, scenarios } from './scenarios.js';
 
-import { caseIndex } from './case-index.js';
+import { browserIndex, caseIndex } from './case-index.js';
 
 const file = process.argv[2];
 assert(file, 'Supply the JSON export from the Serrano Lab all-events view.');
@@ -23,7 +23,7 @@ const live = execFileSync(
     'server-83',
     'docker exec -i thought-db-1 psql -X -v ON_ERROR_STOP=1 -U thought_reader -d thought -At',
   ],
-  { input: query, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 },
+  { input: query, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 },
 )
   .trim()
   .split('\n')
@@ -47,6 +47,7 @@ const rd = new Map(exported.map((e) => [e.event_id, e]));
 assert.equal(rd.size, turns.length);
 assert.equal(exported.length, rd.size);
 assert.equal(new Set(exported.map((t) => t.trace_id)).size, rd.size);
+let wholeSecondProjections = 0;
 let failures = 0,
   calls = 0;
 for (const { record: r, sha, json } of turns) {
@@ -91,7 +92,13 @@ for (const { record: r, sha, json } of turns) {
   assert.equal(props.sample_record, json);
   assert.equal(digest(props.sample_record), sha);
   assert.equal(event.convo_id, r.session);
-  assert.equal(event.event_timestamp_ms, Date.parse(r.timestamp));
+  // The Raindrop export projects the event time to whole seconds. The
+  // canonical record above and Thought captured_at both preserve milliseconds.
+  const timestamp = Date.parse(r.timestamp);
+  assert.equal(JSON.parse(props.sample_record).timestamp, r.timestamp);
+  assert.equal(event.event_timestamp_ms, Math.floor(timestamp / 1000) * 1000);
+  assert.equal(event.trace_started_at_ms, event.event_timestamp_ms);
+  if (timestamp !== event.event_timestamp_ms) wholeSecondProjections++;
   assert.equal(event.input, r.input);
   assert.equal(event.output, r.output);
   assert.equal(event.tool_call_count, r.tools.length);
@@ -109,6 +116,11 @@ const totals = {
   calls,
   failures,
   thoughtEvents: live.length,
+  browserChecks: turns.filter((t) => t.record.origin === 'browser-check').length,
+  features: new Set(turns.map((t) => t.record.pr)).size,
+  featureSessions: new Set(turns.map((t) => t.record.pr + ' ' + t.record.session)).size,
+  measuredResponses: turns.flatMap((t) => t.record.tools.filter((op) => op.name === 'shop_request')).length,
+  wholeSecondProjections,
   fingerprint,
 };
 console.log(totals);
@@ -148,7 +160,7 @@ if (process.argv.includes('--report')) {
     [
       '# Serrano Lab trace index',
       '',
-      'Each session name opens Raindrop. A PR number opens the same session in Criteria under that feature. A mixed session can have several links.',
+      'Each session name opens Raindrop. A PR number opens the same session in Criteria under that feature. A mixed session can have several links. See the [case index](CASES.md) and [browser checks](BROWSERS.md) for individual findings.',
       '',
       'Verified against the Raindrop export and Thought on ' +
         new Date().toLocaleDateString('en-GB', {
@@ -171,6 +183,13 @@ if (process.argv.includes('--report')) {
   writeFileSync(
     'CASES.md',
     caseIndex(
+      turns.map((t) => t.record),
+      links,
+    ),
+  );
+  writeFileSync(
+    'BROWSERS.md',
+    browserIndex(
       turns.map((t) => t.record),
       links,
     ),

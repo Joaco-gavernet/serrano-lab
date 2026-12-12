@@ -48,11 +48,11 @@ export const pairs = [
   ],
 ];
 
-const cmd = (input, output, error = false) => ({ name: 'exec_command', input, output, error });
-const check = (input, output, error = false) => ({ name: 'browser_check', input, output, error });
-const edit = (input, output) => ({ name: 'apply_patch', input, output, error: false });
-const inspect = (input, output) => ({ name: 'read_file', input, output, error: false });
-const turn = (feature, caseId, phase, input, output, ...tools) => ({
+export const cmd = (input, output, error = false) => ({ name: 'exec_command', input, output, error });
+export const check = (input, output, error = false) => ({ name: 'browser_check', input, output, error });
+export const edit = (input, output) => ({ name: 'apply_patch', input, output, error: false });
+export const inspect = (input, output) => ({ name: 'read_file', input, output, error: false });
+export const turn = (feature, caseId, phase, input, output, ...tools) => ({
   feature,
   caseId,
   phase,
@@ -77,7 +77,7 @@ const commits = {
 
 // Match by an explicit prefix, so retitling or dropping a browser check fails
 // the build instead of silently attaching its results to a different case.
-const paths = [
+export const paths = [
   [
     'all product photos',
     'merchandising',
@@ -220,7 +220,7 @@ const paths = [
   ],
 ];
 
-function browserTurn(run, route) {
+export function browserTurn(run, route) {
   const [, caseId, feature, input, output] = route;
   const tools = [
     {
@@ -543,7 +543,12 @@ export function shoppingSessions(session, sol, terra, identities) {
   assert.equal(sessions.size, paths.length + 1);
   for (const [i, [name, rows]] of [...sessions].entries())
     add('shop-' + name, name === 'responsive-grid' ? 337 : 337 + (i % 6), sol, rows);
-  for (const [i, [task, feature, input, advice]] of pairs.entries()) {
+  addReplays(add, sol, pairs, 340);
+  return results;
+}
+
+export function addReplays(add, sol, cases, minute) {
+  for (const [i, [task, feature, input, advice]] of cases.entries()) {
     const sample = evidence.find((c) => c.task === task);
     for (const side of ['without', 'with']) {
       const passed = side === 'with';
@@ -563,10 +568,9 @@ export function shoppingSessions(session, sol, terra, identities) {
         ),
       );
       if (passed) row.advice = advice;
-      add(task + '-' + side, 340 + i + (passed ? 0.5 : 0), sol, [row], {
+      add(task + '-' + side, minute + i + (passed ? 0.5 : 0), sol, [row], {
         replay: { task, side, file: sample.file, passed },
       });
     }
   }
-  return results;
 }

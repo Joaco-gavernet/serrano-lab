@@ -5,15 +5,71 @@ const raindrop = 'https://app.raindrop.ai/events?org=6edf683c&project=' + projec
 const criteria = 'http://127.0.0.1:4183/criteria/#/features/' + repo.replace('/', '~') + '~pr-';
 const git = 'https://github.com/' + repo + '/pull/';
 
-export function caseIndex(rows, links) {
+function traceLinks(links) {
   const rd = (r, title) => '[' + title + '](' + raindrop + '&view=conversations&event=' + r.id + ')';
   const th = (r, title) => '[' + title + '](' + criteria + r.pr + '/traces/' + links.get(r.session) + ')';
   const pr = (r) => '[#' + r.pr + '](' + git + r.pr + ')';
   const both = (r) => rd(r, 'Raindrop') + ' · ' + th(r, 'Thought');
+  return { rd, th, pr, both };
+}
+
+export function browserIndex(rows, links) {
+  const { both, pr } = traceLinks(links);
+  const engines = ['chromium', 'webkit', 'firefox'];
+  const recorded = rows.filter((r) => r.engine);
+  const groups = Map.groupBy(recorded, (r) => r.evidence);
+  const total = recorded.flatMap((r) => r.tools.filter((t) => t.name === 'shop_request'));
+  const output = [
+    '# Serrano browser checks',
+    '',
+    '[Case index](CASES.md) · [Session index](TRACES.md) · [Measured results](traces/engines.json)',
+    '',
+    'All ' +
+      groups.size +
+      ' checks passed in each engine. The ' +
+      recorded.length +
+      ' results include ' +
+      total.length +
+      ' API responses. Of these, ' +
+      total.filter((op) => op.expected).length +
+      ' are deliberate rejections. Each rejection test also checks recovery. A browser result is a measured test on an isolated shop. Each conversation is a synthetic way to group those results.',
+    '',
+    'Open a Raindrop turn or its matching Thought session. The number in the cell is the turn in that session. Elapsed times are test times, including setup. The browsers ran on different hosts, so the times cannot rank browser speed.',
+    '',
+    '| Check | Feature and case | Chromium | WebKit | Firefox |',
+    '| --- | --- | --- | --- | --- |',
+  ];
+  for (const [title, group] of [...groups].sort(([a], [b]) => a.localeCompare(b, 'en', { numeric: true }))) {
+    const first = group[0];
+    const cells = engines.map((engine) => {
+      const r = group.find((t) => t.engine === engine);
+      const duration = r.tools[0].output.split(' · ').at(-1);
+      const errors = r.tools.filter((t) => t.expected).map((t) => t.output.split(' ')[1]);
+      return (
+        both(r) + ' · ' + r.ordinal + ' · ' + duration + (errors.length ? ' · ' + errors.join(', ') : '')
+      );
+    });
+    output.push(
+      '| ' +
+        title.replaceAll('|', ' / ') +
+        ' | ' +
+        pr(first) +
+        ' <code>' +
+        first.caseId +
+        '</code> | ' +
+        cells.join(' | ') +
+        ' |',
+    );
+  }
+  return output.join('\n') + '\n';
+}
+
+export function caseIndex(rows, links) {
+  const { rd, th, pr, both } = traceLinks(links);
   const output = [
     '# Serrano case index',
     '',
-    'Each link pair opens the same work. Raindrop groups turns by conversation. Thought groups sessions by pull request. The [session index](TRACES.md) includes every conversation, including the interrupted and mixed sessions.',
+    'Each link pair opens the same work. Raindrop groups turns by conversation. Thought groups sessions by pull request. The [session index](TRACES.md) includes every conversation, including the interrupted and mixed sessions. The [browser index](BROWSERS.md) links each measured check in all three browser engines.',
     '',
     '## Reopened findings',
     '',
@@ -49,6 +105,37 @@ export function caseIndex(rows, links) {
   }
   output.push(
     '',
+    '## Error types in the checkout update',
+    '',
+    'Filter by <code>batch=checkout-03</code> and <code>failure_scope</code>. A single turn can report more than one failed call. A test can pass after it receives a required rejection.',
+    '',
+    '| Failure scope | What happened | Turns | Calls with errors | Example |',
+    '| --- | --- | ---: | ---: | --- |',
+  );
+  for (const [label, meaning] of Object.entries({
+    product: 'A defect or an incomplete feature',
+    test: 'A test setup or expectation failed',
+    environment: 'The browser or test worker stopped',
+    expected: 'An error response was required for this test',
+    injected: 'A separate test copy contains a known fault',
+  })) {
+    const group = rows.filter((r) => r.batch === 'checkout-03' && r.failureScope === label);
+    output.push(
+      '| ' +
+        label +
+        ' | ' +
+        meaning +
+        ' | ' +
+        group.length +
+        ' | ' +
+        group.reduce((n, r) => n + r.failed, 0) +
+        ' | ' +
+        both(group[0]) +
+        ' |',
+    );
+  }
+  output.push(
+    '',
     '## Cases by feature',
     '',
     'Use the case ID in the `case_id` property in either system. The original release uses session names and replay tasks. Each stage links to the first turn of that stage. Open the session to see the remaining turns. An expected rejection is a successful test of an error path.',
@@ -56,10 +143,12 @@ export function caseIndex(rows, links) {
     '| Case ID | Stages in Raindrop | Thought sessions by PR | Turns | Expected errors |',
     '| --- | --- | --- | ---: | ---: |',
   );
-  for (const [id, group] of Map.groupBy(
-    rows.filter((r) => r.caseId),
-    (r) => r.caseId,
-  )) {
+  for (const [id, group] of [
+    ...Map.groupBy(
+      rows.filter((r) => r.caseId),
+      (r) => r.caseId,
+    ),
+  ].sort(([a], [b]) => a.localeCompare(b, 'en'))) {
     const unique = new Map();
     const stages = new Map();
     for (const r of group.toSorted((a, b) => a.timestamp.localeCompare(b.timestamp))) {
