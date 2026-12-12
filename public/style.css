@@ -790,6 +790,53 @@ h1 em {
   white-space: normal;
   padding-block: 12px;
 }
+#search-choices:empty {
+  display: none;
+}
+.empty:has(#search-choices:not(:empty)) {
+  padding: 28px 0;
+  gap: 12px;
+}
+.empty:has(#search-choices:not(:empty)) > svg {
+  display: none;
+}
+#search-choices {
+  display: grid;
+  width: min(100%, 440px);
+  gap: 10px;
+  margin: 6px 0;
+}
+#search-choices button {
+  display: grid;
+  grid-template-columns: 62px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px 8px 8px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  text-align: left;
+  color: var(--ink);
+  background: var(--paper);
+}
+#search-choices button:hover,
+#search-choices button:focus-visible {
+  background: var(--wash);
+  border-color: var(--leaf);
+}
+#search-choices img {
+  width: 62px;
+  height: 62px;
+  border-radius: 10px;
+}
+#search-choices span {
+  color: var(--dim);
+  font-size: 14px;
+}
+#search-choices b {
+  display: block;
+  font-size: 16px;
+  color: var(--ink);
+}
 .empty p {
   max-width: 420px;
   overflow-wrap: anywhere;

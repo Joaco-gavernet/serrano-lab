@@ -1,0 +1,416 @@
+[
+  {
+    "engine": "chromium",
+    "title": "a hidden exact match can reopen without losing the query",
+    "file": "e2e/discovery.spec.js",
+    "status": "passed",
+    "durationMs": 176,
+    "assertions": 8,
+    "actions": 5,
+    "requests": []
+  },
+  {
+    "engine": "chromium",
+    "title": "Golden shows the actual saving per kilo and keeps the selected pack",
+    "file": "e2e/discovery.spec.js",
+    "status": "passed",
+    "durationMs": 462,
+    "assertions": 7,
+    "actions": 4,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "one typo offers an explicit correction and Back restores the exact query",
+    "file": "e2e/discovery.spec.js",
+    "status": "passed",
+    "durationMs": 217,
+    "assertions": 10,
+    "actions": 6,
+    "requests": []
+  },
+  {
+    "engine": "chromium",
+    "title": "Spanish fractions and decimal weights find the exact pack and survive a reload",
+    "file": "e2e/discovery.spec.js",
+    "status": "passed",
+    "durationMs": 570,
+    "assertions": 15,
+    "actions": 12,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "ambiguous Power search shows both packs and requires an explicit keyboard choice",
+    "file": "e2e/search-choices.spec.js",
+    "status": "passed",
+    "durationMs": 325,
+    "assertions": 20,
+    "actions": 8,
+    "requests": []
+  },
+  {
+    "engine": "chromium",
+    "title": "choices keep a half kilo, hide unavailable weights and preserve a price limit",
+    "file": "e2e/search-choices.spec.js",
+    "status": "passed",
+    "durationMs": 294,
+    "assertions": 25,
+    "actions": 10,
+    "requests": []
+  },
+  {
+    "engine": "chromium",
+    "title": "four almonds show stock before selection and the stock filter excludes sold out packs",
+    "file": "e2e/search-choices.spec.js",
+    "status": "passed",
+    "durationMs": 201,
+    "assertions": 9,
+    "actions": 4,
+    "requests": []
+  },
+  {
+    "engine": "chromium",
+    "title": "a spelling correction never changes the size, clears a filter or guesses a product code",
+    "file": "e2e/weight-correction.spec.js",
+    "status": "passed",
+    "durationMs": 279,
+    "assertions": 29,
+    "actions": 10,
+    "requests": []
+  },
+  {
+    "engine": "chromium",
+    "title": "a suggested spelling keeps the half kilo on a phone and preserves the original search",
+    "file": "e2e/weight-correction.spec.js",
+    "status": "passed",
+    "durationMs": 394,
+    "assertions": 12,
+    "actions": 10,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      }
+    ]
+  },
+  {
+    "engine": "chromium",
+    "title": "an adjacent typo can recover an exact 50 g bar and never a 500 g pack",
+    "file": "e2e/weight-correction.spec.js",
+    "status": "passed",
+    "durationMs": 194,
+    "assertions": 8,
+    "actions": 5,
+    "requests": []
+  },
+  {
+    "engine": "chromium",
+    "title": "two guided plural searches recover the kilo without guessing the ambiguous size",
+    "file": "e2e/weight-correction.spec.js",
+    "status": "passed",
+    "durationMs": 263,
+    "assertions": 22,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "a hidden exact match can reopen without losing the query",
+    "file": "e2e/discovery.spec.js",
+    "status": "passed",
+    "durationMs": 392,
+    "assertions": 8,
+    "actions": 5,
+    "requests": []
+  },
+  {
+    "engine": "webkit",
+    "title": "Golden shows the actual saving per kilo and keeps the selected pack",
+    "file": "e2e/discovery.spec.js",
+    "status": "passed",
+    "durationMs": 628,
+    "assertions": 7,
+    "actions": 4,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "one typo offers an explicit correction and Back restores the exact query",
+    "file": "e2e/discovery.spec.js",
+    "status": "passed",
+    "durationMs": 634,
+    "assertions": 10,
+    "actions": 6,
+    "requests": []
+  },
+  {
+    "engine": "webkit",
+    "title": "Spanish fractions and decimal weights find the exact pack and survive a reload",
+    "file": "e2e/discovery.spec.js",
+    "status": "passed",
+    "durationMs": 820,
+    "assertions": 15,
+    "actions": 12,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "ambiguous Power search shows both packs and requires an explicit keyboard choice",
+    "file": "e2e/search-choices.spec.js",
+    "status": "passed",
+    "durationMs": 719,
+    "assertions": 20,
+    "actions": 8,
+    "requests": []
+  },
+  {
+    "engine": "webkit",
+    "title": "choices keep a half kilo, hide unavailable weights and preserve a price limit",
+    "file": "e2e/search-choices.spec.js",
+    "status": "passed",
+    "durationMs": 510,
+    "assertions": 25,
+    "actions": 10,
+    "requests": []
+  },
+  {
+    "engine": "webkit",
+    "title": "four almonds show stock before selection and the stock filter excludes sold out packs",
+    "file": "e2e/search-choices.spec.js",
+    "status": "passed",
+    "durationMs": 403,
+    "assertions": 9,
+    "actions": 4,
+    "requests": []
+  },
+  {
+    "engine": "webkit",
+    "title": "a spelling correction never changes the size, clears a filter or guesses a product code",
+    "file": "e2e/weight-correction.spec.js",
+    "status": "passed",
+    "durationMs": 513,
+    "assertions": 29,
+    "actions": 10,
+    "requests": []
+  },
+  {
+    "engine": "webkit",
+    "title": "a suggested spelling keeps the half kilo on a phone and preserves the original search",
+    "file": "e2e/weight-correction.spec.js",
+    "status": "passed",
+    "durationMs": 809,
+    "assertions": 12,
+    "actions": 10,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      }
+    ]
+  },
+  {
+    "engine": "webkit",
+    "title": "an adjacent typo can recover an exact 50 g bar and never a 500 g pack",
+    "file": "e2e/weight-correction.spec.js",
+    "status": "passed",
+    "durationMs": 375,
+    "assertions": 8,
+    "actions": 5,
+    "requests": []
+  },
+  {
+    "engine": "webkit",
+    "title": "two guided plural searches recover the kilo without guessing the ambiguous size",
+    "file": "e2e/weight-correction.spec.js",
+    "status": "passed",
+    "durationMs": 479,
+    "assertions": 22,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "a hidden exact match can reopen without losing the query",
+    "file": "e2e/discovery.spec.js",
+    "status": "passed",
+    "durationMs": 1015,
+    "assertions": 8,
+    "actions": 5,
+    "requests": []
+  },
+  {
+    "engine": "firefox",
+    "title": "Golden shows the actual saving per kilo and keeps the selected pack",
+    "file": "e2e/discovery.spec.js",
+    "status": "passed",
+    "durationMs": 1742,
+    "assertions": 7,
+    "actions": 4,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 1
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "one typo offers an explicit correction and Back restores the exact query",
+    "file": "e2e/discovery.spec.js",
+    "status": "passed",
+    "durationMs": 2818,
+    "assertions": 10,
+    "actions": 6,
+    "requests": []
+  },
+  {
+    "engine": "firefox",
+    "title": "Spanish fractions and decimal weights find the exact pack and survive a reload",
+    "file": "e2e/discovery.spec.js",
+    "status": "passed",
+    "durationMs": 2511,
+    "assertions": 15,
+    "actions": 12,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "ambiguous Power search shows both packs and requires an explicit keyboard choice",
+    "file": "e2e/search-choices.spec.js",
+    "status": "passed",
+    "durationMs": 1272,
+    "assertions": 20,
+    "actions": 8,
+    "requests": []
+  },
+  {
+    "engine": "firefox",
+    "title": "choices keep a half kilo, hide unavailable weights and preserve a price limit",
+    "file": "e2e/search-choices.spec.js",
+    "status": "passed",
+    "durationMs": 1998,
+    "assertions": 25,
+    "actions": 10,
+    "requests": []
+  },
+  {
+    "engine": "firefox",
+    "title": "four almonds show stock before selection and the stock filter excludes sold out packs",
+    "file": "e2e/search-choices.spec.js",
+    "status": "passed",
+    "durationMs": 1717,
+    "assertions": 9,
+    "actions": 4,
+    "requests": []
+  },
+  {
+    "engine": "firefox",
+    "title": "a spelling correction never changes the size, clears a filter or guesses a product code",
+    "file": "e2e/weight-correction.spec.js",
+    "status": "passed",
+    "durationMs": 1330,
+    "assertions": 29,
+    "actions": 10,
+    "requests": []
+  },
+  {
+    "engine": "firefox",
+    "title": "a suggested spelling keeps the half kilo on a phone and preserves the original search",
+    "file": "e2e/weight-correction.spec.js",
+    "status": "passed",
+    "durationMs": 1705,
+    "assertions": 12,
+    "actions": 10,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  },
+  {
+    "engine": "firefox",
+    "title": "an adjacent typo can recover an exact 50 g bar and never a 500 g pack",
+    "file": "e2e/weight-correction.spec.js",
+    "status": "passed",
+    "durationMs": 1145,
+    "assertions": 8,
+    "actions": 5,
+    "requests": []
+  },
+  {
+    "engine": "firefox",
+    "title": "two guided plural searches recover the kilo without guessing the ambiguous size",
+    "file": "e2e/weight-correction.spec.js",
+    "status": "passed",
+    "durationMs": 1500,
+    "assertions": 22,
+    "actions": 11,
+    "requests": [
+      {
+        "route": "/api/quote",
+        "status": 200,
+        "code": "OK",
+        "duration_ms": 0
+      }
+    ]
+  }
+]

@@ -73,34 +73,37 @@ function isOneEdit(left, right) {
   );
 }
 
-export function suggestSearch(products, query) {
+export function searchRecovery(products, query) {
+  const none = { correction: null, choices: [] };
   const parsed = parseWeightQuery(query);
-  if (!parsed) return null;
+  if (!parsed) return none;
   const { text, grams } = parsed;
 
   const words = searchWords(text);
   if (!words.some((word) => word.length >= 4) || words.some((word) => /\p{N}/u.test(word))) {
-    return null;
+    return none;
   }
-  if (selectProducts(products, { query }).length) return null;
+  if (selectProducts(products, { query }).length) return none;
 
-  let suggestion = null;
+  const choices = [];
   for (const product of products) {
     const { name } = product;
-    if (name === suggestion || !matchesWeight(product, grams)) continue;
+    if (!matchesWeight(product, grams)) continue;
     const terms = searchWords(normalizeSearch(name));
     const unmatched = words.filter((word) => !terms.includes(word));
     if (unmatched.length !== 1 || unmatched[0].length < 4) continue;
     // A typo can prevent a known plural or synonym from matching its canonical form.
     const candidates = terms.flatMap((term) => [term, ...(variants.get(term) ?? [])]);
     if (!candidates.some((term) => term.length >= 4 && isOneEdit(unmatched[0], term))) continue;
-    if (suggestion !== null) return null;
-    suggestion = name;
+    choices.push(product);
   }
-  if (suggestion === null || grams === undefined) return suggestion;
-
-  const weight = grams % 1000 === 0 ? `${grams / 1000} kg` : `${grams} g`;
-  return `${suggestion} ${weight}`;
+  if (!choices.length) return none;
+  // Two packs of Golden can share a name. Never pick one of two different names.
+  const { name } = choices[0];
+  if (choices.some((p) => p.name !== name)) return { correction: null, choices };
+  const weight =
+    grams === undefined ? '' : grams % 1000 === 0 ? ' ' + grams / 1000 + ' kg' : ' ' + grams + ' g';
+  return { correction: name + weight, choices: [] };
 }
 
 export function selectProducts(

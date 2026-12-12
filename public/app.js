@@ -1,4 +1,4 @@
-import { selectProducts, pricePerKg, suggestSearch } from './catalog.js';
+import { selectProducts, pricePerKg, searchRecovery } from './catalog.js';
 import {
   $,
   api,
@@ -158,7 +158,17 @@ function show() {
   grid.innerHTML = list.map(productCard).join('');
   restore();
   $('empty').hidden = !!list.length;
-  if (list.length) return;
+  $('search-choices').replaceChildren();
+  if (!list.length) showEmpty();
+}
+
+function acceptSearch(value) {
+  query.value = value;
+  update(true, true);
+  grid.querySelector('[data-detail]')?.focus({ preventScroll: true });
+}
+
+function showEmpty() {
   const noSaved = savedOnly && !basket.favorites.size;
   $('empty-title').textContent = noSaved ? 'Todavía no guardaste productos' : 'No encontramos productos';
   $('empty-body').textContent = noSaved
@@ -169,7 +179,25 @@ function show() {
   const action = $('suggest-query');
   action.hidden = true;
   if (!query.value.trim() || noSaved) return;
-  const correction = suggestSearch(products, query.value);
+  const { correction, choices } = searchRecovery(products, query.value);
+  if (choices.length) {
+    const visible = results(filters, '').filter((p) => choices.includes(p));
+    if (!visible.length) return;
+    $('empty-title').textContent = '¿Qué producto buscabas?';
+    $('empty-body').textContent = 'Sin coincidencias exactas para “' + query.value.trim() + '”.';
+    $('status').textContent =
+      visible.length === 1
+        ? 'Hay una opción similar en tu selección.'
+        : 'Hay ' + visible.length + ' opciones similares en tu selección.';
+    for (const p of visible) {
+      const choice = document.createElement('button');
+      choice.type = 'button';
+      choice.innerHTML = `${photo(p)}<span><b>${p.name}</b>${pack(p)} · ${p.stock ? pesos(p.price) : 'Sin stock'}</span>${icon('arrow')}`;
+      choice.onclick = () => acceptSearch(p.name + ' ' + pack(p));
+      $('search-choices').append(choice);
+    }
+    return;
+  }
   const inCatalog = selectProducts(products, { query: query.value }).length;
   if (correction && results(filters, correction).length) {
     $('empty-body').textContent = 'No hay resultados para “' + query.value.trim() + '”.';
@@ -183,14 +211,12 @@ function show() {
   } else return;
   action.hidden = false;
   action.onclick = () => {
-    if (correction) query.value = correction;
-    else {
+    if (!correction) {
       filters = {};
       category = '';
       savedOnly = false;
     }
-    update(true, true);
-    grid.querySelector('[data-detail]')?.focus({ preventScroll: true });
+    acceptSearch(correction ?? query.value);
   };
 }
 function refreshBasket() {

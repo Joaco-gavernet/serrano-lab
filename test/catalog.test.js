@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { products as demoProducts } from '../lib/products.js';
-import { selectProducts, suggestSearch } from '../public/catalog.js';
+import { selectProducts, searchRecovery } from '../public/catalog.js';
 
 const products = [
   { sku: 'M', name: 'Molino manual', price: 42, stock: 2, category: 'Café' },
@@ -87,7 +87,7 @@ test('suggests a full product name for a clear one-character typo', () => {
   ];
 
   for (const [query, expected] of cases) {
-    assert.equal(suggestSearch(demoProducts, query), expected, query);
+    assert.equal(searchRecovery(demoProducts, query).correction, expected, query);
   }
 });
 
@@ -95,7 +95,7 @@ test('omits suggestions for short, numeric, exact, unrelated or ambiguous search
   const queries = ['', 'pit', '500 g', 'G05', 'G06', 'caju', 'pista', 'miel', 'cranola', 'cranola golde'];
 
   for (const query of queries) {
-    assert.equal(suggestSearch(demoProducts, query), null, query);
+    assert.equal(searchRecovery(demoProducts, query).correction, null, query);
   }
 });
 
@@ -116,7 +116,7 @@ test('suggests a unique typo correction with the requested package weight', () =
   ];
 
   for (const [query, expected] of cases) {
-    assert.equal(suggestSearch(demoProducts, query), expected, query);
+    assert.equal(searchRecovery(demoProducts, query).correction, expected, query);
   }
 });
 
@@ -182,7 +182,7 @@ test('adjacent letter swaps in long catalog words keep the original pack in all 
         const i = index + offset;
         if (name[i] === name[i + 1]) continue;
         const query = name.slice(0, i) + name[i + 1] + name[i] + name.slice(i + 2) + ' ' + pack;
-        const corrected = suggestSearch(demoProducts, query);
+        const corrected = searchRecovery(demoProducts, query).correction;
         const matches = selectProducts(demoProducts, { query: corrected ?? query });
         if (matches.length !== 1 || matches[0].sku !== sku) missed.push(query);
         cases++;
@@ -196,7 +196,7 @@ test('adjacent letter swaps in long catalog words keep the original pack in all 
 test('two independent guided examples recover only the requested Golden kilo', () => {
   for (const query of ['granloas golden 1 kg', 'granoals golden 1 kg']) {
     assert.deepEqual(selectProducts(demoProducts, { query }), []);
-    assert.equal(suggestSearch(demoProducts, query), 'Granola Golden 1 kg', query);
+    assert.equal(searchRecovery(demoProducts, query).correction, 'Granola Golden 1 kg', query);
   }
   for (const query of [
     'pwoer',
@@ -208,9 +208,9 @@ test('two independent guided examples recover only the requested Golden kilo', (
     'granloas G10',
     'granoals golden 0 g',
   ]) {
-    assert.equal(suggestSearch(demoProducts, query), null, query);
+    assert.equal(searchRecovery(demoProducts, query).correction, null, query);
   }
-  assert.equal(suggestSearch(demoProducts, 'pwoer 50 g'), 'Barra Power 50 g');
+  assert.equal(searchRecovery(demoProducts, 'pwoer 50 g').correction, 'Barra Power 50 g');
 });
 
 test('one swap in each supported plural or cashew alias preserves the requested listing', () => {
@@ -237,7 +237,7 @@ test('one swap in each supported plural or cashew alias preserves the requested 
         for (let i = 0; i < alias.length - 1; i++) {
           if (alias[i] === alias[i + 1]) continue;
           const query = search(alias.slice(0, i) + alias[i + 1] + alias[i] + alias.slice(i + 2));
-          const corrected = suggestSearch(demoProducts, query);
+          const corrected = searchRecovery(demoProducts, query).correction;
           const matches = selectProducts(demoProducts, { query: corrected ?? query });
           if (matches.length !== 1 || matches[0].sku !== sku) missed.push(query);
           cases++;
@@ -247,4 +247,27 @@ test('one swap in each supported plural or cashew alias preserves the requested 
   }
   assert.equal(cases, 93);
   assert.deepEqual(missed, [], missed.length + ' missed out of ' + cases);
+});
+
+test('ambiguous spellings list each eligible pack without picking a product', () => {
+  for (const [query, skus] of [
+    ['pwoer', ['GPO', 'BPO']],
+    ['granloas 500 g', ['GPO', 'G05']],
+    ['granloa', ['GPO', 'G05', 'G10']],
+    ['almndra', ['ANP', 'AGU', 'ACA', 'ADA']],
+    ['pwoer 1 kg', []],
+    ['granloas 750g', []],
+    ['pwoer 50g 500g', []],
+    ['P19', []],
+    ['gpo', []],
+    ['power', []],
+  ]) {
+    const { correction, choices } = searchRecovery(demoProducts, query);
+    assert.equal(correction, null, query);
+    assert.deepEqual(
+      choices.map((p) => p.sku),
+      skus,
+      query,
+    );
+  }
 });
