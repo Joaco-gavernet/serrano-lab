@@ -1,0 +1,41 @@
+[
+  {
+    "engine": "chromium",
+    "passed": 79,
+    "assertions": 723,
+    "requests": 150,
+    "expectedErrors": [
+      "OUT_OF_STOCK",
+      "PAYMENT_DECLINED",
+      "PAYMENT_TIMEOUT",
+      "PRICE_CHANGED"
+    ],
+    "signature": "e01c6465179431a1f0bfbefd87f08c4bd9a1fbd4c50bbe585dfef6a4e628e590"
+  },
+  {
+    "engine": "webkit",
+    "passed": 79,
+    "assertions": 723,
+    "requests": 150,
+    "expectedErrors": [
+      "OUT_OF_STOCK",
+      "PAYMENT_DECLINED",
+      "PAYMENT_TIMEOUT",
+      "PRICE_CHANGED"
+    ],
+    "signature": "e01c6465179431a1f0bfbefd87f08c4bd9a1fbd4c50bbe585dfef6a4e628e590"
+  },
+  {
+    "engine": "firefox",
+    "passed": 79,
+    "assertions": 723,
+    "requests": 150,
+    "expectedErrors": [
+      "OUT_OF_STOCK",
+      "PAYMENT_DECLINED",
+      "PAYMENT_TIMEOUT",
+      "PRICE_CHANGED"
+    ],
+    "signature": "e01c6465179431a1f0bfbefd87f08c4bd9a1fbd4c50bbe585dfef6a4e628e590"
+  }
+]

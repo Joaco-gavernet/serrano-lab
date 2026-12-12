@@ -8,10 +8,10 @@ export function addResults(
   { previous, sample, checks, featureName, revision, tag, start },
 ) {
   const baseline = new Map();
-  const files = new Set(sample.map((t) => t.file));
+  const titles = new Set(sample.map((t) => t.title));
   for (const s of history.filter((s) => s.batch === previous)) {
     for (const [i, r] of s.rows.entries())
-      if (r.engine && files.has(r.tools[0].input.split(' · ')[0]))
+      if (r.engine && titles.has(r.evidence))
         baseline.set(r.engine + ' ' + r.evidence, {
           id: s.id + '-turn-' + String(i + 1).padStart(2, '0'),
           row: r,

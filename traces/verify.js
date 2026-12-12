@@ -1,15 +1,22 @@
-// Compare the project-only Raindrop JSON export with actual Thought payloads.
+// Compare both saved datasets, the native events export and the stored Thought payloads.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { turns, thoughtEvents, installation, digest, tags } from './records.js';
 import { dataset, scenarios } from './scenarios.js';
+import { parse } from 'csv-parse/sync';
+import { verifyTables } from './dataset.js';
+import delivery from './raindrop.json' with { type: 'json' };
+import { browserIndex, caseIndex, destinations, datasetNote, sessionDataset } from './case-index.js';
+import { saveReview } from './review.js';
 
-import { browserIndex, caseIndex, destinations } from './case-index.js';
-import { reviewPage } from './review.js';
-
-const file = process.argv[2];
-assert(file, 'Supply the JSON export from the Serrano Lab all-events view.');
+const [file, turnCSV, sessionCSV] = process.argv.slice(2);
+assert(
+  sessionCSV && !sessionCSV.startsWith('--'),
+  'Supply the Events JSON, turn CSV and session CSV exports.',
+);
+const readCSV = (path) => parse(readFileSync(path), { columns: true, bom: true });
+const saved = verifyTables(readCSV(turnCSV), readCSV(sessionCSV));
 const exported = JSON.parse(readFileSync(file, 'utf8'));
 const query = `select json_build_object('seq',e.seq,'turn',e.turn_id,'subagent',e.subagent_id,
   'session',s.external_id,'internal',s.id,'agent',s.agent,'event',e.data,
@@ -80,15 +87,22 @@ for (const type of ['SubagentStart', 'SubagentStop']) {
   assert(hooks.every((e) => e.session === lead && children.has(e.subagent)));
 }
 const rd = new Map(exported.map((e) => [e.event_id, e]));
-assert.equal(rd.size, turns.length);
+const liveTurns = turns.filter((t) => rd.has(t.record.id));
+assert.equal(rd.size, liveTurns.length, 'Unexpected event in the project export');
+assert.deepEqual(
+  turns.filter((t) => !rd.has(t.record.id)).map((t) => t.record.id),
+  delivery.datasetOnly,
+  'Raindrop Events coverage has changed. Review the exported IDs.',
+);
 assert.equal(exported.length, rd.size);
 assert.equal(new Set(exported.map((t) => t.trace_id)).size, rd.size);
 assert.equal(new Set(exported.map((t) => t.database_event_id)).size, rd.size);
-assert.deepEqual(new Set(exported.map((t) => t.convo_id)), new Set(links.keys()));
+const rdSessions = new Set(exported.map((t) => t.convo_id));
+assert.deepEqual(rdSessions, new Set(liveTurns.map((t) => t.record.session)));
 let wholeSecondProjections = 0;
-let failures = 0,
-  calls = 0;
-for (const { record: r, sha, json } of turns) {
+let raindropEventErrors = 0,
+  raindropEventCalls = 0;
+for (const { record: r, sha, json } of liveTurns) {
   const event = rd.get(r.id);
   assert(event, 'Missing event ' + r.id);
   const props = event.properties;
@@ -143,14 +157,22 @@ for (const { record: r, sha, json } of turns) {
   assert.equal(event.tool_error_count, r.failed);
   assert.equal(event.spans, r.tools.length);
   assert.equal(props['raindrop.app.commit_sha'], r.commit);
-  failures += event.tool_error_count;
-  calls += event.tool_call_count;
+  raindropEventErrors += event.tool_error_count;
+  raindropEventCalls += event.tool_call_count;
 }
+const calls = turns.reduce((n, t) => n + t.record.tools.length, 0);
+const failures = turns.reduce((n, t) => n + t.record.failed, 0);
 assert.equal(nativeCalls.size, calls);
 const fingerprint = digest(turns.map((t) => t.sha).join('\n'));
 const totals = {
   dataset,
-  turns: rd.size,
+  turns: turns.length,
+  ...saved,
+  raindropEvents: rd.size,
+  raindropEventSessions: rdSessions.size,
+  raindropEventCalls,
+  raindropEventErrors,
+  datasetOnly: delivery.datasetOnly.length,
   sessions: links.size,
   parentLinks: children.size,
   agentStarts: callsByChild.size,
@@ -195,7 +217,7 @@ if (process.argv.includes('--report')) {
       '| [' +
       label +
       '](' +
-      urls.raindrop +
+      (urls.datasetOnly ? sessionDataset + ' "Row ' + first.session + '"' : urls.raindrop) +
       ') | [Session](' +
       urls.thought +
       ') · ' +
@@ -216,16 +238,18 @@ if (process.argv.includes('--report')) {
     [
       '# Serrano Lab trace index',
       '',
-      'Each session name opens Raindrop. In Criteria, select **Session** to read the same conversation. Select a PR number to review its feature. A mixed session can link to several features. See the [case index](CASES.md) and [browser checks](BROWSERS.md) for individual findings.',
+      datasetNote(turns.map((t) => t.record)),
       '',
-      'Verified against the Raindrop export and Thought on ' +
+      'Session names open the first Raindrop event when available. For sessions with no event, find the session name in the conversation dataset. Select **Session** to read the full conversation in Thought. Select a PR number to review a feature. See the [case index](CASES.md) and [browser checks](BROWSERS.md) for individual findings.',
+      '',
+      'Verified against all three Raindrop exports and Thought on ' +
         new Date().toLocaleDateString('en-GB', {
           timeZone: 'America/Argentina/Buenos_Aires',
           dateStyle: 'long',
         }) +
         '.',
       '',
-      '- ' + rd.size + ' unique turns in ' + links.size + ' sessions',
+      '- ' + turns.length + ' unique turns in ' + links.size + ' sessions',
       '- ' + calls + ' tool calls including ' + failures + ' errors and expected rejections',
       '- ' + live.length + ' Thought events including hooks, calls and results',
       '- SHA-256 of ordered turn hashes `' + fingerprint + '`',
@@ -250,7 +274,6 @@ if (process.argv.includes('--report')) {
       links,
     ),
   );
-  mkdirSync('reports', { recursive: true });
-  writeFileSync('reports/serrano-review.html', reviewPage(turns, links, totals));
+  saveReview(links, totals, events);
   writeFileSync('traces/verified.json', JSON.stringify(totals, null, 2) + '\n');
 }

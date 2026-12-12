@@ -55,3 +55,9 @@ Both pairs tied on the primary outcome. No answer exposed the original plural fa
 The guided sessions proposed two new inputs, `granloas golden 1 kg` and `granoals golden 1 kg`. The original and all four changed copies missed the same correction. This is a separate product problem. It earns no credit under the registered rules. An independent check against the intended product is necessary when the original and changed copies share the same error.
 
 Run `node traces/probes/evaluate.js --follow-up` for [the recorded results](followup-results.json). The [test fixture](fixture/objects.txt) pins the four unmodified files from the registered shop revision. Tests compare their Git object IDs before scoring. The live shop can change without altering the original measurements.
+
+## From a missed test to two shop changes
+
+[Repair the plural searches](https://github.com/Joaco-gavernet/serrano-lab/pull/30) and [let buyers choose between two similar products](https://github.com/Joaco-gavernet/serrano-lab/pull/31) are separate changes. The first preserves the intended weight across all 93 new alias swaps. The second shows product choices for an ambiguous spelling without choosing for the buyer. The original experiment and scores stay on the original revision. [Open the sequence in both systems](../../CASES.md#a-missed-spelling-test).
+
+A later Firefox run failed after Back followed by immediate reload. The [test repair](../../docs/HISTORY.md) keeps the 40 observed states and checks each action separately.

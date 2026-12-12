@@ -24,7 +24,9 @@ assert.equal(new Set(turns.map((t) => t.record.id)).size, turns.length);
 console.log({
   project,
   dataset,
-  verified: prefix.length,
+  verifiedDatasetTurns: verified.datasetTurns,
+  raindropEvents: verified.raindropEvents,
+  datasetOnly: verified.datasetOnly,
   appending: rows.length,
   spans,
   thoughtEvents: logs.length,

@@ -1,0 +1,32 @@
+[
+  {
+    "engine": "chromium",
+    "title": "choices keep a half kilo, hide unavailable weights and preserve a price limit",
+    "file": "e2e/search-choices.spec.js",
+    "status": "passed",
+    "durationMs": 333,
+    "assertions": 28,
+    "actions": 10,
+    "requests": []
+  },
+  {
+    "engine": "webkit",
+    "title": "choices keep a half kilo, hide unavailable weights and preserve a price limit",
+    "file": "e2e/search-choices.spec.js",
+    "status": "passed",
+    "durationMs": 501,
+    "assertions": 28,
+    "actions": 10,
+    "requests": []
+  },
+  {
+    "engine": "firefox",
+    "title": "choices keep a half kilo, hide unavailable weights and preserve a price limit",
+    "file": "e2e/search-choices.spec.js",
+    "status": "passed",
+    "durationMs": 1859,
+    "assertions": 28,
+    "actions": 10,
+    "requests": []
+  }
+]

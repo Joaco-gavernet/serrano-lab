@@ -47,3 +47,66 @@ for (const [name, runs, previous, added, requests, assertions] of [
     assert.equal(suite.size - new Set(previous.map((r) => r.title)).size, added);
   });
 }
+
+import { createHash } from 'node:crypto';
+import reload from '../traces/reload.json' with { type: 'json' };
+import history from '../traces/history.json' with { type: 'json' };
+import release from '../traces/release.json' with { type: 'json' };
+test('the complete release matches the saved status, assertions and API sequence for every browser check', () => {
+  assert.deepEqual(
+    release.map((r) => r.engine),
+    ['chromium', 'webkit', 'firefox'],
+  );
+  for (const result of release) {
+    const latest = new Map(
+      [...corrections, ...choices, ...reload]
+        .filter((t) => t.engine === result.engine)
+        .map((t) => [t.title, t]),
+    );
+    const checks = [...latest.values()]
+      .map((r) => [
+        r.file,
+        r.title,
+        r.status,
+        r.assertions,
+        r.requests.map((q) => [q.route, q.status, q.code]),
+      ])
+      .sort((a, b) => (a[1] < b[1] ? -1 : 1));
+    const signature = createHash('sha256').update(JSON.stringify(checks)).digest('hex');
+    assert.equal(latest.size, 79);
+    assert.deepEqual(result, {
+      engine: result.engine,
+      passed: 79,
+      assertions: 723,
+      requests: 150,
+      expectedErrors: ['OUT_OF_STOCK', 'PAYMENT_DECLINED', 'PAYMENT_TIMEOUT', 'PRICE_CHANGED'],
+      signature,
+    });
+  }
+});
+
+test('the Firefox history diagnostic preserves each observation and the stronger three-browser check', () => {
+  assert.equal(history.order.length, 40);
+  const misses = { immediate: 0, confirmed: 0 };
+  history.order.forEach((id, i) => {
+    const item = history.table[id];
+    assert.equal(item.mode, i % 2 ? 'confirmed' : 'immediate');
+    const same = item.urlBeforeReload === item.urlAfterReload;
+    assert.equal(item.choices, Number(same));
+    assert.equal(item.query, same ? 'granloas 500 g' : 'Granola Golden 500 g');
+    assert.deepEqual(item.items, same ? [] : ['G05']);
+    if (!same) misses[item.mode]++;
+  });
+  assert.deepEqual(misses, history.summary);
+  assert.deepEqual(misses, { immediate: 1, confirmed: 0 });
+  assert.deepEqual(
+    reload.map((t) => t.engine),
+    ['chromium', 'webkit', 'firefox'],
+  );
+  for (const after of reload) {
+    const before = choices.find((t) => t.title === after.title && t.engine === after.engine);
+    assert.equal(after.status, 'passed');
+    assert.equal(after.assertions, before.assertions + 3);
+    assert.deepEqual(sequence(after), sequence(before));
+  }
+});

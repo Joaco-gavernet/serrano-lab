@@ -100,6 +100,8 @@ test('the published sample still matches the verified trace set', () => {
 });
 
 import browser from '../traces/browser.json' with { type: 'json' };
+import reload from '../traces/reload.json' with { type: 'json' };
+import choices from '../traces/choices.json' with { type: 'json' };
 import focus from '../traces/focus.json' with { type: 'json' };
 import corrections from '../traces/corrections.json' with { type: 'json' };
 import wholesale from '../traces/wholesale.json' with { type: 'json' };
@@ -184,6 +186,8 @@ for (const [batch, fixtures, errorCount] of [
   ['wholesale-05', wholesale, 12],
   ['spelling-06', corrections, 12],
   ['followup-07', focus, 0],
+  ['choices-08', choices, 0],
+  ['history-09', reload, 0],
 ])
   test(batch + ' browser actions and expected server errors are attached to the corresponding checks', () => {
     const actual = turns
@@ -260,12 +264,14 @@ test('the paired pilot keeps its verified records and turns when the shop change
 test('repeat checks refer to the same test and browser on the earlier build', () => {
   const rows = turns.map((t) => t.record);
   const retests = rows.filter((r) => r.baselineTurn);
-  assert.equal(retests.length, 177 + 216 + 21);
-  assert.equal(new Set(retests.map((r) => r.baselineTurn)).size, 177 + 216 + 21);
+  assert.equal(retests.length, 177 + 216 + 21 + 24 + 3);
+  assert.equal(new Set(retests.map((r) => r.baselineTurn)).size, 177 + 216 + 21 + 24 + 3);
   const releases = {
     'wholesale-05': ['checkout-03', 'list-links'],
     'spelling-06': ['wholesale-05', 'weight-correction'],
     'followup-07': ['spelling-06', 'plural-search'],
+    'choices-08': ['followup-07', 'search-choices'],
+    'history-09': ['choices-08', 'choice-history'],
   };
   for (const r of retests) {
     const [previous, revision] = releases[r.batch];

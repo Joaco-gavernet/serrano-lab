@@ -900,3 +900,11 @@ scenarios.push(...correctionSessions(session, sol, scenarios), ...probeSessions(
 import { followupFeatures, followupSessions } from './followup.js';
 Object.assign(features, followupFeatures);
 scenarios.push(...followupSessions(session, sol, scenarios));
+
+import { choiceFeature, choiceSessions } from './choices.js';
+Object.assign(features, choiceFeature);
+scenarios.push(...choiceSessions(session, sol, scenarios));
+
+import { historyFeature, historySessions } from './history.js';
+Object.assign(features, historyFeature);
+scenarios.push(...historySessions(session, sol, scenarios));

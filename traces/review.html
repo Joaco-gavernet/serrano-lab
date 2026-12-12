@@ -69,6 +69,12 @@
         color: var(--ink);
         text-underline-offset: 3px;
       }
+      #coverage a {
+        white-space: nowrap;
+      }
+      #coverage {
+        text-wrap: balance;
+      }
       header {
         background: var(--ink);
         color: #fffdf5;
@@ -219,12 +225,26 @@
       .side {
         border-right: 1px solid var(--line);
       }
-      #count {
+      .result-summary {
         background: #eeefe5;
-        padding: 13px 19px;
+        padding: 8px 15px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
         font-size: 13px;
         font-weight: 600;
         color: #43574b;
+      }
+      #save {
+        font-size: 12px;
+        padding: 6px 10px;
+        white-space: nowrap;
+        background: var(--white);
+      }
+      #save:disabled {
+        opacity: 0.6;
+        cursor: default;
       }
       #list {
         overflow-y: auto;
@@ -349,6 +369,27 @@
       summary {
         font-weight: 600;
         font-size: 14px;
+      }
+      #thread > section {
+        margin: 16px 0;
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+      #thread > section > * + * {
+        margin-top: 10px;
+      }
+      #thread > section > p:first-of-type {
+        background: #f1f5ed;
+        padding: 12px;
+        border-radius: 8px;
+      }
+      #thread details {
+        padding-top: 0;
+        border: 0;
+      }
+      .lookup {
+        user-select: all;
       }
       dd {
         margin: 3px 0 10px;
@@ -501,7 +542,7 @@
       <div class="row hero">
         <div>
           <h1>Trace review</h1>
-          <p class="sub">Verified in Raindrop and Thought · serrano-rsi-01</p>
+          <p class="sub" id="coverage"></p>
         </div>
         <div class="stats" id="stats"></div>
       </div>
@@ -522,7 +563,10 @@
       </div>
       <div class="panel">
         <section class="side" aria-label="Results">
-          <div id="count" role="status"></div>
+          <div class="result-summary">
+            <div id="count" role="status"></div>
+            <button id="save" title="Save the displayed turns as one JSON record per line">Save JSONL</button>
+          </div>
           <div id="list"></div>
         </section>
         <article id="detail" tabindex="-1" aria-label="Selected turn"></article>
@@ -541,9 +585,11 @@
     <script>
       'use strict';
       const $ = (id) => document.getElementById(id);
-      const { records, path, totals } = JSON.parse($('data').textContent);
+      const { records, path, spelling, totals, turnDataset, sessionDataset } = JSON.parse(
+        $('data').textContent,
+      );
       const byId = new Map(records.map((r) => [r.id, r]));
-      const steps = new Map(path);
+      const steps = new Map([...path, ...spelling]);
       const list = $('list'),
         detail = $('detail');
       const fmt = (n) => n.toLocaleString('en-US');
@@ -588,6 +634,13 @@
         $('stats').append(item);
       }
       $('hash').textContent = 'SHA-256 · ' + totals.fingerprint;
+      $('coverage').append(
+        'Verified in Thought and Raindrop · ',
+        link('Turns', turnDataset),
+        ' · ',
+        link('Conversations', sessionDataset),
+        ' · ' + fmt(totals.raindropEvents) + ' in Events',
+      );
       const unique = (rows, key) => new Set(rows.map((r) => r[key]));
       const mixed = new Set(
         records
@@ -606,8 +659,18 @@
           records,
         ],
         [
+          'Missed fault',
+          'The revised tip still missed the original fault. Two guided examples exposed another problem. Follow both repairs and the final browser checks.',
+          spelling.map(([id]) => byId.get(id)),
+        ],
+        [
+          'Test selection',
+          'Eight pairs proposed five tests per session. Compare the four known faults with the inputs each agent chose. The last two pairs used a revised tip.',
+          records.filter((r) => r.origin === 'agent-probe'),
+        ],
+        [
           'Agent handoffs',
-          'Follow the main session and its three agents. These are short summaries of the work.',
+          'Follow the main session, three product agents and the dispatch of each group of independent Sol trials.',
           records.filter((r) => r.origin === 'development-summary'),
         ],
         [
@@ -627,13 +690,20 @@
         ],
         [
           'Retests',
-          'Compare the same check in the same browser before and after the wholesale update.',
+          'Compare the same check in the same browser across shop versions. Each link leads to the earlier result for that check.',
           records.filter((r) => r.baselineTurn),
         ],
         [
           'Error paths',
           'Includes intentional failures and required rejections. A rejected request can be a successful test.',
           records.filter((r) => r.failed),
+        ],
+        [
+          'Dataset only',
+          'These ' +
+            totals.datasetOnly +
+            ' turns reached the free plan limit. Each is saved in Thought and both Raindrop datasets. Find the turn by its row ID.',
+          records.filter((r) => r.urls.datasetOnly),
         ],
       ];
       let active;
@@ -664,6 +734,15 @@
         }
         refresh(id);
       }
+      function download(rows) {
+        const lines = rows.map(({ sha, urls, ...record }) => JSON.stringify(record) + '\n');
+        const file = new Blob(lines, { type: 'application/x-ndjson' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(file);
+        a.download = totals.dataset + '-' + rows.length + '-turns.jsonl';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }
       function refresh(id) {
         const words = $('search').value.toLowerCase().trim().split(/\s+/);
         const filtered = active[2].filter(
@@ -672,6 +751,8 @@
             words.every((w) => textIndex.get(r.id).includes(w)),
         );
         const matches = filtered.length;
+        $('save').disabled = !matches;
+        $('save').onclick = () => download(filtered);
         const sessionCount = unique(filtered, 'session').size;
         const errors = filtered.reduce((n, r) => n + r.failed, 0);
         $('count').textContent =
@@ -709,8 +790,9 @@
           list.querySelector('[aria-current=true]').scrollIntoView({ block: 'nearest' });
       }
       function title(r) {
-        if (active === groups[0]) return path.findIndex(([id]) => id === r.id) + 1 + '. ' + steps.get(r.id);
-        if (r.origin === 'agent-trial')
+        if (active === groups[0] || active === groups[2])
+          return active[2].indexOf(r) + 1 + '. ' + steps.get(r.id);
+        if (r.origin === 'agent-trial' || r.origin === 'agent-probe')
           return (
             r.replay.task +
             ' · Pair ' +
@@ -733,7 +815,10 @@
         const back = button('↑ Back to results', () => list.querySelector('[aria-current]').focus());
         back.id = 'back';
         const text =
-          active === groups[0] || r.origin === 'agent-trial'
+          active === groups[0] ||
+          active === groups[2] ||
+          r.origin === 'agent-trial' ||
+          r.origin === 'agent-probe'
             ? title(r)
             : (r.caseId || r.name).replaceAll('-', ' ');
         const meta = node(
@@ -751,7 +836,7 @@
         );
         const links = node('div', undefined, 'actions');
         links.append(
-          link('Raindrop', r.urls.raindrop, 'primary'),
+          link(r.urls.datasetOnly ? 'Raindrop dataset' : 'Raindrop', r.urls.raindrop, 'primary'),
           link('Thought', r.urls.thought, 'primary'),
           link('Feature', r.urls.feature),
           link('PR #' + r.pr, r.urls.github),
@@ -762,6 +847,11 @@
           const group = node('section', undefined, cls);
           group.append(node('h3', label), node('p', text));
           detail.append(group);
+        }
+        if (r.urls.datasetOnly) {
+          const note = node('section', undefined, 'note');
+          note.append(node('h3', 'Dataset row ID'), node('code', r.id, 'lookup'));
+          detail.append(note);
         }
         block('Request', r.input);
         if (r.advice) block('Thought guidance', r.advice, 'note');
@@ -776,6 +866,20 @@
               fmt(r.replay.agentMs) +
               ' ms',
           );
+        if (r.origin === 'agent-probe') {
+          const missed = r.replay.missed;
+          block(
+            'Faults detected',
+            r.replay.hiddenPassed +
+              ' of ' +
+              r.replay.hiddenTotal +
+              ' known faults. ' +
+              (missed.length ? 'Missed ' + missed.join(', ') + '.' : 'All four were detected.') +
+              ' · ' +
+              fmt(r.replay.agentMs) +
+              ' ms',
+          );
+        }
         const actions = node('div', undefined, 'actions');
         function viewSession(key, target) {
           const matching = records.filter((t) => t.session === key);
@@ -811,30 +915,74 @@
         }
         for (const [id, label] of [
           [r.relatedTurn, 'Original report'],
+          [r.sourceTurn, 'Source turn'],
           [r.baselineTurn, 'Earlier run'],
           [retests.get(r.id), 'Retest'],
         ]) {
           if (id && byId.has(id)) actions.append(button(label, () => jump(id)));
         }
+        for (const t of records.filter((t) => t.sourceTurn === r.id)) {
+          actions.append(button('Finding · ' + t.caseId, () => jump(t.id)));
+        }
+        if (r.caseId === 'power-choice')
+          actions.append(link('Try both choices', 'http://127.0.0.1:4184/?q=pwoer'));
+        if (r.caseId === 'plural-alias')
+          actions.append(link('Try the search', 'http://127.0.0.1:4184/?q=granloas+golden+1+kg'));
         detail.append(actions);
+        const session = records.filter((t) => t.session === r.session);
+        const thread = node('details');
+        thread.id = 'thread';
+        thread.append(
+          node(
+            'summary',
+            'Read conversation · ' + session.length + (session.length === 1 ? ' turn' : ' turns'),
+          ),
+        );
+        thread.ontoggle = () => {
+          if (!thread.open || thread.childElementCount > 1) return;
+          const intro = node('p', undefined, 'sub');
+          intro.append(
+            link('Conversation dataset', sessionDataset),
+            ' · metadata.trace · ',
+            node('code', r.session, 'lookup'),
+          );
+          thread.append(intro);
+          for (const entry of session) {
+            const part = node('section');
+            part.append(node('h3', 'Turn ' + entry.ordinal + ' · ' + entry.feature));
+            if (entry.advice) part.append(node('div', entry.advice, 'note'));
+            part.append(node('p', entry.input));
+            if (entry.tools.length) {
+              const tools = node('details');
+              tools.append(node('summary', 'Tool calls · ' + entry.tools.length), toolList(entry));
+              part.append(tools);
+            }
+            part.append(node('p', entry.output));
+            thread.append(part);
+          }
+        };
+        detail.append(thread);
         const calls = node('section');
         calls.append(node('h3', 'Tool calls · ' + r.tools.length));
-        const ol = node('ol');
-        for (const t of r.tools) {
-          const li = node('li'),
-            row = node('div', undefined, 'row');
-          row.append(
-            node('code', t.name),
-            t.expected ? flag('Expected rejection', 'warn') : t.error ? flag('Error', 'bad') : flag('OK'),
-          );
-          li.append(row, node('div', t.input, 'log'), node('div', t.output, 'log'));
-          if (t.child) {
-            const child = records.find((s) => s.session === t.child);
-            li.append(button('Open ' + child.name, () => viewSession(t.child)));
+        function toolList(turn, openChild) {
+          const ol = node('ol');
+          for (const t of turn.tools) {
+            const li = node('li'),
+              row = node('div', undefined, 'row');
+            row.append(
+              node('code', t.name),
+              t.expected ? flag('Expected rejection', 'warn') : t.error ? flag('Error', 'bad') : flag('OK'),
+            );
+            li.append(row, node('div', t.input, 'log'), node('div', t.output, 'log'));
+            if (t.child && openChild) {
+              const child = records.find((s) => s.session === t.child);
+              li.append(button('Open ' + child.name, () => openChild(t.child)));
+            }
+            ol.append(li);
           }
-          ol.append(li);
+          return ol;
         }
-        calls.append(ol);
+        calls.append(toolList(r, viewSession));
         detail.append(calls);
         const ids = node('details'),
           dl = node('dl');
@@ -846,6 +994,7 @@
           ['Batch', r.batch],
           ['Case', r.caseId],
           ['Failure scope', r.failureScope],
+          ['Source turn', r.sourceTurn],
           ['Insight', r.insight || r.replay?.insight],
           ['Commit', r.commit],
           ['Tested revision', r.testedRevision],

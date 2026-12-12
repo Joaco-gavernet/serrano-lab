@@ -1,13 +1,20 @@
 // Logical crosswalk for a turn in both products. Keep the first release immutable.
 import { project, repo, comparisons, features } from './scenarios.js';
+import delivery from './raindrop.json' with { type: 'json' };
 
-const raindrop = 'https://app.raindrop.ai/events?org=6edf683c&project=' + project;
+const scope = '?org=' + delivery.organization + '&project=' + project;
+const raindrop = 'https://app.raindrop.ai/events' + scope;
+const datasets = 'https://app.raindrop.ai/datasets' + scope + '&dataset=';
+export const turnDataset = datasets + delivery.turnDataset;
+export const sessionDataset = datasets + delivery.sessionDataset;
+const datasetOnly = new Set(delivery.datasetOnly);
 const criteria = 'http://127.0.0.1:4183/criteria/';
 const git = 'https://github.com/' + repo + '/pull/';
 
 export function destinations(r, links) {
   return {
-    raindrop: raindrop + '&view=conversations&event=' + r.id,
+    datasetOnly: datasetOnly.has(r.id),
+    raindrop: datasetOnly.has(r.id) ? turnDataset : raindrop + '&view=conversations&event=' + r.id,
     thought: criteria + 'traces/' + links.get(r.session),
     feature: criteria + 'features/' + repo.replace('/', '~') + '~pr-' + r.pr,
     github: git + r.pr,
@@ -16,11 +23,34 @@ export function destinations(r, links) {
 
 function traceLinks(links) {
   const link = (r, key, title) => '[' + title + '](' + destinations(r, links)[key] + ')';
-  const rd = (r, title) => link(r, 'raindrop', title);
+  const rd = (r, title) =>
+    datasetOnly.has(r.id)
+      ? '[' + title + ' · dataset](' + turnDataset + ' "Row ' + r.id + '")'
+      : link(r, 'raindrop', title);
   const th = (r, title) => link(r, 'thought', title);
   const pr = (r) => link(r, 'github', '#' + r.pr);
   const both = (r) => rd(r, 'Raindrop') + ' · ' + th(r, 'Thought ' + r.ordinal);
   return { rd, th, pr, both };
+}
+
+export function datasetNote(rows) {
+  const count = (n) => n.toLocaleString('en-US');
+  return (
+    'Thought and the [Raindrop turn dataset](' +
+    turnDataset +
+    ') contain all ' +
+    count(rows.length) +
+    ' turns. The [conversation dataset](' +
+    sessionDataset +
+    ') contains ' +
+    count(new Set(rows.map((r) => r.session)).size) +
+    ' conversations in `metadata.trace`. ' +
+    'Raindrop Events contains ' +
+    count(rows.length - datasetOnly.size) +
+    ' turns. For the other ' +
+    datasetOnly.size +
+    ', use the row ID in the dataset link title or the [ID list](traces/raindrop.json).'
+  );
 }
 
 export function guidanceExample(rows) {
@@ -48,6 +78,39 @@ export function guidanceExample(rows) {
   ];
 }
 
+export function missedFault(rows) {
+  const find = (name, phase) => rows.find((r) => r.name === name && r.phase === phase);
+  const proposal = (number) => rows.find((r) => r.origin === 'agent-probe' && r.replay.number === number);
+  const firefox = (id) => rows.find((r) => r.caseId === id && r.engine === 'firefox');
+  return [
+    ['Find six missed spellings', find('plural-review', 'diagnose')],
+    ['Repair the label comparison', find('plural-review', 'repair')],
+    ['Review a guided spelling test', proposal('06')],
+    [
+      'Identify the fault all four missed',
+      rows.find((r) => r.name === 'probe-review' && r.failureScope === 'coverage'),
+    ],
+    ['Revise the testing tip', find('probe-review', 'repair')],
+    ['Read the first new plural example', proposal('14')],
+    ['Check the independent repeat', proposal('15')],
+    ['Reproduce the new failure', find('plural-recovery', 'reproduce')],
+    [
+      'Expand the test to 93 searches',
+      rows.find((r) => r.caseId === 'plural-alias' && r.phase === 'diagnose'),
+    ],
+    ['Fix the shared spelling list', find('plural-recovery', 'repair')],
+    ['Check the 1 kg basket', firefox('plural-alias')],
+    ['Check the second input, pwoer', find('power-review', 'diagnose')],
+    ['See three tests fail without choices', find('power-review', 'reproduce')],
+    ['Show both products with prices', find('power-review', 'repair')],
+    ['Try the bar and the granola', firefox('power-choice')],
+    ['Find a failed reload', find('firefox-history', 'reproduce')],
+    ['Compare the two reload sequences', find('firefox-history', 'diagnose')],
+    ['Check each action separately', find('firefox-history', 'repair')],
+    ['Verify the full release', rows.find((r) => !r.parent && r.caseId === 'power-choice')],
+  ];
+}
+
 export function browserIndex(rows, links) {
   const { both, pr, rd } = traceLinks(links);
   const engines = ['chromium', 'webkit', 'firefox'];
@@ -67,9 +130,14 @@ export function browserIndex(rows, links) {
       total.filter((op) => op.expected).length +
       ' rejections were required. Each test also checks recovery. Each result is a measured test on an isolated shop. The conversations group the results in synthetic sessions.',
     '',
+    datasetNote(rows),
+    '',
     'Open a Raindrop turn or its matching Thought session. The number in the cell is the turn in that session. Elapsed times include setup. The browsers ran on different hosts, so the times cannot rank browser speed. Each repeat links to its earlier Chromium result.',
   ];
   for (const [batch, name, source] of [
+    ['history-09', 'Back and reload', 'reload'],
+    ['choices-08', 'Choices for similar products', 'choices'],
+    ['followup-07', 'Plural search', 'focus'],
     ['spelling-06', 'Spelling update', 'corrections'],
     ['wholesale-05', 'Wholesale update', 'wholesale'],
     ['checkout-03', 'Checkout update', 'engines'],
@@ -126,6 +194,8 @@ export function caseIndex(rows, links) {
   const output = [
     '# Serrano case index',
     '',
+    datasetNote(rows),
+    '',
     'Each link pair opens the same work. Raindrop groups turns by conversation. Thought opens the session. The number after Thought is the turn to inspect. The [feature links](TRACES.md) group sessions by pull request. The [session index](TRACES.md) includes every conversation, including the interrupted and mixed sessions. The [browser index](BROWSERS.md) links each measured check in all three browser engines.',
     '',
     '## Applying earlier guidance',
@@ -139,6 +209,16 @@ export function caseIndex(rows, links) {
     ...guidanceExample(rows).map(([label, r]) => '| ' + label + ' | ' + pr(r) + ' | ' + both(r) + ' |'),
     '',
     'The paired sessions tied. They cannot establish that the tip improved the agent. In the new feature, [95,418 price calculations](traces/pack-checks.json) covered 14,784 carts. A partial exchange gave the best savings in 26 carts. Five carts had no saving and showed no exchange. [Try a partial exchange](http://127.0.0.1:4184/#lista=G05:6,NXL:1) with delivery to 1900 and no coupon. The total goes from $51,500 to $50,300.',
+    '',
+    '## A missed spelling test',
+    '',
+    'The four original spelling sessions missed a fault in the word `castañas`. A revised tip led two guided sessions to try typos in `granolas`. The original fault still escaped detection. The new examples revealed a different problem in the shop. The two results are recorded separately.',
+    '',
+    '| Step | Feature | Work in both systems |',
+    '| --- | --- | --- |',
+    ...missedFault(rows).map(([label, r]) => '| ' + label + ' | ' + pr(r) + ' | ' + both(r) + ' |'),
+    '',
+    'Try [a misspelled plural with a pack size](http://127.0.0.1:4184/?q=granloas+golden+1+kg) and [two products with similar names](http://127.0.0.1:4184/?q=pwoer). The second query preserves both choices. The [final checks](traces/release.json) summarize a separate full run. The individual search tests are in the [browser index](BROWSERS.md).',
     '',
     '## Agent handoffs',
     '',
