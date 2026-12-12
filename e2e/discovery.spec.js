@@ -43,3 +43,30 @@ test('Golden shows the actual saving per kilo and keeps the selected pack', asyn
   await expect(page.locator('#lines')).toContainText('1 kg');
   await expect(page.locator('#submit')).toContainText('10.000');
 });
+test('Spanish fractions and decimal weights find the exact pack and survive a reload', async ({ page }) => {
+  await start(page);
+  const input = page.locator('#query');
+  for (const [text, sku] of [
+    ['granola golden 0,5 kg', 'G05'],
+    ['golden ½ kg', 'G05'],
+    ['barra x50g', 'BPO'],
+    ['Golden 1000 gramos', 'G10'],
+  ]) {
+    await input.fill(text);
+    await expect(page.locator('article')).toHaveCount(1);
+    await expect(page.locator('article')).toHaveAttribute('data-product', sku);
+  }
+  await page.reload();
+  await expect(input).toHaveValue('Golden 1000 gramos');
+  await expect(page.locator('article')).toHaveAttribute('data-product', 'G10');
+  await input.fill('G10 500g');
+  await expect(page.locator('#empty')).toBeVisible();
+  await expect(page.locator('#suggest-query')).toBeHidden();
+  await input.fill('Golden x 1/2 kilo');
+  await page.locator('[data-detail=G05]').click();
+  await expect(page.locator('#detail-buy')).toContainText('5.300');
+  await page.locator('#more').click();
+  await page.locator('#detail-buy').click();
+  await page.locator('#basket').click();
+  await expect(page.locator('#submit')).toContainText('10.600');
+});

@@ -3,6 +3,8 @@ function normalizeSearch(text) {
 }
 
 const packageSize = /\b(\d+)\s*(kg|g)\b/;
+const queryWeight =
+  /(?<![\p{L}\p{N}])(?:(?:x|por)\s*)?(-?\d+(?:[.,]\d+|\s*\/\s*\d+)?)[\s\p{Pd}]*(k(?:gs?|ilos?)?|g(?:rs?|ramos?)?)\b/gu;
 
 function searchWords(text) {
   return (
@@ -23,6 +25,21 @@ export function pricePerKg(product) {
 
   const kilograms = Number(size[1]) / (size[2] === 'g' ? 1000 : 1);
   return product.price / kilograms;
+}
+
+function parseWeightQuery(query) {
+  const weights = new Set();
+  const text = query
+    .replace(/½/g, '1/2')
+    .replace(/\bmedio\s+(?:kilo|kg)\b/g, '500 g')
+    .replace(/\b(?:x|por|un)\s*(?:kilo|kg)\b/g, '1 kg')
+    .replace(queryWeight, (_, amount, unit) => {
+      const [numerator, denominator = '1'] = amount.replace(',', '.').split('/');
+      const grams = (Number(numerator) / Number(denominator)) * (unit.startsWith('k') ? 1000 : 1);
+      weights.add(grams);
+      return ' ';
+    });
+  return { text, weights };
 }
 
 function isOneEdit(left, right) {
@@ -66,19 +83,26 @@ export function selectProducts(
   { query = '', category = '', available = false, sort = 'default' } = {},
 ) {
   const normalizedQuery = normalizeSearch(query).trim();
-  const words = searchWords(normalizedQuery);
+  const { text, weights } = parseWeightQuery(normalizedQuery);
+  const [grams] = weights;
+  if (weights.size > 1 || (weights.size && (!Number.isFinite(grams) || grams <= 0))) return [];
+
+  const words = searchWords(text);
   const selected = products.filter((product) => {
     if (category && product.category !== category) return false;
     if (available && !(product.stock > 0)) return false;
+    if (grams !== undefined) {
+      const size = product.unit?.match(packageSize);
+      if (!size || Number(size[1]) * (size[2] === 'kg' ? 1000 : 1) !== grams) return false;
+    }
     if (!words.length) return true;
-    if (normalizeSearch(product.sku) === normalizedQuery) return true;
 
-    const searchable = searchWords(normalizeSearch(`${product.name} ${product.category}`));
-    const size = product.unit?.match(packageSize);
-    return words.every((word) => {
-      if (packageSize.test(word)) return Boolean(size && word === `${size[1]}${size[2]}`);
-      return searchable.some((term) => term.includes(word));
-    });
+    if (words.length === 1 && words[0] === normalizeSearch(product.sku)) return true;
+    // Searching for barra must not also select every granola in their shared category.
+    const group = searchWords(normalizeSearch(product.category));
+    const searchable = searchWords(normalizeSearch(product.name));
+    if (!group.includes('y') || group.every((term) => words.includes(term))) searchable.push(...group);
+    return words.every((word) => searchable.some((term) => term.includes(word)));
   });
 
   switch (sort) {

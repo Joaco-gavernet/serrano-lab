@@ -16,6 +16,68 @@ test('matches all search words across product name and category without accents'
   assert.deepEqual(selectProducts(products, { query: 'granos manual' }), []);
 });
 
+test('matches equivalent Spanish weights against the actual package size', () => {
+  const cases = [
+    ['granola 0,5 kg', ['GPO', 'G05']],
+    ['golden 1/2 kg', ['G05']],
+    ['medio kilo', ['GPO', 'G05']],
+    ['pistacho x kilo', ['PIS']],
+    ['golden 1000 g', ['G10']],
+    ['barra 50 gr', ['BPO']],
+    ['nueces por kilo', ['NXL', 'NEL']],
+    ['golden 1 kg 1000 g', ['G10']],
+    ['50 g', ['BPO']],
+    ['granola x 500 gr', ['GPO', 'G05']],
+    ['nueces x kg', ['NXL', 'NEL']],
+    ['golden medio kg', ['G05']],
+    ['golden ½ kg', ['G05']],
+    ['500 gramos', ['GPO', 'G05']],
+    ['barra x50g', ['BPO']],
+    ['golden x1kg', ['G10']],
+    ['G05 500 g', ['G05']],
+    ['nuez 1 k', ['NXL', 'NEL']],
+    ['BPO 50 g', ['BPO']],
+    ['barras', ['BPO']],
+    ['granola power', ['GPO']],
+    ['granolas y barras', ['GPO', 'G05', 'BPO', 'G10']],
+  ];
+
+  for (const [query, expected] of cases) {
+    assert.deepEqual(
+      selectProducts(demoProducts, { query }).map(({ sku }) => sku),
+      expected,
+      query,
+    );
+  }
+});
+
+test('rejects unsupported and conflicting weights without relaxing other filters', () => {
+  for (const query of [
+    'golden 750 g',
+    'golden 1/0 kg',
+    'golden 500 g 1 kg',
+    'golden 50 g',
+    'G10 500g',
+    'G05 1 kilo',
+    'barra 0,5kg',
+    'x -1kg',
+    '500 kg',
+    '5000 g',
+  ]) {
+    assert.deepEqual(selectProducts(demoProducts, { query }), [], query);
+  }
+
+  assert.deepEqual(selectProducts(demoProducts, { query: 'golden 1/2 kg', category: 'Desecados' }), []);
+  assert.deepEqual(
+    selectProducts(demoProducts, { query: 'almendra con daño por kilo', available: true }),
+    [],
+  );
+  assert.deepEqual(
+    selectProducts(demoProducts, { query: 'g05' }).map(({ sku }) => sku),
+    ['G05'],
+  );
+});
+
 test('suggests a full product name for a clear one-character typo', () => {
   const cases = [
     ['pistahco', 'Pistacho natural pelado'],
